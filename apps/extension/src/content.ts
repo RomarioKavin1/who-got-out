@@ -13,17 +13,34 @@ const MAX_LOOKUPS = 8;
 const MAX_OWN = 3;
 /** Badges in the corner of the screen, so they never cover much of the page. */
 const MAX_CORNER = 3;
+/** Plenty for the popup. Live feeds can name thousands. */
+const MAX_ACCOUNTS = 100;
+const NOT_A_COIN = "no such coin on Stellar";
 
 const host = location.hostname.replace(/^www\./, "");
 const measured = new Map(MEASURED.map((m) => [assetKey(m), m]));
 const names = new Map<string, Asset[]>();
 for (const { code, issuer } of MEASURED) names.set(code, [...(names.get(code) ?? []), { code, issuer }]);
 
+/** Where a coin was found. Null for a coin the whole website is about. */
+type Source = Text | HTMLAnchorElement | null;
+interface Placed {
+  asset: Asset;
+  badge: Badge;
+  source: Source;
+  byName: boolean;
+}
+
+/** Pages change under us, so check that a coin is still where we found it. */
+const stillThere = (source: Source, { code }: Asset) =>
+  !source || (source.isConnected && (source instanceof Text ? source.data : source.href).includes(code));
+
+/** One page view. Websites that swap pages without loading get a new one each time. */
 class Page {
-  readonly coins = new Map<string, Asset>();
-  readonly accounts = new Set<string>();
+  readonly #coins = new Map<string, { asset: Asset; source: Source }>();
+  readonly #accounts = new Set<string>();
   own: Asset[] = [];
-  readonly #badges = new Map<string, Badge[]>();
+  #placed: Placed[] = [];
   readonly #texts = new Map<string, string>();
   readonly #finder = new Finder(names, (found, node) => this.#found(found, node));
   /** A coin is looked up once its badge is on screen. */
@@ -31,157 +48,210 @@ class Page {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
       this.#visible.unobserve(e.target);
-      const key = this.#waiting.get(e.target);
-      if (key) void this.#lookUp(key);
+      const p = this.#placed.find((p) => p.badge.host === e.target);
+      if (p) void this.#lookUp(p.asset);
     }
   });
-  readonly #waiting = new WeakMap<Element, string>();
   #lookups = 0;
-  #corner?: HTMLElement;
-  readonly #cornerBadges = new Map<string, Badge>();
+  readonly #corner = document.createElement("div");
 
   start() {
+    this.#corner.dataset.whoGotOut = "corner";
+    this.#corner.style.cssText =
+      "all: initial; position: fixed; inset: auto 12px 12px auto; z-index: 2147483647; display: grid; gap: 6px; justify-items: end;";
+    const here = scanUrl(location.href);
+    if (here?.kind === "asset") this.#coins.set(assetKey(here.asset), { asset: here.asset, source: null });
     const own = MEASURED.filter((m) => m.domain === host);
     if (own.length) this.#showSite(own);
     this.#finder.onAboutStellar = () => {
       if (!own.length) void this.#readToml();
     };
+    this.#finder.onSettled = () => this.#tidy();
     this.#finder.start();
   }
 
   stop() {
+    this.#stopped = true;
     this.#finder.stop();
     this.#visible.disconnect();
     closePanel();
-    this.#corner?.remove();
-    for (const list of this.#badges.values()) for (const b of list) b.host.remove();
+    this.#corner.remove();
+    for (const p of this.#placed) p.badge.host.remove();
+  }
+  #stopped = false;
+
+  /** What's on the page now, for the popup. */
+  get coins(): Asset[] {
+    this.#tidy();
+    return [...this.#coins.values()].map((c) => c.asset);
+  }
+  get accounts(): string[] {
+    return [...this.#accounts];
   }
 
   #found(found: Found, node: Text | HTMLAnchorElement) {
-    if (found.kind === "account") return void this.accounts.add(found.account);
-    const asset = found.kind === "asset" ? found.asset : found.assets[0]!;
+    if (found.kind === "account") {
+      if (this.#accounts.size < MAX_ACCOUNTS) this.#accounts.add(found.account);
+      return;
+    }
+    let asset: Asset;
+    let byName = false;
+    if (found.kind === "asset") {
+      asset = found.asset;
+      // The page does say which coin it means by this name, so a guess from the name alone is wrong.
+      this.#remove((p) => p.byName && p.asset.code === asset.code && p.asset.issuer !== asset.issuer);
+    } else {
+      const onPage = [...this.#coins.values()].filter((c) => c.asset.code === found.code && !this.#guessed.has(assetKey(c.asset)));
+      const known = found.assets.find((a) => onPage.some((c) => c.asset.issuer === a.issuer));
+      if (onPage.length && !known) return;
+      byName = !known;
+      asset = known ?? found.assets[0]!;
+    }
     const key = assetKey(asset);
-    this.coins.set(key, asset);
+    if (byName) this.#guessed.add(key);
+    else this.#guessed.delete(key);
+    if (this.#coins.get(key)?.source !== null) this.#coins.set(key, { asset, source: node });
+    if (this.#texts.get(key) === NOT_A_COIN) return;
+
     const y = (node instanceof Text ? node.parentElement! : node).getBoundingClientRect().top;
-    const badges = (this.#badges.get(key) ?? []).filter((b) => b.host.isConnected);
     // One badge per screenful: a trading page can name the same coin on every row.
-    if (badges.some((b) => Math.abs(b.host.getBoundingClientRect().top - y) < innerHeight)) return;
-    const byName = found.kind === "name";
+    const near = (p: Placed) => p.badge.host.isConnected && Math.abs(p.badge.host.getBoundingClientRect().top - y) < innerHeight;
+    if (this.#placed.some((p) => assetKey(p.asset) === key && p.badge.host.parentElement !== this.#corner && near(p))) return;
     const badge = this.#badge(asset, byName);
     const where = place(badge.host, node);
-    if (where === "no-room") this.#showInCorner(asset, byName);
-    if (where !== "placed") return;
-    this.#badges.set(key, [...badges, badge]);
-    this.#lookUpOnceSeen(badge, key);
+    if (where === "no-room") this.#showInCorner(asset, byName, node);
+    if (where === "placed") this.#track({ asset, badge, source: node, byName });
   }
+  /** Coins the page only named. */
+  readonly #guessed = new Set<string>();
 
   #badge(asset: Asset, byName: boolean, corner = false): Badge {
     const badge = new Badge(
       asset,
       (anchor) => {
-        void this.#lookUp(assetKey(asset), true);
+        void this.#lookUp(asset, true);
         openPanel(asset, anchor, byName);
       },
       corner,
     );
-    this.#say(badge, asset);
+    this.#say({ asset, badge, byName });
     return badge;
   }
 
-  #lookUpOnceSeen(badge: Badge, key: string) {
-    if (this.#texts.has(key)) return;
-    this.#waiting.set(badge.host, key);
-    this.#visible.observe(badge.host);
+  #track(p: Placed) {
+    this.#placed.push(p);
+    if (!this.#texts.has(assetKey(p.asset))) this.#visible.observe(p.badge.host);
   }
 
-  #say(badge: Badge, asset: Asset) {
+  #say({ asset, badge, byName }: Pick<Placed, "asset" | "badge" | "byName">) {
     const key = assetKey(asset);
     const text = measured.get(key)?.badge ?? this.#texts.get(key);
-    if (measured.has(key)) this.#texts.set(key, text!);
-    badge.say(asset.code, text ?? "see its buyers");
+    if (text) this.#texts.set(key, text);
+    badge.say(byName ? `A coin named ${asset.code}` : asset.code, text ?? "see its buyers");
   }
 
-  async #lookUp(key: string, asked = false) {
+  #remove(which: (p: Placed) => boolean) {
+    const gone = new Set(this.#placed.filter(which));
+    if (!gone.size) return;
+    for (const p of gone) p.badge.host.remove();
+    this.#placed = this.#placed.filter((p) => !gone.has(p));
+  }
+
+  /** Clears away what the page no longer shows. */
+  #tidy() {
+    this.#remove((p) => !p.badge.host.isConnected || !stillThere(p.source, p.asset));
+    for (const [key, c] of this.#coins) if (!stillThere(c.source, c.asset)) this.#coins.delete(key);
+  }
+
+  async #lookUp(asset: Asset, asked = false) {
+    const key = assetKey(asset);
     if (this.#texts.has(key) || (!asked && this.#lookups >= MAX_LOOKUPS)) return;
     this.#lookups++;
-    const asset = this.coins.get(key)!;
     let answer: BadgeAnswer;
     try {
-      answer = await chrome.runtime.sendMessage<BadgeRequest, BadgeAnswer>({ type: "badge", asset });
+      answer = await chrome.runtime.sendMessage<BadgeRequest, BadgeAnswer>({ type: "badge", asset, asked });
     } catch {
       return; // the extension was updated or removed while this page was open
     }
     // On failure the badge keeps inviting a click; the panel then explains and offers a retry.
-    if ("error" in answer) return;
-    this.#texts.set(key, answer.text ?? "no such coin on Stellar");
-    for (const b of this.#badges.get(key) ?? []) this.#say(b, asset);
-    const inCorner = this.#cornerBadges.get(key);
-    if (inCorner) this.#say(inCorner, asset);
+    if (this.#stopped || "error" in answer) return;
+    this.#texts.set(key, answer.text ?? NOT_A_COIN);
+    const same = (p: Placed) => assetKey(p.asset) === key;
+    // Not a coin after all, just text shaped like one. The popup still lists it.
+    if (answer.text === null && !asked) return this.#remove(same);
+    this.#placed.filter(same).forEach((p) => this.#say(p));
   }
 
   /** Stellar websites list their own coins in a public file. It's on the site already being visited. */
   async #readToml() {
+    let own: Asset[];
     try {
-      const res = await fetch("/.well-known/stellar.toml", { credentials: "omit" });
+      const res = await fetch("/.well-known/stellar.toml", { credentials: "omit", signal: AbortSignal.timeout(5000) });
       if (!res.ok) return;
-      this.own = listedCoins(await res.text());
+      own = listedCoins((await res.text()).slice(0, 100 * 1024));
     } catch {
       return; // no such file, which is normal
     }
-    if (this.own.length && this.own.length <= MAX_OWN) this.#showSite(this.own);
+    if (this.#stopped) return;
+    if (own.length && own.length <= MAX_OWN) this.#showSite(own);
+    else this.own = own;
   }
 
   /** What happened to the buyers of the coin this website is for. */
   #showSite(own: Asset[]) {
     this.own = own.map(({ code, issuer }) => ({ code, issuer }));
     for (const asset of this.own) {
-      this.coins.set(assetKey(asset), asset);
-      this.#showInCorner(asset, false);
+      this.#coins.set(assetKey(asset), { asset, source: null });
+      this.#showInCorner(asset, false, null);
     }
   }
 
-  #showInCorner(asset: Asset, byName: boolean) {
-    const key = assetKey(asset);
-    if (this.#cornerBadges.has(key) || this.#cornerBadges.size >= MAX_CORNER) return;
-    if (!this.#corner) {
-      this.#corner = document.createElement("div");
-      this.#corner.dataset.whoGotOut = "corner";
-      this.#corner.style.cssText =
-        "all: initial; position: fixed; inset: auto 12px 12px auto; z-index: 2147483647; display: grid; gap: 6px; justify-items: end;";
-      document.documentElement.append(this.#corner);
-    }
+  #showInCorner(asset: Asset, byName: boolean, source: Source) {
+    const inCorner = this.#placed.filter((p) => p.badge.host.parentElement === this.#corner);
+    if (inCorner.length >= MAX_CORNER || inCorner.some((p) => assetKey(p.asset) === assetKey(asset))) return;
+    if (!this.#corner.isConnected) document.documentElement.append(this.#corner);
     const badge = this.#badge(asset, byName, true);
-    this.#cornerBadges.set(key, badge);
     this.#corner.append(badge.host);
-    this.#lookUpOnceSeen(badge, key);
+    this.#track({ asset, badge, source, byName });
   }
 }
 
 let page: Page | null = null;
+let shown = "";
+
+/** The address without an in-page jump (#section), which isn't a new page. Some sites route with #/. */
+const address = () => (/^#[/!]/.test(location.hash) ? location.href : location.href.replace(/#.*/, ""));
+
+function begin() {
+  page?.stop();
+  shown = address();
+  page = new Page();
+  page.start();
+}
 
 async function followPause() {
   const paused = (await pausedHosts()).includes(location.hostname);
   if (paused && page) {
     page.stop();
     page = null;
-  } else if (!paused && !page) {
-    page = new Page();
-    page.start();
-  }
+  } else if (!paused && !page) begin();
 }
 
+const answerPopup = (answer: () => PageAnswer) =>
+  chrome.runtime.onMessage.addListener((message: PageRequest, _sender, send: (a: PageAnswer) => void) => {
+    if (message.type === "page") send(answer());
+  });
+
 // Our own website already shows all of this.
-if (location.origin !== new URL(SITE).origin && document.body) {
+if (location.origin === new URL(SITE).origin) {
+  answerPopup(() => ({ host: location.hostname, coins: [], accounts: [], own: [], ours: true }));
+} else if (document.body) {
   void followPause();
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === "local" && PAUSED in changes) void followPause();
   });
-  chrome.runtime.onMessage.addListener((message: PageRequest, _sender, answer: (a: PageAnswer) => void) => {
-    if (message.type !== "page") return;
-    // The page may itself be a coin's page on an explorer or exchange.
-    const here = scanUrl(location.href);
-    const coins = new Map(page?.coins);
-    if (page && here?.kind === "asset") coins.set(assetKey(here.asset), here.asset);
-    answer({ host: location.hostname, coins: [...coins.values()], accounts: [...(page?.accounts ?? [])], own: page?.own ?? [] });
+  navigation.addEventListener("currententrychange", () => {
+    if (page && address() !== shown) begin();
   });
+  answerPopup(() => ({ host: location.hostname, coins: page?.coins ?? [], accounts: page?.accounts ?? [], own: page?.own ?? [] }));
 }

@@ -1,4 +1,5 @@
 // npm run demo: the whole story on Stellar testnet, in the terminal. Needs no account and no setup.
+import { fileURLToPath } from "node:url";
 import { formatShare, formatXlm, STATEMENTS, toHex } from "../packages/core/src/index.ts";
 import { CHEATS, type Cheat, PracticeCoin, VoicesClient } from "../packages/core/src/chain/index.ts";
 import deployment from "../deployments/testnet.json" with { type: "json" };
@@ -8,7 +9,8 @@ const say = ({ text, hash }: { text: string; hash?: string }) =>
 
 const client = new VoicesClient(deployment.contract);
 console.log(`Who Got Out, on Stellar testnet\nContract ${client.contractId}\n\n1. A coin is sold`);
-const coin = await PracticeCoin.create(client, say);
+const file = (name: string) => fileURLToPath(new URL(`../apps/web/public/proving/${name}`, import.meta.url));
+const coin = await PracticeCoin.create(client, say, { wasm: file("semaphore-12.wasm"), zkey: file("semaphore-12.zkey") });
 const { figures: f } = coin;
 console.log(`  ${f.buyers.length} bought, ${formatXlm(f.paid)} XLM paid, ${formatShare(f.back, f.paid)} came back`);
 
@@ -17,7 +19,7 @@ await coin.publishAndJoin(say);
 
 console.log("\n3. One buyer speaks");
 const voice = await coin.speak(1, 1);
-say({ text: `“${STATEMENTS[1]}”, proven in ${voice.provingMs} ms (the first proof downloads its files)`, hash: voice.hash });
+say({ text: `“${STATEMENTS[1]}”, proven in ${voice.provingMs} ms`, hash: voice.hash });
 console.log(`  Sent by ${voice.from}, which isn't one of the buyers`);
 
 console.log("\n4. Four ways to cheat");

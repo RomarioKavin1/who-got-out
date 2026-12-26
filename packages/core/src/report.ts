@@ -43,22 +43,27 @@ export function snapshotReport(s: Snapshot, data: CoinData): CoinReport {
   };
 }
 
+/** For badges, which appear without anyone asking: fewer requests, and none to a server the issuer picked. */
+export const quickReport = (asset: Asset, data: CoinData) => liveReport(asset, data, undefined, true);
+const QUICK_PAGES = 5;
+
 /** From public data, right now. Null if there's no such coin. */
-export async function liveReport(asset: Asset, data: CoinData, signal?: AbortSignal): Promise<CoinReport | null> {
+export async function liveReport(asset: Asset, data: CoinData, signal?: AbortSignal, quick = false): Promise<CoinReport | null> {
   const profile = await fetchProfile(asset, HORIZON, signal);
   if (!profile) return null;
   // A widely held coin has far too many trades to count, so don't start.
-  const widelyHeld = data.known.some((k) => assetKey(k) === assetKey(asset));
+  const widelyHeld = data.known.find((k) => assetKey(k) === assetKey(asset));
+  const maxPages = quick ? QUICK_PAGES : MAX_PAGES;
   const [money, domainConfirmed] = await Promise.all([
-    widelyHeld ? ({ state: "too-many", limit: MAX_PAGES * 200 } as const) : countNow(asset, signal),
-    profile.homeDomain ? confirmDomain(asset, profile.homeDomain, signal) : null,
+    widelyHeld ? ({ state: "too-many", limit: MAX_PAGES * 200 } as const) : countNow(asset, maxPages, signal),
+    quick ? (widelyHeld?.domain !== undefined && widelyHeld.domain === profile.homeDomain) || null : profile.homeDomain ? confirmDomain(asset, profile.homeDomain, signal) : null,
   ]);
   return { asset, profile, domainConfirmed, money, namesake: namesakeOf(asset, data.known), snapshot: findSnapshot(asset, data) };
 }
 
-async function countNow(asset: Asset, signal?: AbortSignal): Promise<Money> {
-  const { trades, complete } = await fetchTrades(asset, { maxPages: MAX_PAGES, signal });
-  if (!complete) return { state: "too-many", limit: MAX_PAGES * 200 };
+async function countNow(asset: Asset, maxPages: number, signal?: AbortSignal): Promise<Money> {
+  const { trades, complete } = await fetchTrades(asset, { maxPages, signal });
+  if (!complete) return { state: "too-many", limit: maxPages * 200 };
   const first = trades[0];
   if (!first) return { state: "no-trades" };
   return { state: "counted", totals: totalsOf(tally(trades)), since: first.time, until: new Date().toISOString(), live: true };

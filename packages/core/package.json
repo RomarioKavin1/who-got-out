@@ -12,9 +12,9 @@
   },
   "dependencies": {
     "@noble/hashes": "^2.0.0",
-    "@semaphore-protocol/group": "^4.14.5",
     "@semaphore-protocol/identity": "^4.14.5",
     "@semaphore-protocol/proof": "^4.14.5",
-    "@stellar/stellar-sdk": "^17.5.0"
+    "@stellar/stellar-sdk": "^17.5.0",
+    "poseidon-lite": "^0.3.0"
   }
 }

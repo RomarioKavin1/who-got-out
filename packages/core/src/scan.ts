@@ -20,6 +20,8 @@ export type NameList = ReadonlyMap<string, Asset[]>;
 const ACCOUNT = /(?<![A-Za-z0-9])(?:([A-Za-z0-9]{1,12})[:-])?(G[A-Z2-7]{55})(?![A-Za-z0-9])/g;
 const WORD = /(?<![A-Za-z0-9_@./-])\$?([A-Za-z0-9]{1,12})(?![A-Za-z0-9_]|[./-][A-Za-z0-9])/g;
 
+/** Words people put before an address ("Address:G…"). They aren't coins. */
+const LABELS = /^(address|account|issuer|issued|asset|to|from|sender|receiver|recipient|wallet|destination|dest|memo|stellar|xlm|key|publickey|pubkey|id)$/i;
 const SHORT_NAME = 6;
 const NONE: NameList = new Map();
 
@@ -32,8 +34,8 @@ export function scanText(text: string, names: NameList = NONE): Match[] {
       const [whole, code, account] = m;
       if (!isAccount(account!)) continue;
       const end = m.index + whole.length;
-      if (code) out.push({ kind: "asset", asset: { code, issuer: account! }, start: m.index, end });
-      else out.push({ kind: "account", account: account!, start: m.index, end });
+      if (code && !LABELS.test(code)) out.push({ kind: "asset", asset: { code, issuer: account! }, start: m.index, end });
+      else out.push({ kind: "account", account: account!, start: end - account!.length, end });
     }
   }
   if (names.size) {

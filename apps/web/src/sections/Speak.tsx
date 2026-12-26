@@ -44,7 +44,10 @@ export function Speak({ snapshot: s, onSpoken }: { snapshot: Snapshot; onSpoken:
   const joinedStep = async (id: StoredIdentity): Promise<Step | null> => {
     const { Identity, VoicesClient } = await loadChain();
     const members = await new VoicesClient(CONTRACT).members(entry, id.underTen);
-    return members.includes(Identity.import(id.secret).commitment) ? { at: "joined", id, members: members.length } : null;
+    if (!members.includes(Identity.import(id.secret).commitment)) return null;
+    const joined = { ...id, joined: true };
+    saveIdentity(s.entry, joined);
+    return { at: "joined", id: joined, members: members.length };
   };
 
   const start = run("Looking for your purchases…", async () => {
@@ -62,7 +65,7 @@ export function Speak({ snapshot: s, onSpoken }: { snapshot: Snapshot; onSpoken:
 
   const join = (buyer: Buyer, path: Uint8Array[]) =>
     run("Waiting for your wallet…", async () => {
-      const { Identity, VoicesClient } = await loadChain();
+      const { Identity, Refusal, VoicesClient } = await loadChain();
       const client = new VoicesClient(CONTRACT);
       await client.fund(buyer.account); // the same account needs free test XLM on the test network
       // Reuse an identity whose join never went through.
@@ -70,8 +73,17 @@ export function Speak({ snapshot: s, onSpoken }: { snapshot: Snapshot; onSpoken:
       const identity = kept ? Identity.import(kept.secret) : new Identity();
       const id = { secret: identity.export(), underTen: isUnderTen(buyer) };
       // Saved first: if this page closes while the transaction is on its way, the voice isn't lost.
-      saveIdentity(s.entry, id);
-      await client.send(client.join(entry, buyer, path, identity.commitment), await walletSigner(buyer.account, client.network.passphrase));
+      if (!saveIdentity(s.entry, id)) {
+        throw new Error("This browser is set to block saved data, so it would forget your key and you couldn't speak. Allow it for this website, then try again.");
+      }
+      try {
+        await client.send(client.join(entry, buyer, path, identity.commitment), await walletSigner(buyer.account, client.network.passphrase));
+      } catch (e) {
+        if (e instanceof Refusal && e.reason === "AlreadyJoined") {
+          throw new Error("This account has already joined from another browser. To speak here, use the secret key you kept from there.");
+        }
+        throw e;
+      }
       return (await joinedStep(id)) ?? { at: "joined", id, members: 1 };
     });
 
@@ -81,13 +93,12 @@ export function Speak({ snapshot: s, onSpoken }: { snapshot: Snapshot; onSpoken:
       if (!id) throw new Error("That isn't a key from this website. It starts with “under10:” or “10plus:”.");
       const joined = await joinedStep(id);
       if (!joined) throw new Error(`That key hasn't joined ${s.code}'s buyers. Keys work for one coin each.`);
-      saveIdentity(s.entry, id);
       return joined;
     })();
 
   const speak = (id: StoredIdentity) =>
     run("Making your proof…", async () => {
-      const { Identity, VoicesClient, keypairSigner, proveVoice } = await loadChain();
+      const { Identity, Refusal, VoicesClient, keypairSigner, proveVoice } = await loadChain();
       const { Keypair } = await import("@stellar/stellar-sdk");
       const client = new VoicesClient(CONTRACT);
       const members = await client.members(entry, id.underTen);
@@ -96,7 +107,13 @@ export function Speak({ snapshot: s, onSpoken }: { snapshot: Snapshot; onSpoken:
       // A brand-new account pays, so nothing on the ledger connects this to the buyer.
       const courier = Keypair.random();
       await client.fund(courier.publicKey());
-      const { hash } = await client.send(client.post(entry, id.underTen, statement, proof), keypairSigner(courier));
+      let hash: string | undefined;
+      try {
+        ({ hash } = await client.send(client.post(entry, id.underTen, statement, proof), keypairSigner(courier)));
+      } catch (e) {
+        // An earlier try went through, though this browser never heard back.
+        if (!(e instanceof Refusal && e.reason === "AlreadyPosted")) throw e;
+      }
       saveIdentity(s.entry, { ...id, spoken: true });
       onSpoken();
       return { at: "spoken", hash };
@@ -108,14 +125,14 @@ export function Speak({ snapshot: s, onSpoken }: { snapshot: Snapshot; onSpoken:
       {step.at === "start" && (
         <>
           <p>
-            {stored
+            {stored?.joined
               ? "This browser remembers you for this coin. Carry on where you left off."
-              : "You can say what happened. Everyone will see it came from a real buyer, and it won't show which one."}
+              : "You can say what happened. Everyone will see it came from a real buyer, and nothing on the public ledger will show which one."}
           </p>
           <button type="button" className="button" onClick={start} disabled={!!busy}>
-            {busy ?? (stored ? "Continue" : "Connect my wallet")}
+            {busy ?? (stored?.joined ? "Continue" : "Connect my wallet")}
           </button>
-          {!stored && <Restore onRestore={restore} disabled={!!busy} />}
+          {!stored?.joined && <Restore onRestore={restore} disabled={!!busy} />}
         </>
       )}
       {step.at === "no-wallet" && (
@@ -140,7 +157,7 @@ export function Speak({ snapshot: s, onSpoken }: { snapshot: Snapshot; onSpoken:
       )}
       {step.at === "too-small" && (
         <p>
-          You paid {formatXlm(step.buyer.paid)} XLM. Only buyers who paid at least {formatXlm(MIN_PAID)} XLM can speak, which makes it costly to fake a crowd.
+          You paid {formatXlm(step.buyer.paid)} XLM. Only buyers who paid at least {formatXlm(MIN_PAID)} XLM can speak, to keep out throwaway accounts.
         </p>
       )}
       {step.at === "can-join" && (
@@ -149,10 +166,11 @@ export function Speak({ snapshot: s, onSpoken }: { snapshot: Snapshot; onSpoken:
             You paid {formatXlm(step.buyer.paid)} XLM and got {formatXlm(step.buyer.back)} XLM back. You'll join the group that got back{" "}
             {isUnderTen(step.buyer) ? "under 10%" : "10% or more"}.
           </p>
-          <p>Joining is public: anyone can see that this account joined. What you say later isn't connected to it. It costs nothing, on Stellar's test network.</p>
+          <p>Joining is public: anyone can see that this account joined. Nothing on the public ledger will connect it to what you say later. It costs nothing, on Stellar's test network.</p>
           <button type="button" className="button primary" onClick={join(step.buyer, step.path)} disabled={!!busy}>
             {busy ?? "Join with my wallet"}
           </button>
+          <Restore onRestore={restore} disabled={!!busy} />
         </>
       )}
       {step.at === "joined" && (

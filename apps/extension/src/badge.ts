@@ -16,7 +16,7 @@ export class Badge {
 
   constructor(asset: Asset, open: Open, corner = false) {
     this.host.dataset.whoGotOut = "badge";
-    const root = this.host.attachShadow({ mode: "closed" });
+    const root = this.host.attachShadow({ mode: "closed", delegatesFocus: true });
     const style = document.createElement("style");
     style.textContent = themeCss + css;
     this.#button.type = "button";
@@ -32,9 +32,10 @@ export class Badge {
     this.say(asset.code, "…");
   }
 
-  say(code: string, text: string) {
-    this.#button.textContent = `${code}: ${text}`;
-    this.#button.setAttribute("aria-label", `Who Got Out. ${code}: ${text}. Open details`);
+  /** `name`: the coin's code, or "A coin named X" when the page doesn't say which X it means. */
+  say(name: string, text: string) {
+    this.#button.textContent = `${name}: ${text}`;
+    this.#button.setAttribute("aria-label", `Who Got Out. ${name}: ${text}. Open details`);
   }
 }
 
@@ -47,7 +48,8 @@ const MENUS = "nav,[role=navigation],[role=menu],[role=menubar],[role=tablist]";
  */
 export function place(badge: HTMLElement, node: Text | HTMLAnchorElement): "placed" | "no-room" | "skip" {
   const start = node instanceof Text ? node.parentElement : node;
-  if (!start?.isConnected || start.closest(MENUS) || !node.textContent?.trim()) return "skip";
+  // Never in something being written: the badge would end up in the person's text.
+  if (!start?.isConnected || start.isContentEditable || document.designMode === "on" || start.closest(MENUS) || !node.textContent?.trim()) return "skip";
   // Never inside a link or button: a button can't contain another one.
   let after: ChildNode = start.closest<HTMLElement>(CONTROLS) ?? node;
   // Step out of short unbreakable runs, such as an amount and its coin, so the line can still wrap.

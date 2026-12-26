@@ -1,14 +1,14 @@
 //! The two Merkle trees this contract deals with.
 //!
 //! * The **buyer tree** (SHA-256) is built off-chain from public trades. The contract only checks paths.
-//! * The **member tree** (Poseidon, Semaphore's LeanIMT) is kept on-chain, one per outcome group.
+//! * The **member tree** (Poseidon, as in Semaphore) is kept on-chain, one per outcome group.
 
 use soroban_poseidon::poseidon_hash;
 use soroban_sdk::{
     contracttype, crypto::bn254::Bn254Fr, vec, xdr::ToXdr, Address, Bytes, BytesN, Env, Vec, U256,
 };
 
-/// Proofs are padded to this depth, so one verification key serves every group size.
+/// Every member sits at this depth, the most the circuit allows, whatever the group's size.
 pub const DEPTH: u32 = 12;
 pub const MAX_MEMBERS: u32 = 1 << DEPTH;
 
@@ -63,47 +63,52 @@ pub fn is_in_tree(env: &Env, leaf: BytesN<32>, path: &Vec<BytesN<32>>, root: &By
     path.iter().fold(leaf, |node, sibling| buyer_node(env, &node, &sibling)) == *root
 }
 
-/// Incremental LeanIMT. `side` keeps the last left-hand node of each level, so adding a member
-/// costs one hash per level instead of rebuilding the group.
+/// The members of one group, always hashed up to the full `DEPTH` with zeros in the empty places.
+///
+/// Semaphore's own tree (LeanIMT) skips empty places, so its paths can be shorter than the circuit
+/// allows. Here that would be a hole: identities aren't checked when joining, so a buyer could join
+/// with the root of a private tree and use the spare levels to speak as everyone in it. With every
+/// member at the circuit's full depth, there are no spare levels.
+///
+/// `side` keeps the last left-hand node of each level, so adding a member costs one hash per level
+/// instead of rebuilding the group.
 #[contracttype]
 #[derive(Clone, Debug, PartialEq)]
 pub struct MemberTree {
     pub size: u32,
-    pub depth: u32,
     pub side: Vec<U256>,
+    /// The root of an empty tree of each height below `DEPTH`.
+    pub empty: Vec<U256>,
 }
 
 impl MemberTree {
     pub fn new(env: &Env) -> Self {
-        MemberTree { size: 0, depth: 0, side: Vec::new(env) }
+        let mut empty = Vec::new(env);
+        let mut node = U256::from_u32(env, 0);
+        for _ in 0..DEPTH {
+            empty.push_back(node.clone());
+            node = member_node(env, node.clone(), node);
+        }
+        MemberTree { size: 0, side: empty.clone(), empty }
     }
 
-    /// Adds a member and returns the new root.
+    /// Adds a member and returns the new root. The caller checks `MAX_MEMBERS`.
     pub fn insert(&mut self, env: &Env, member: U256) -> U256 {
         let index = self.size;
-        if (1u32 << self.depth) < index + 1 {
-            self.depth += 1;
-        }
         let mut node = member;
-        for level in 0..self.depth {
-            if (index >> level) & 1 == 1 {
-                let left = self.side.get(level).unwrap();
-                node = poseidon_hash::<3, Bn254Fr>(env, &vec![env, left, node]);
+        for level in 0..DEPTH {
+            node = if (index >> level) & 1 == 1 {
+                member_node(env, self.side.get_unchecked(level), node)
             } else {
-                // LeanIMT: a node with no right sibling moves up unchanged.
-                self.keep(level, &node);
-            }
+                self.side.set(level, node.clone());
+                member_node(env, node, self.empty.get_unchecked(level))
+            };
         }
-        self.keep(self.depth, &node);
         self.size = index + 1;
         node
     }
+}
 
-    fn keep(&mut self, level: u32, node: &U256) {
-        if level < self.side.len() {
-            self.side.set(level, node.clone());
-        } else {
-            self.side.push_back(node.clone());
-        }
-    }
+fn member_node(env: &Env, left: U256, right: U256) -> U256 {
+    poseidon_hash::<3, Bn254Fr>(env, &vec![env, left, right])
 }

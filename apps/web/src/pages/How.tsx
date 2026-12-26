@@ -20,7 +20,7 @@ export function How() {
           account sold more of the coin than it bought, only the share it had bought counts: the rest was given to it, or it issued the coin.
         </p>
         <p>
-          They don't cover trades for anything other than XLM, private deals, or coins sent as gifts. A buyer who still holds the coin counts as not having got money
+          Stellar's public data goes back about a year. The figures don't cover trades for anything other than XLM, private deals, or coins sent as gifts. A buyer who still holds the coin counts as not having got money
           back yet.
         </p>
       </section>
@@ -36,7 +36,7 @@ export function How() {
           two groups: got back under 10%, or 10% or more.
         </p>
         <p>
-          To speak, their browser makes a zero-knowledge proof: a proof that <em>someone in this group</em> says this, which can't be traced to which one. The contract
+          To speak, their browser makes a zero-knowledge proof: a proof that <em>someone in this group</em> says this, without revealing which one. The contract
           checks it, and lets each buyer speak once per list.
         </p>
       </section>
@@ -45,8 +45,12 @@ export function How() {
         <h2>What it can't do</h2>
         <ul className="stack">
           <li>Joining is public. A coin's issuer can see who joined, just not who said what.</li>
-          <li>If only a few have joined, a voice is easier to guess. Joining and speaking minutes apart is a clue too.</li>
-          <li>A seller can buy their own coin from many accounts and speak as “buyers”. The minimum makes that cost more, but doesn't prevent it.</li>
+          <li>If only a few have joined, a voice is easier to guess. If a whole group says the same thing, you know what each of them said. Joining and speaking minutes apart is a clue too.</li>
+          <li>
+            The proof hides you on the public ledger, not from the test network's servers. They can see your internet address when you join and when you speak. Use a
+            different connection for each if that matters to you.
+          </li>
+          <li>A seller can buy their own coin from many accounts and speak as “buyers”. The money comes straight back to them, so the {formatXlm(MIN_PAID)} XLM minimum doesn't stop it. Strangers can't do that without paying the seller.</li>
           <li>Voices run on Stellar's test network, because the contract hasn't been audited. The money figures come from the real one.</li>
           <li>None of this says a coin is good or bad, and it isn't financial advice.</li>
         </ul>

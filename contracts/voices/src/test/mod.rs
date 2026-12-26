@@ -8,7 +8,11 @@ use soroban_sdk::{
     crypto::bn254::Bn254Fr, testutils::Address as _, vec, Address, Bytes, BytesN, Env, Vec, U256,
 };
 
-use crate::{semaphore, tree::MemberTree, Error, Proof, Voices, VoicesClient};
+use crate::{
+    semaphore,
+    tree::{MemberTree, DEPTH, MAX_MEMBERS},
+    Error, Proof, Voices, VoicesClient,
+};
 
 fn hex<const N: usize>(env: &Env, h: &str) -> BytesN<N> {
     let mut o = [0u8; N];
@@ -265,15 +269,46 @@ mod post {
         assert_eq!(r, Err(Ok(Error::BadProof)));
     }
 
-    /// A one-member group's root is its member, so buyer 3 can register the other group's root as
-    /// their identity. That must not let the other group's proofs count on buyer 3's side.
+    /// Identities aren't checked when joining, so buyer 0 can join with the parent of two identities.
+    /// If a proof could start below a member, that one buyer could speak as both.
+    #[test]
+    fn one_buyer_cannot_hide_several_voices_in_one_identity() {
+        let t = Test::new();
+        assert_eq!(t.join(0, number(&t.env, proofs::HIDDEN_PAIR[0])), Ok(true));
+        assert_eq!(t.post(true, 1, &proofs::HIDDEN), Err(Error::UnknownRoot));
+        let mut claims_real_root = proofs::HIDDEN;
+        claims_real_root[0] = proofs::HIDDEN_PAIR[1];
+        assert_eq!(t.post(true, 1, &claims_real_root), Err(Error::BadProof));
+    }
+
     #[test]
     fn a_voice_cannot_be_moved_to_the_other_group() {
         let t = Test::with_members();
         assert_eq!(t.join(3, number(&t.env, proofs::FIRST[0])), Ok(false));
+        assert_eq!(t.post(false, 1, &proofs::FIRST), Err(Error::UnknownRoot));
+        // Even if the other group did have this root, the proof names its own group.
+        t.env.as_contract(&t.voices.address, || {
+            let root = crate::Key::Root(t.entry.clone(), false, number(&t.env, proofs::FIRST[0]));
+            t.env.storage().persistent().set(&root, &true);
+        });
         assert_eq!(t.post(false, 1, &proofs::FIRST), Err(Error::BadProof));
         assert_eq!(t.post(true, 1, &proofs::FIRST), Ok(1));
     }
+}
+
+#[test]
+fn a_full_group_takes_nobody_else_and_the_last_join_fits_the_network_limits() {
+    let t = Test::new();
+    t.env.as_contract(&t.voices.address, || {
+        let mut members = MemberTree::new(&t.env);
+        members.size = MAX_MEMBERS - 1; // the dearest join: every level has a left-hand neighbour
+        t.env.storage().persistent().set(&crate::Key::Tree(t.entry.clone(), true), &members);
+    });
+    let mut budget = t.env.cost_estimate().budget();
+    budget.reset_unlimited();
+    assert_eq!(t.join(0, t.n(5)), Ok(true));
+    assert!(budget.cpu_instruction_cost() < 100_000_000); // the network allows 400 million
+    assert_eq!(t.join(1, t.n(6)), Err(Error::GroupFull));
 }
 
 /// The incremental tree must give the same root as hashing the whole group again.
@@ -281,6 +316,7 @@ mod post {
 fn member_tree_matches_a_full_rebuild() {
     let env = Env::default();
     env.cost_estimate().budget().reset_unlimited();
+    let hash = |l: &U256, r: &U256| poseidon_hash::<3, Bn254Fr>(&env, &vec![&env, l.clone(), r.clone()]);
     let mut tree = MemberTree::new(&env);
     let mut members = std::vec::Vec::new();
     for i in 1..=70u32 {
@@ -288,15 +324,11 @@ fn member_tree_matches_a_full_rebuild() {
         members.push(member.clone());
         let root = tree.insert(&env, member);
         let mut level = members.clone();
-        while level.len() > 1 {
-            level = level
-                .chunks(2)
-                .map(|p| match p {
-                    [l, r] => poseidon_hash::<3, Bn254Fr>(&env, &vec![&env, l.clone(), r.clone()]),
-                    _ => p[0].clone(),
-                })
-                .collect();
+        let mut empty = U256::from_u32(&env, 0);
+        for _ in 0..DEPTH {
+            level = level.chunks(2).map(|p| hash(&p[0], p.get(1).unwrap_or(&empty))).collect();
+            empty = hash(&empty, &empty);
         }
-        assert_eq!(root, level[0], "size {i}");
+        assert_eq!((level.len(), &root), (1, &level[0]), "size {i}");
     }
 }

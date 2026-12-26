@@ -18,6 +18,8 @@ export function openPanel(asset: Asset, anchor: HTMLElement, byName: boolean) {
   host.dataset.whoGotOut = "panel";
   // Top layer: above everything on the page, whatever z-index it uses.
   host.popover = "manual";
+  host.setAttribute("role", "dialog");
+  host.setAttribute("aria-label", `Who Got Out: ${asset.code}`);
   host.style.cssText = "all: initial; position: fixed; inset: auto; margin: 0; padding: 0; border: 0; background: none; overflow: visible;";
   const root = host.attachShadow({ mode: "closed" });
   const frame = document.createElement("iframe");
@@ -44,11 +46,10 @@ export function openPanel(asset: Asset, anchor: HTMLElement, byName: boolean) {
   };
   position();
 
-  const onMessage = (e: MessageEvent<PanelMessage>) => {
-    if (e.source !== frame.contentWindow) return;
-    if (e.data.whoGotOut === "close") close?.();
-    else if (e.data.whoGotOut === "height") {
-      height = e.data.height;
+  const onMessage = (m: PanelMessage) => {
+    if (m.type === "panel-close") close?.();
+    else if (m.type === "panel-height") {
+      height = m.height;
       position();
     }
   };
@@ -60,7 +61,7 @@ export function openPanel(asset: Asset, anchor: HTMLElement, byName: boolean) {
   };
   const listening = new AbortController();
   const { signal } = listening;
-  addEventListener("message", onMessage, { signal });
+  chrome.runtime.onMessage.addListener(onMessage);
   addEventListener("keydown", onKey, { signal, capture: true });
   addEventListener("pointerdown", onPointer, { signal, capture: true });
   addEventListener("scroll", position, { signal, capture: true, passive: true });
@@ -68,6 +69,7 @@ export function openPanel(asset: Asset, anchor: HTMLElement, byName: boolean) {
   close = () => {
     close = null;
     listening.abort();
+    chrome.runtime.onMessage.removeListener(onMessage);
     host.remove();
     anchor.focus();
   };

@@ -122,3 +122,9 @@ issuer="${usdc}"`;
     { code: "EURC", issuer: other },
   ]);
 });
+
+it("isn't slowed down by a hostile stellar.toml", () => {
+  const start = performance.now();
+  expect(listedCoins("[[CURRENCIES]]" + "\n".repeat(100_000) + "x")).toEqual([]);
+  expect(performance.now() - start).toBeLessThan(500);
+});

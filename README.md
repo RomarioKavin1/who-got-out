@@ -9,7 +9,7 @@ Who Got Out does, in two places:
 - **A browser extension** that finds Stellar coins on any page you visit and puts the answer beside them: `GoogleBridge: 923 bought, 0.2% back`.
 - **A website** where you can look up any coin, check our figures yourself, and speak if you were a buyer.
 
-The buyers' side is the part that didn't exist. A Soroban contract lets someone **prove they really bought a coin and say what happened, without showing which buyer they are.** Paid shills can't join without paying, and a real buyer doesn't have to put their account's name to a complaint.
+The buyers' side is the part that didn't exist. A Soroban contract lets someone **prove they really bought a coin and say what happened, without showing which buyer they are.** Someone who never bought can't join, and a real buyer doesn't have to put their account's name to a complaint.
 
 ## How to run
 
@@ -55,7 +55,9 @@ throwaway account ── post: Semaphore zero-knowledge proof ─────┘
 
 ### The contract
 
-On testnet: [`CAIOCAA4WSC34JZXP2OYJHIX33MW3B3TRYPUOUTNGGCTFHUL3ZOPYS5E`](https://stellar.expert/explorer/testnet/contract/CAIOCAA4WSC34JZXP2OYJHIX33MW3B3TRYPUOUTNGGCTFHUL3ZOPYS5E). It has no admin and can't be upgraded.
+On testnet: [`CAU4WEBZV2I2V2J32PFI4PX2WGKB2ZF53XHM7YKXZ75ZBB3LRVGHG5RU`](https://stellar.expert/explorer/testnet/contract/CAU4WEBZV2I2V2J32PFI4PX2WGKB2ZF53XHM7YKXZ75ZBB3LRVGHG5RU). It has no admin and can't be upgraded.
+
+One thing differs from standard Semaphore on purpose. Semaphore's group tree skips empty places, which leaves spare levels in the circuit. Since nobody checks an identity when it joins, a buyer could join with the root of a private tree and speak once for everyone in it. This contract fills every group's tree to the circuit's full 12 levels, so one join is one voice. The attack is in the tests: `one_buyer_cannot_hide_several_voices_in_one_identity`.
 
 | Function | Who can call it | What it does |
 |---|---|---|
@@ -70,16 +72,16 @@ Some real transactions:
 
 | | |
 |---|---|
-| Contract deployed | [`f81a5301…`](https://stellar.expert/explorer/testnet/tx/f81a530178b7b411ef96383366087d7f6ebb71a7259b63d89bc8bb63f6d708a5) |
-| A buyer speaks anonymously | [`a5a0b85d…`](https://stellar.expert/explorer/testnet/tx/a5a0b85df6d86e727ebff0bb318753807038e6adfac22bb96b9529104cba7101) |
-| Refused: joining without having bought | [`ae520d38…`](https://stellar.expert/explorer/testnet/tx/ae520d389df37a859a1174904c757f2c981b08bcb3a80e41306294b6b7138ec5) |
-| Refused: lying about how much came back | [`56346174…`](https://stellar.expert/explorer/testnet/tx/5634617400d50481ea439ab0caf4e2ee16a630abfd29914b9b227796de5b5a28) |
-| Refused: changing what a buyer said | [`e2624260…`](https://stellar.expert/explorer/testnet/tx/e2624260bac5644d7a4cdf9689da89edbc38d314cc27daba92813adbd5378c05) |
-| Refused: speaking twice | [`64c2d309…`](https://stellar.expert/explorer/testnet/tx/64c2d30963840a1cebb0855ae340c0efc512bb7ccc107b7ae2090520075a8d1f) |
+| Contract deployed | [`1ed405e2…`](https://stellar.expert/explorer/testnet/tx/1ed405e2f414d1badb6ba74e6b7557b01251ca539e5512e479184b084f16c8f9) |
+| A buyer speaks anonymously | [`bf3ace8e…`](https://stellar.expert/explorer/testnet/tx/bf3ace8e833f2724ec78377a9b25b2769c80f9a3a4d0446520d46a89a91c7fc2) |
+| Refused: joining without having bought | [`7f92b83e…`](https://stellar.expert/explorer/testnet/tx/7f92b83e9f53362edd8fb468124f93f532f27e5052aa69c92d2e662a58441625) |
+| Refused: lying about how much came back | [`cbdf5aee…`](https://stellar.expert/explorer/testnet/tx/cbdf5aee7035f15348b688a21daf9a8e354c67dcc9765cf74063d1d0bee10f55) |
+| Refused: changing what a buyer said | [`30298072…`](https://stellar.expert/explorer/testnet/tx/302980721d32993329f6ab51a84c86c5481da4cad754bf3c008005b6cecc79a0) |
+| Refused: speaking twice | [`7f25e8d0…`](https://stellar.expert/explorer/testnet/tx/7f25e8d0d7e9bea0725b8210e60ea6b0a9a43c16d00a7dd4fea690cbd6fcbf04) |
 
 ### The extension and your privacy
 
-It reads pages on your device. The only things it looks up are coins' public ids, from Stellar's public data and the website a coin's issuer names. On pages about Stellar it also reads that same website's public `stellar.toml`. It never sends a page's text or address anywhere, and you can switch its badges off per website.
+It reads pages on your device. For a badge it looks up only the coin's public id, from Stellar's public data. If you open the details, it also asks the website the coin's issuer names whether it lists the coin. On pages about Stellar it also reads that same website's public `stellar.toml`. It never sends a page's text or address anywhere, and you can switch its badges off per website.
 
 ## Tests
 
@@ -94,8 +96,9 @@ npm run entries          # rebuilds all 49 buyer lists from raw trades and check
 
 - **Voices are on testnet.** The contract hasn't been audited. The money figures come from mainnet.
 - **No buyer of a real coin has spoken yet.** The voices you'll see are from test coins, and the site says so.
-- **A seller can buy their own coin from many accounts and speak as "buyers".** The 40 XLM minimum makes that cost something, but doesn't prevent it.
-- **Privacy depends on the crowd.** Joining is public. If only a few have joined, a voice can be guessed, and the site warns about that below 10 members.
+- **A seller can buy their own coin from many accounts and speak as "buyers".** The money comes straight back to them, so the 40 XLM minimum doesn't stop it. It does stop anyone else from speaking for free.
+- **Privacy depends on the crowd.** Joining is public. If only a few have joined, a voice can be guessed, and the site warns about that below 10 members. The proof hides a buyer on the public ledger, not from the servers their browser talks to.
+- **Horizon keeps about a year of trades.** Older ones aren't counted, and a buyer list can't be rebuilt from Horizon once its trades are older than that.
 - **Only trades for XLM on Stellar's own exchange count.** Coins sold for USDC, privately or on Soroban exchanges aren't included. Someone still holding a coin counts as not having got money back.
 - **The 49 coins are ones that fit a rule**, listed in [How it works](http://localhost:5173/how#coins). They aren't all such coins, and an honest project could fit the rule too. Other coins are counted live if they have up to 3,000 trades.
 - **The extension isn't in a store**, so you load it from the folder.

@@ -4,6 +4,8 @@ import type { Asset } from "@who-got-out/core";
 export interface BadgeRequest {
   type: "badge";
   asset: Asset;
+  /** The person clicked, so don't count it against the page's allowance. */
+  asked: boolean;
 }
 /** `text` is null when the coin doesn't exist. */
 export type BadgeAnswer = { text: string | null } | { error: string };
@@ -19,10 +21,15 @@ export interface PageAnswer {
   accounts: string[];
   /** Coins this website says are its own. */
   own: Asset[];
+  /** This is the Who Got Out website itself. */
+  ours?: boolean;
 }
 
-/** The panel tells the page how tall it is, or that it wants to close. */
-export type PanelMessage = { whoGotOut: "height"; height: number } | { whoGotOut: "close" };
+/**
+ * The panel tells our script on the page how tall it is, or that it wants to close. It goes through
+ * the extension, never `postMessage`: that would hand the page a way to swap what the panel shows.
+ */
+export type PanelMessage = { type: "panel-height"; height: number } | { type: "panel-close" };
 
 /** Hosts where people have switched the badges off. */
 export const PAUSED = "pausedHosts";

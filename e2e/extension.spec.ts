@@ -53,9 +53,9 @@ test("badges a coin with its figures and leaves the page's own text alone", asyn
 });
 
 test("looks up coins it hasn't met, from live data", async ({ show }) => {
-  const page = await show(`<p>${USDC}</p><p>NOPE:${measured.issuer}</p>`);
+  const page = await show(`<p>${USDC}</p><p>NOPE:${measured.issuer}</p><p>Address:${measured.issuer}</p>`);
   await expect.poll(() => badgeNames(page)).toContainEqual(expect.stringContaining("USDC: Listed by circle.com"));
-  await expect.poll(() => badgeNames(page)).toContainEqual(expect.stringContaining("NOPE: no such coin on Stellar"));
+  await expect(page.locator(BADGE)).toHaveCount(1); // the other two aren't coins
 });
 
 test("opens details over the page, even under strict security rules, and closes with Escape", async ({ show }) => {
@@ -68,8 +68,20 @@ test("opens details over the page, even under strict security rules, and closes 
   await expect.poll(() => panelFrame(page)?.locator("h2").first().textContent()).toContain("accounts bought");
   await expect(panelFrame(page)!.getByText("What verified buyers say")).toBeVisible();
   await expect.poll(async () => (await page.locator(PANEL).boundingBox())!.height).toBeGreaterThan(300);
-  await page.keyboard.press("Escape");
+  // Not awaited: the panel is gone before the key comes up, and Playwright waits for a reply from it.
+  void page.keyboard.press("Escape").catch(() => {});
   await expect(page.locator(PANEL)).toHaveCount(0);
+  expect(await page.evaluate(() => (document.activeElement as HTMLElement).dataset.whoGotOut)).toBe("badge");
+});
+
+test("a page can't take over the details panel", async ({ show }) => {
+  const page = await show(`<p>${ID}</p><script>
+    addEventListener("message", (e) => { document.title = "heard"; e.source.location = "https://evil.example/"; });
+  </script>`);
+  await clickBadge(page);
+  await expect.poll(() => panelFrame(page)?.locator("h2").first().textContent()).toContain("accounts bought");
+  expect(await page.title()).not.toBe("heard");
+  expect(await page.evaluate(() => window.length)).toBe(0); // the page can't even see the frame
 });
 
 test("a click outside closes the details; a click on a badge inside a link doesn't follow the link", async ({ show }) => {
@@ -110,6 +122,29 @@ test("names alone count only on pages about Stellar, and the details say it's on
   await expect.poll(() => panelFrame(stellar)?.locator(".notice").first().textContent()).toContain("only gives the name GoogleSummit");
 });
 
+test("doesn't give one coin's figures to another with the same name", async ({ show }) => {
+  const other = `GoogleSummit-${USDC.split(":")[1]}`;
+  const page = await show(`<h1>GoogleSummit</h1><p>Trade it on the Stellar network</p>`, `https://dex.example/asset/${other}`);
+  await page.waitForTimeout(1500);
+  await expect(page.locator(BADGE)).toHaveCount(0);
+  const later = await show(`<h1>GoogleSummit</h1><p>On the Stellar network</p>`, "https://list.example/");
+  await expect.poll(() => badgeNames(later)).toEqual([expect.stringContaining("A coin named GoogleSummit: ")]);
+  await later.evaluate((t) => document.body.append(t), other); // now the page says which one it means
+  await expect(later.locator(BADGE)).toHaveCount(0);
+});
+
+test("follows websites that change pages without loading", async ({ show }) => {
+  const page = await show(`<div id="app" style="display:flex"></div>`);
+  const some = coins.slice(0, 5);
+  for (const c of some) {
+    await page.evaluate(([code, issuer]) => {
+      history.pushState(null, "", `/${code}`);
+      document.getElementById("app")!.innerHTML = `<span style="display:flex">${code}:${issuer}</span>`;
+    }, [c.code, c.issuer]);
+    await expect.poll(() => badgeNames(page)).toEqual([expect.stringContaining(`Who Got Out. ${c.code}: `)]);
+  }
+});
+
 test("survives a page that keeps rebuilding itself", async ({ show }) => {
   const page = await show(`<div id="app"></div><script>
     const a = document.getElementById("app"); let n = 0;
@@ -124,7 +159,7 @@ test("survives a page that keeps rebuilding itself", async ({ show }) => {
 });
 
 test("stays out of fields people type in, and shows once per screen on repetitive pages", async ({ show }) => {
-  const page = await show(`<textarea>${ID}</textarea><input value="${ID}"><div contenteditable="true">${ID}</div>
+  const page = await show(`<textarea>${ID}</textarea><input value="${ID}"><div contenteditable="true">${ID}</div><div contenteditable="plaintext-only">${ID}</div>
     <table>${`<tr><td style="max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ID}</td></tr>`.repeat(20)}</table>`);
   await expect(page.locator(BADGE)).toHaveCount(1);
   const [badge, view] = await Promise.all([page.locator(BADGE).boundingBox(), page.viewportSize()]);

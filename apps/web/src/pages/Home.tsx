@@ -69,7 +69,7 @@ export function Home() {
       <title>Who Got Out</title>
       <div className="stack">
         <h1>See what happened to everyone who bought before you</h1>
-        <p>For any coin on Stellar: how much its buyers paid, how much they got back, and what verified buyers say about it.</p>
+        <p>Look up a Stellar coin to see what its buyers paid and how much they got back. For the coins below, verified buyers can also say what happened.</p>
       </div>
       <Search />
       <section className="stack wide">

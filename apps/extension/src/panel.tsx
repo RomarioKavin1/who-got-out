@@ -6,17 +6,20 @@ import type { PanelMessage } from "./messages.ts";
 
 const query = new URLSearchParams(location.search);
 const asset = parseAsset(query.get("coin") ?? "");
-// The page's own address isn't known here, so this goes to whoever opened the panel. It only ever
-// says "this tall" or "close".
-const tell = (m: PanelMessage) => parent.postMessage(m, "*");
+const tab = chrome.tabs.getCurrent();
+const tell = async (m: PanelMessage) => {
+  const id = (await tab)?.id;
+  // Fails when the page has just closed the panel, which is fine.
+  if (id !== undefined) await chrome.tabs.sendMessage(id, m, { frameId: 0 }).catch(() => {});
+};
 
 function Panel() {
   const box = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    const watch = new ResizeObserver(() => tell({ whoGotOut: "height", height: box.current!.offsetHeight }));
+    const watch = new ResizeObserver(() => void tell({ type: "panel-height", height: box.current!.offsetHeight }));
     watch.observe(box.current!);
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && tell({ whoGotOut: "close" });
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && void tell({ type: "panel-close" });
     addEventListener("keydown", onKey);
     closeButton.current?.focus();
     return () => {
@@ -28,7 +31,7 @@ function Panel() {
     <div className="frame" ref={box}>
       <div className="frame-bar">
         <span className="soft small">Who Got Out</span>
-        <button type="button" className="button small" ref={closeButton} onClick={() => tell({ whoGotOut: "close" })}>
+        <button type="button" className="button small" ref={closeButton} onClick={() => void tell({ type: "panel-close" })}>
           Close
         </button>
       </div>

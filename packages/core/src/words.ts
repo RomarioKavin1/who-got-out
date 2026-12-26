@@ -18,14 +18,14 @@ export function badgeText(r: CoinReport): string {
 }
 
 export function moneyHeadline(r: CoinReport): string {
-  if (r.money.state === "no-trades") return `Nobody has bought ${r.asset.code} with XLM yet.`;
+  if (r.money.state === "no-trades") return `Nobody has bought ${r.asset.code} with XLM in the past year.`;
   if (r.money.state === "too-many") return `${r.asset.code} has too many trades to add up here.`;
   const { buyers, paid, back } = r.money.totals;
   return `${count(buyers)} ${buyers === 1 ? "account" : "accounts"} bought. ${formatShare(back, paid)} of the money came back.`;
 }
 
 export function moneyDetails(r: CoinReport): string[] {
-  if (r.money.state === "no-trades") return ["This only looks at trades for XLM on Stellar's own exchange."];
+  if (r.money.state === "no-trades") return ["This only looks at trades for XLM on Stellar's own exchange. Its public data goes back about a year."];
   if (r.money.state === "too-many") {
     return [`More than ${count(r.money.limit)}. That's normal for widely used coins, and says nothing good or bad by itself.`];
   }
@@ -37,6 +37,7 @@ export function moneyDetails(r: CoinReport): string[] {
   if (t.topSeller && t.received > 0n) {
     lines.push(`One account, ${shortAddress(t.topSeller.account)}, took in ${formatShare(t.topSeller.received, t.received)} of all the XLM paid.`);
   }
+  if (r.money.live) lines.push("Stellar's public data goes back about a year. Earlier trades, if there were any, aren't included.");
   return lines;
 }
 
@@ -44,6 +45,7 @@ const POWER = {
   "can freeze and take back": "The issuer can freeze this coin in your account, and take it back.",
   "can freeze": "The issuer can freeze this coin in your account.",
   "could turn on freezing": "The issuer can't freeze this coin in your account today, but can switch that on at any time.",
+  "issuer account gone": "The issuer's account no longer exists. Unless it's made again, nobody can freeze this coin.",
   "none, locked": "The issuer can never freeze this coin or take it back.",
 } as const;
 

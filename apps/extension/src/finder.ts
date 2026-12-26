@@ -18,6 +18,8 @@ export class Finder {
   /** Whether this page is about Stellar. Coin names alone only count on such pages. */
   aboutStellar = false;
   onAboutStellar?: () => void;
+  /** Called when the page has changed and everything new has been read. */
+  onSettled?: () => void;
 
   constructor(names: NameList, onFound: OnFound) {
     this.#names = names;
@@ -40,6 +42,7 @@ export class Finder {
     for (const r of records) {
       if (r.type === "childList") r.addedNodes.forEach((n) => this.#add(n));
       else this.#add(r.target);
+      if (r.removedNodes.length) this.#schedule();
     }
   }
 
@@ -69,6 +72,7 @@ export class Finder {
       else this.#look(next.value);
       if (performance.now() > end) return this.#schedule();
     }
+    this.onSettled?.();
   }
 
   #look(node: Node) {

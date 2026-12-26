@@ -2,8 +2,9 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { StrKey } from "@stellar/stellar-sdk";
 import { sha256 } from "@noble/hashes/sha2.js";
+import { poseidon2 } from "poseidon-lite/poseidon2";
 import { buildBuyerTree, toHex, uint } from "../packages/core/src/index.ts";
-import { Identity, proveVoice, type Voice } from "../packages/core/src/chain/index.ts";
+import { Identity, memberPath, proveAt, proveVoice, type Voice, type VoiceProof } from "../packages/core/src/chain/index.ts";
 
 const account = (name: string) => StrKey.encodeEd25519PublicKey(Buffer.from(sha256(new TextEncoder().encode(name))));
 const XLM = 10_000_000n;
@@ -37,17 +38,28 @@ ${buyers.map((b) => `    ("${b.account}", ${b.paid}, ${b.back}, &[${tree.path(b.
 /// Root, nullifier, a, b, c.
 pub type Fixture = [&'static str; 5];
 `;
-const add = async (name: string, id: Identity, group: bigint[], voice: Voice) => {
-  const p = await proveVoice(id, group, voice);
+const add = async (name: string, proof: Promise<VoiceProof>) => {
+  const p = await proof;
   out += `pub const ${name}: Fixture = [${[uint(p.root, 32), p.nullifier, p.a, p.b, p.c].map(str).join(", ")}];\n`;
 };
 const entry = tree.id;
-await add("FIRST", ids[0]!, members, { entry, underTen: true, statement: 1 });
-await add("FIRST_AGAIN", ids[0]!, members, { entry, underTen: true, statement: 2 });
-await add("SECOND", ids[1]!, members, { entry, underTen: true, statement: 3 });
-await add("OTHER_ENTRY", ids[2]!, members, { entry: other.id, underTen: true, statement: 1 });
+const say = (id: Identity, voice: Partial<Voice>, group = members) => proveVoice(id, group, { entry, underTen: true, statement: 1, ...voice });
+await add("FIRST", say(ids[0]!, {}));
+await add("FIRST_AGAIN", say(ids[0]!, { statement: 2 }));
+await add("SECOND", say(ids[1]!, { statement: 3 }));
+await add("OTHER_ENTRY", say(ids[2]!, { entry: other.id }));
 const outsider = new Identity("outsider");
-await add("OUTSIDER", outsider, [outsider.commitment, 1n], { entry, underTen: true, statement: 1 });
+await add("OUTSIDER", say(outsider, {}, [outsider.commitment, 1n]));
+
+// One buyer trying to speak as two: they join with the parent of two identities, then prove one of
+// them, using the first of the circuit's 12 levels for their private pair.
+const hidden = [new Identity("hidden 0"), new Identity("hidden 1")] as const;
+const pair = poseidon2(hidden.map((h) => h.commitment));
+const outer = memberPath([pair], 0);
+const siblings = [hidden[1].commitment, ...outer.siblings.slice(0, 11)];
+const root = siblings.reduce((node, sibling) => poseidon2([node, sibling]), hidden[0].commitment);
+await add("HIDDEN", proveAt(hidden[0], { root, leaf: hidden[0].commitment, index: 0, siblings }, { entry, underTen: true, statement: 1 }));
+out += `/// What the buyer behind HIDDEN joins with, and the group root that gives.\npub const HIDDEN_PAIR: [&str; 2] = [${str(uint(pair, 32))}, ${str(uint(outer.root, 32))}];\n`;
 
 mkdirSync(new URL("../contracts/voices/src/test/", import.meta.url), { recursive: true });
 writeFileSync(new URL("../contracts/voices/src/test/proofs.rs", import.meta.url), out);

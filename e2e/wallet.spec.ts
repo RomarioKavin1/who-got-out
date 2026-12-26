@@ -32,25 +32,28 @@ test("a buyer joins with a wallet, moves to another browser, and speaks", async 
   };
   const url = `/coin/${coin.asset.code}-${coin.asset.issuer}`;
 
-  await page.exposeFunction("walletSigns", (xdr: string, passphrase: string) => {
-    const tx = TransactionBuilder.fromXDR(xdr, passphrase);
-    tx.sign(buyer.key);
-    return tx.toXDR();
-  });
-  await page.addInitScript((address) => {
-    addEventListener("message", async ({ data }) => {
-      if (data?.source !== "FREIGHTER_EXTERNAL_MSG_REQUEST") return;
-      const answers: Record<string, () => unknown> = {
-        REQUEST_CONNECTION_STATUS: () => ({ isConnected: true }),
-        REQUEST_ACCESS: () => ({ publicKey: address }),
-        SUBMIT_TRANSACTION: async () => ({
-          signedTransaction: await (window as unknown as { walletSigns: (x: string, p: string) => Promise<string> }).walletSigns(data.transactionXdr, data.networkPassphrase),
-          signerAddress: address,
-        }),
-      };
-      postMessage({ source: "FREIGHTER_EXTERNAL_MSG_RESPONSE", messagedId: data.messageId, ...((await answers[data.type]?.()) as object) }, "*");
+  const giveWallet = async (p: typeof page) => {
+    await p.exposeFunction("walletSigns", (xdr: string, passphrase: string) => {
+      const tx = TransactionBuilder.fromXDR(xdr, passphrase);
+      tx.sign(buyer.key);
+      return tx.toXDR();
     });
-  }, buyer.account);
+    await p.addInitScript((address) => {
+      addEventListener("message", async ({ data }) => {
+        if (data?.source !== "FREIGHTER_EXTERNAL_MSG_REQUEST") return;
+        const answers: Record<string, () => unknown> = {
+          REQUEST_CONNECTION_STATUS: () => ({ isConnected: true }),
+          REQUEST_ACCESS: () => ({ publicKey: address }),
+          SUBMIT_TRANSACTION: async () => ({
+            signedTransaction: await (window as unknown as { walletSigns: (x: string, p: string) => Promise<string> }).walletSigns(data.transactionXdr, data.networkPassphrase),
+            signerAddress: address,
+          }),
+        };
+        postMessage({ source: "FREIGHTER_EXTERNAL_MSG_RESPONSE", messagedId: data.messageId, ...((await answers[data.type]?.()) as object) }, "*");
+      });
+    }, buyer.account);
+  };
+  await giveWallet(page);
   await swap(page);
   await page.goto(url);
   await page.getByRole("button", { name: "Connect my wallet" }).click();
@@ -73,6 +76,21 @@ test("a buyer joins with a wallet, moves to another browser, and speaks", async 
   await other.getByRole("button", { name: "Speak", exact: true }).click();
   await expect(other.getByText("You've spoken.", { exact: false })).toBeVisible({ timeout: 90_000 });
   await expect(other.getByRole("row", { name: /I couldn't sell/ })).toContainText("1");
+
+  // The first browser doesn't know yet. Trying again must end well, not in an error.
+  await page.getByRole("button", { name: "Speak", exact: true }).click();
+  await expect(page.getByText("You've spoken.", { exact: false })).toBeVisible({ timeout: 60_000 });
+
+  // A browser that only has the wallet can't join twice, and can still take the key.
+  const third = await (await browser.newContext({ baseURL })).newPage();
+  await giveWallet(third);
+  await swap(third);
+  await third.goto(url);
+  await third.getByRole("button", { name: "Connect my wallet" }).click();
+  await third.getByRole("button", { name: "Join with my wallet" }).click({ timeout: 30_000 });
+  await expect(third.getByRole("alert")).toContainText("already joined from another browser", { timeout: 60_000 });
+  await third.reload();
+  await expect(third.getByText("I joined in another browser")).toBeVisible();
 
   const summary = await client.summary(coin.tree.id);
   expect(summary?.underTen).toEqual({ members: 1, voices: [1, 0, 0] });

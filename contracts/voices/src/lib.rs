@@ -35,7 +35,8 @@ pub const MIN_PAID: i128 = 40_0000000;
 /// Statements: 1 "I couldn't sell", 2 "I had no problem", 3 "It wasn't what it claimed to be".
 pub const STATEMENTS: u32 = 3;
 
-// Storage lives about 30 more days after each use (5-second ledgers).
+// Whatever a call uses lives at least 15 more days, and up to 30 (5-second ledgers). After that the
+// network archives it: it isn't lost, but someone has to pay to bring it back.
 const TTL_EXTEND_TO: u32 = 518_400;
 const TTL_THRESHOLD: u32 = TTL_EXTEND_TO / 2;
 
@@ -149,6 +150,11 @@ fn has(env: &Env, key: &Key) -> bool {
     env.storage().persistent().has(key)
 }
 
+/// Keeps something alive that a call only read.
+fn keep(env: &Env, key: &Key) {
+    env.storage().persistent().extend_ttl(key, TTL_THRESHOLD, TTL_EXTEND_TO);
+}
+
 fn load_entry(env: &Env, id: &BytesN<32>) -> Result<Entry, Error> {
     env.storage().persistent().get(&Key::Entry(id.clone())).ok_or(Error::UnknownEntry)
 }
@@ -232,6 +238,7 @@ impl Voices {
         let index = members.size;
         let root = members.insert(&env, commitment.clone());
 
+        keep(&env, &Key::Entry(entry.clone()));
         put(&env, &joined, &true);
         put(&env, &Key::Member(entry.clone(), under_ten, index), &commitment);
         put(&env, &Key::Tree(entry.clone(), under_ten), &members);
@@ -257,19 +264,21 @@ impl Voices {
         if !(1..=STATEMENTS).contains(&statement) {
             return Err(Error::BadStatement);
         }
-        if !has(&env, &Key::Root(entry.clone(), under_ten, root.clone())) {
+        let known_root = Key::Root(entry.clone(), under_ten, root.clone());
+        if !has(&env, &known_root) {
             return Err(Error::UnknownRoot);
         }
         let spent = Key::Spent(entry.clone(), nullifier.clone());
         if has(&env, &spent) {
             return Err(Error::AlreadyPosted);
         }
-        // The group is part of the message. A one-member group's root equals its member, so without
-        // this a buyer could register the other group's root and move its voices to the wrong side.
+        // The group is part of the message, so a proof can never count for the other group.
         let message = semaphore::small_message(&env, under_ten as u8, statement as u8);
         if !semaphore::verify(&env, &semaphore::to_bytes(&root), &nullifier, &message, &entry, &proof) {
             return Err(Error::BadProof);
         }
+        keep(&env, &Key::Entry(entry.clone()));
+        keep(&env, &known_root);
         put(&env, &spent, &true);
         let key = Key::Voices(entry.clone(), under_ten, statement);
         let count = env.storage().persistent().get(&key).unwrap_or(0u32) + 1;

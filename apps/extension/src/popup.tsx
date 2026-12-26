@@ -58,6 +58,7 @@ function Found({ page, open }: { page: PageAnswer; open: (a: Asset) => void }) {
   const own = new Set(page.own.map(assetKey));
   const others = page.coins.filter((a) => !own.has(assetKey(a)));
   const paused = usePaused(page.host);
+  if (page.ours) return <h1>You're on the Who Got Out website</h1>;
   return (
     <div className="stack stack-l">
       <h1>

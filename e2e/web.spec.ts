@@ -52,6 +52,18 @@ test("broken addresses are explained", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("There's nothing at this address");
 });
 
+test("works with saved data blocked", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(window, "localStorage", { get: () => { throw new DOMException("blocked", "SecurityError"); } }));
+  await page.goto(`/coin/${small.code}-${small.issuer}`);
+  await expect(page.getByRole("button", { name: "Connect my wallet" })).toBeVisible();
+});
+
+test("an issuer's website that never answers doesn't hold up the figures", async ({ page }) => {
+  await page.route("**/.well-known/stellar.toml", () => {}); // never answered
+  await page.goto("/coin/USDC-GAVU7F5JQFKGWNJXAEML466TBS6J6APVWRWOVN5KWOTPBPMRFJF2NX5Y");
+  await expect(page.getByRole("heading", { level: 2 })).toBeVisible({ timeout: 15_000 });
+});
+
 test("the visitor's browser can rebuild the buyer list and match the contract", async ({ page }) => {
   await page.goto(`/coin/${small.code}-${small.issuer}`);
   await page.getByRole("button", { name: "Check it myself" }).click();

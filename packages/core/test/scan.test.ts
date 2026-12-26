@@ -33,6 +33,10 @@ describe("scanText", () => {
     expect(found("I HOPE you buy $HOPE", names)).toEqual(["$HOPE"]);
   });
 
+  it("doesn't take a label before an address for a coin", () => {
+    expect(scanText(`Address:${BRIDGE} to:${BRIDGE}`).map((m) => m.kind)).toEqual(["account", "account"]);
+  });
+
   it("doesn't report a name inside a full coin id", () => {
     expect(scanText(`GoogleBridge:${BRIDGE} and GoogleBridge`, names).map((m) => m.kind)).toEqual(["asset", "name"]);
   });

@@ -17,10 +17,15 @@ export class HorizonError extends Error {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** Gives up when the caller does, or after `ms`. */
+const within = (ms: number, signal?: AbortSignal) => AbortSignal.any([AbortSignal.timeout(ms), ...(signal ? [signal] : [])]);
+
 /** GET with a few retries when the server is busy. Returns null for 404. */
 export async function getJson<T>(url: string, signal?: AbortSignal): Promise<T | null> {
   for (let attempt = 0; ; attempt++) {
-    const res = await fetch(url, { signal });
+    const res = await fetch(url, { signal: within(20_000, signal) }).catch((e: Error) => {
+      throw e.name === "TimeoutError" ? new Error("Stellar's public data server isn't answering. Try again in a minute.") : e;
+    });
     if (res.ok) return (await res.json()) as T;
     if (res.status === 404) return null;
     if (attempt === 3 || (res.status !== 429 && res.status < 500)) throw new HorizonError(res.status);
@@ -111,7 +116,7 @@ export interface CoinProfile {
   /** The website the issuer claims. Anyone can claim any domain; see `confirmDomain`. */
   homeDomain?: string;
   /** What the issuer can do to coins in other people's accounts. */
-  issuerPower: "can freeze and take back" | "can freeze" | "could turn on freezing" | "none, locked";
+  issuerPower: "can freeze and take back" | "can freeze" | "could turn on freezing" | "issuer account gone" | "none, locked";
 }
 
 /** Facts about a coin, or null if it doesn't exist on this network. */
@@ -129,30 +134,51 @@ export async function fetchProfile(asset: Asset, horizon = HORIZON, signal?: Abo
       ? "can freeze and take back"
       : a.flags.auth_revocable
         ? "can freeze"
-        : a.flags.auth_immutable || !account
+        : a.flags.auth_immutable
           ? "none, locked"
-          : "could turn on freezing",
+          : account
+            ? "could turn on freezing"
+            : "issuer account gone",
   };
 }
 
 /** Coins issued by an account. Empty for an ordinary account. */
 export async function fetchIssued(account: string, horizon = HORIZON, signal?: AbortSignal): Promise<Asset[]> {
-  const page = await getJson<Page<AssetRecord>>(`${horizon}/assets?asset_issuer=${account}&limit=20`, signal);
+  const page = await getJson<Page<AssetRecord>>(`${horizon}/assets?asset_issuer=${account}&limit=200`, signal);
   return (page?._embedded.records ?? []).map((r) => ({ code: r.asset_code, issuer: r.asset_issuer }));
 }
 
 /**
  * Whether a domain's own stellar.toml lists this exact coin. This is what stops a fake "USDC" from
  * borrowing circle.com's name: anyone can claim a domain, only its owner can confirm it.
- * Returns null when the file can't be read.
+ * Returns null when the file can't be read. The issuer picks the domain, so expect a server that
+ * never answers, or never stops.
  */
 export async function confirmDomain(asset: Asset, domain: string, signal?: AbortSignal): Promise<boolean | null> {
-  if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(domain)) return null;
+  // Real domains end in letters. This leaves out IP addresses, such as a router on the visitor's network.
+  if (!/^([a-z0-9-]+\.)+[a-z][a-z0-9-]+$/i.test(domain)) return null;
   try {
-    const res = await fetch(`https://${domain}/.well-known/stellar.toml`, { signal, credentials: "omit" });
-    if (!res.ok) return null;
-    return listedCoins(await res.text()).some((a) => assetKey(a) === assetKey(asset));
+    const res = await fetch(`https://${domain}/.well-known/stellar.toml`, { signal: within(5_000, signal), credentials: "omit" });
+    if (!res.ok || !res.body) return null;
+    return listedCoins(await readUpTo(TOML_LIMIT, res.body)).some((a) => assetKey(a) === assetKey(asset));
   } catch {
     return null;
   }
+}
+
+/** SEP-1 caps the file at 100 KB. */
+const TOML_LIMIT = 100 * 1024;
+
+async function readUpTo(limit: number, body: ReadableStream<Uint8Array>): Promise<string> {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let text = "";
+  for (let size = 0; size < limit; ) {
+    const { done, value } = await reader.read();
+    if (done) return text + decoder.decode();
+    size += value.length;
+    text += decoder.decode(value, { stream: true });
+  }
+  await reader.cancel();
+  return text;
 }
