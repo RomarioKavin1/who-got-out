@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "composite": true, "noEmit": false, "emitDeclarationOnly": true, "outDir": "../../node_modules/.cache/ts/core", "types": ["node"] },
+  "include": ["src", "test"]
+}

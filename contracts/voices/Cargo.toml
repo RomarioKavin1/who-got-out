@@ -1,0 +1,17 @@
+[package]
+name = "voices"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Verified buyers of a Stellar asset speak anonymously"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = "30"
+soroban-poseidon = "30"
+
+[dev-dependencies]
+soroban-sdk = { version = "30", features = ["testutils"] }
