@@ -1,5 +1,6 @@
 import { buildBuyerTree, fetchTrades, formatXlm, fromHex, type Snapshot, tally, toHex } from "@who-got-out/core";
-import { loadChain, messageOf, Problem } from "@who-got-out/ui";
+import { messageOf, Problem } from "@who-got-out/ui";
+import { loadChain } from "../chain.ts";
 import { useState } from "react";
 import { CONTRACT, testnetContract } from "../data.ts";
 

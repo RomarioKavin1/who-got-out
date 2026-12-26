@@ -103,12 +103,10 @@ export function VoicesTable({ underTen, tenOrMore }: Pick<Summary, "underTen" | 
   );
 }
 
-/** Loads the contract code only when it's needed: it's most of the download. */
-export const loadChain = () => import("@who-got-out/core/chain");
-
 export function useVoices(contract: string, entry: string) {
   return useLoad(async () => {
-    const { VoicesClient } = await loadChain();
+    // Reading needs no proofs, and the proof code can't run on an extension's pages anyway.
+    const { VoicesClient } = await import("@who-got-out/core/chain/client");
     return new VoicesClient(contract).summary(fromHex(entry));
   }, [contract, entry]);
 }

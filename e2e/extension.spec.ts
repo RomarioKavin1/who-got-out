@@ -1,0 +1,155 @@
+import { type BrowserContext, chromium, expect, type Page, test as base } from "@playwright/test";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import coins from "../data/coins.json" with { type: "json" };
+
+const measured = coins.find((c) => c.code === "GoogleSummit")!;
+const ID = `${measured.code}:${measured.issuer}`;
+const USDC = "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN";
+const BADGE = "[data-who-got-out=badge]";
+const PANEL = "[data-who-got-out=panel]";
+
+/** A browser with the extension, where `show` serves a page at any address. */
+const test = base.extend<{ context: BrowserContext; show: (html: string, url?: string, headers?: Record<string, string>) => Promise<Page> }>({
+  context: async ({}, use) => {
+    const dist = join(import.meta.dirname, "../apps/extension/dist");
+    const context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), "wgo-")), {
+      channel: "chromium",
+      args: [`--disable-extensions-except=${dist}`, `--load-extension=${dist}`],
+    });
+    await use(context);
+    await context.close();
+  },
+  show: async ({ context }, use) => {
+    await use(async (html, url = "https://shop.example/", headers = {}) => {
+      await context.route(`${new URL(url).origin}/**`, (r) =>
+        r.request().url() === url ? r.fulfill({ contentType: "text/html", body: html, headers }) : r.fulfill({ status: 404 }),
+      );
+      const page = await context.newPage();
+      page.on("pageerror", (e) => expect.soft(e.message, "the page broke").toBe(""));
+      await page.goto(url);
+      return page;
+    });
+  },
+});
+
+/** The badge's text. Its insides are closed to the page, so read them the way a screen reader does. */
+async function badgeNames(page: Page): Promise<string[]> {
+  const cdp = await page.context().newCDPSession(page);
+  const { nodes } = await cdp.send("Accessibility.getFullAXTree");
+  await cdp.detach();
+  return nodes.map((n) => String(n.name?.value ?? "")).filter((n) => n.startsWith("Who Got Out."));
+}
+const clickBadge = (page: Page, n = 0) => page.locator(BADGE).nth(n).click();
+const panelFrame = (page: Page) => page.frames().find((f) => f.url().includes("panel.html"));
+
+test("badges a coin with its figures and leaves the page's own text alone", async ({ show }) => {
+  const page = await show(`<p id="p">Buy <b>now</b>: ${ID} is live</p>`);
+  await expect(page.locator(BADGE)).toHaveCount(1);
+  expect(await badgeNames(page)).toEqual([expect.stringMatching(/GoogleSummit: \d+ bought, [\d.]+% back/)]);
+  expect(await page.locator("#p").evaluate((p) => p.childNodes.length)).toBe(4); // three before, plus the badge
+  expect(await page.locator("#p").evaluate((p) => p.childNodes[2]!.nodeValue)).toBe(`: ${ID} is live`);
+});
+
+test("looks up coins it hasn't met, from live data", async ({ show }) => {
+  const page = await show(`<p>${USDC}</p><p>NOPE:${measured.issuer}</p>`);
+  await expect.poll(() => badgeNames(page)).toContainEqual(expect.stringContaining("USDC: Listed by circle.com"));
+  await expect.poll(() => badgeNames(page)).toContainEqual(expect.stringContaining("NOPE: no such coin on Stellar"));
+});
+
+test("opens details over the page, even under strict security rules, and closes with Escape", async ({ show }) => {
+  const page = await show(`<div style="overflow:hidden;position:relative;z-index:9">${ID}</div>`, "https://strict.example/", {
+    "content-security-policy": "default-src 'none'; frame-src 'none'; style-src 'none'",
+    "x-frame-options": "DENY",
+  });
+  await clickBadge(page);
+  await expect(page.locator(PANEL)).toBeVisible();
+  await expect.poll(() => panelFrame(page)?.locator("h2").first().textContent()).toContain("accounts bought");
+  await expect(panelFrame(page)!.getByText("What verified buyers say")).toBeVisible();
+  await expect.poll(async () => (await page.locator(PANEL).boundingBox())!.height).toBeGreaterThan(300);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(PANEL)).toHaveCount(0);
+});
+
+test("a click outside closes the details; a click on a badge inside a link doesn't follow the link", async ({ show }) => {
+  const page = await show(`<h1>Shop</h1><a href="https://stellar.expert/explorer/public/asset/${measured.code}-${measured.issuer}">chart</a>`);
+  await expect(page.locator(BADGE)).toHaveCount(1);
+  expect(await page.locator(BADGE).evaluate((b) => b.closest("a"))).toBeNull();
+  await clickBadge(page);
+  await expect(page.locator(PANEL)).toBeVisible();
+  expect(page.url()).toBe("https://shop.example/");
+  await page.locator("h1").click();
+  await expect(page.locator(PANEL)).toHaveCount(0);
+});
+
+test("recognises a coin's own website", async ({ show }) => {
+  const page = await show("<h1>The future of money</h1>", `https://www.${measured.profile.homeDomain}/`);
+  await expect(page.locator("[data-who-got-out=site]")).toBeVisible();
+  expect(await badgeNames(page)).toEqual([expect.stringMatching(/GoogleSummit: \d+ bought/)]);
+});
+
+test("recognises a new coin's website from the coin list it publishes", async ({ context, show }) => {
+  const url = "https://brand-new.example/";
+  const page = await show("<h1>Loading</h1>", url);
+  await context.route(`${url}.well-known/stellar.toml`, (r) =>
+    r.fulfill({ body: `[[CURRENCIES]]\ncode="${measured.code}"\nissuer="${measured.issuer}"\n` }),
+  );
+  await expect(page.locator("[data-who-got-out=site]")).toHaveCount(0);
+  await page.evaluate(() => (document.querySelector("h1")!.textContent = "Built on the Stellar network"));
+  await expect(page.locator("[data-who-got-out=site]")).toBeVisible();
+});
+
+test("names alone count only on pages about Stellar, and the details say it's only a name", async ({ show }) => {
+  const plain = await show("<p>GoogleSummit was a great event</p>");
+  await plain.waitForTimeout(1500);
+  await expect(plain.locator(BADGE)).toHaveCount(0);
+  const stellar = await show("<p>GoogleSummit presale!</p><p>Pay with XLM</p>", "https://promo.example/");
+  await expect(stellar.locator(BADGE)).toHaveCount(1);
+  await clickBadge(stellar);
+  await expect.poll(() => panelFrame(stellar)?.locator(".notice").first().textContent()).toContain("only gives the name GoogleSummit");
+});
+
+test("survives a page that keeps rebuilding itself", async ({ show }) => {
+  const page = await show(`<div id="app"></div><script>
+    const a = document.getElementById("app"); let n = 0;
+    setInterval(() => { a.textContent = ""; const p = document.createElement("p"); p.append("${ID} #" + n++); a.append(p); }, 200);
+    const t = document.createTextNode("x"); document.body.append(t); let k = 0;
+    setInterval(() => { t.nodeValue = "${USDC} " + k++; }, 200);
+  </script>`);
+  await page.waitForTimeout(4000);
+  // Never more than one badge for each coin, however often the page changes.
+  expect(await page.locator(BADGE).count()).toBeLessThanOrEqual(2);
+  expect(await page.evaluate(() => document.querySelectorAll("#app p").length)).toBe(1);
+});
+
+test("stays out of fields people type in, and shows once per screen on repetitive pages", async ({ show }) => {
+  const page = await show(`<textarea>${ID}</textarea><input value="${ID}"><div contenteditable="true">${ID}</div>
+    <table>${`<tr><td style="max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ID}</td></tr>`.repeat(20)}</table>`);
+  await expect(page.locator(BADGE)).toHaveCount(1);
+  const [badge, view] = await Promise.all([page.locator(BADGE).boundingBox(), page.viewportSize()]);
+  expect(badge!.width).toBeGreaterThan(100); // not cut off by the narrow cell
+  expect(badge!.x + badge!.width).toBeLessThanOrEqual(view!.width);
+});
+
+test("the popup lists the page's coins and can pause a website", async ({ context, show }) => {
+  const page = await show(`<p>${ID}</p><p>${measured.topSeller!.account}</p>`);
+  await expect(page.locator(BADGE)).toHaveCount(1);
+  const id = new URL((context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"))).url()).host;
+  // A popup can't be opened by a test, so open its page in a tab and point it at the shop's tab.
+  const popup = await context.newPage();
+  await popup.addInitScript(() => {
+    const query = chrome.tabs.query.bind(chrome.tabs);
+    chrome.tabs.query = (async () => (await query({})).slice(-2, -1)) as unknown as typeof chrome.tabs.query;
+  });
+  await popup.goto(`chrome-extension://${id}/popup.html`);
+  await expect(popup.getByRole("heading", { name: "Stellar coins on this page" })).toBeVisible();
+  await popup.getByRole("button", { name: "Has it issued coins?" }).click();
+  await expect(popup.getByText("It hasn't issued any coins.")).toBeVisible();
+  await popup.getByLabel("Show badges on shop.example").uncheck();
+  await expect(page.locator(BADGE)).toHaveCount(0);
+  await popup.getByLabel("Show badges on shop.example").check();
+  await expect(page.locator(BADGE)).toHaveCount(1);
+  await popup.getByRole("button", { name: /^GoogleSummit/ }).click();
+  await expect(popup.getByRole("heading", { level: 2 })).toContainText("accounts bought");
+});

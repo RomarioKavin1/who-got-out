@@ -1,0 +1,32 @@
+:host {
+  all: initial;
+  color-scheme: light dark;
+  display: inline-block;
+  margin-inline: 0.35em;
+  vertical-align: baseline;
+}
+button {
+  all: unset;
+  cursor: pointer;
+  display: inline-block;
+  max-width: min(100%, 40ch);
+  padding: 0 0.5em;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 12px / 1.6 var(--font);
+  white-space: normal;
+  text-align: start;
+}
+button:hover {
+  border-color: var(--ink-soft);
+}
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+button.site {
+  font-size: 14px;
+  padding: 0.35em 0.75em;
+}

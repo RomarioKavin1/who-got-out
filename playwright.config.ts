@@ -3,6 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 // These tests use Stellar's real public servers and test network, so they're slow and need internet.
 export default defineConfig({
   testDir: "e2e",
+  globalSetup: "./e2e/build-extension.ts",
   timeout: 180_000,
   expect: { timeout: 20_000 },
   fullyParallel: true,

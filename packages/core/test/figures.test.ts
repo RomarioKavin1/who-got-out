@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { addressBytes, formatShare, formatXlm, parseAsset, toStroops } from "../src/asset.ts";
 import { buildBuyerTree, toHex } from "../src/buyer-tree.ts";
 import { type Trade, tally } from "../src/figures.ts";
-import { tomlLists } from "../src/horizon.ts";
+import { listedCoins } from "../src/toml.ts";
 
 const trade = (seller: string | undefined, buyer: string | undefined, coin: number, xlm: number): Trade => ({
   ledger: 1,
@@ -100,20 +100,25 @@ describe("encoding", () => {
   });
 });
 
-it("only accepts a stellar.toml that lists the exact coin", () => {
+it("reads the coins a website lists as its own", () => {
+  const usdc = "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN";
+  const other = "GAK4MRTIR4WNVOG7NFLF3XQ2VV2JBT2GU22C5IBU662IDHQPKB2C6OTI";
   const toml = `
 [DOCUMENTATION]
 ORG_NAME="Circle"
 [[CURRENCIES]]
 code = "USDC"
-issuer="GA5Z"
+issuer="${usdc}" # mainnet
 [[CURRENCIES]]
-code="EURC"
-issuer="GDHU"
+issuer='${other}'
+code='EURC'
+[[CURRENCIES]]
+code="NOISSUER"
 [[VALIDATORS]]
 code="FAKE"
-issuer="GA5Z"`;
-  expect(tomlLists(toml, { code: "USDC", issuer: "GA5Z" })).toBe(true);
-  expect(tomlLists(toml, { code: "USDC", issuer: "GDHU" })).toBe(false);
-  expect(tomlLists(toml, { code: "FAKE", issuer: "GA5Z" })).toBe(false);
+issuer="${usdc}"`;
+  expect(listedCoins(toml)).toEqual([
+    { code: "USDC", issuer: usdc },
+    { code: "EURC", issuer: other },
+  ]);
 });

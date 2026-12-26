@@ -7,7 +7,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./scan": "./src/scan.ts",
-    "./chain": "./src/chain/index.ts"
+    "./chain": "./src/chain/index.ts",
+    "./chain/client": "./src/chain/client.ts"
   },
   "dependencies": {
     "@noble/hashes": "^2.0.0",

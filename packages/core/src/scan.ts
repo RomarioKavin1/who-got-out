@@ -1,6 +1,9 @@
 // Finds Stellar coins and accounts in text and links. No network, no page access: just strings.
 import { type Asset, isAccount, parseAsset } from "./asset.ts";
 
+export { type Asset, assetKey, isAccount } from "./asset.ts";
+export { listedCoins } from "./toml.ts";
+
 export type Found =
   | { kind: "asset"; asset: Asset }
   | { kind: "account"; account: string }
@@ -17,6 +20,7 @@ export type NameList = ReadonlyMap<string, Asset[]>;
 const ACCOUNT = /(?<![A-Za-z0-9])(?:([A-Za-z0-9]{1,12})[:-])?(G[A-Z2-7]{55})(?![A-Za-z0-9])/g;
 const WORD = /(?<![A-Za-z0-9_@./-])\$?([A-Za-z0-9]{1,12})(?![A-Za-z0-9_]|[./-][A-Za-z0-9])/g;
 
+const SHORT_NAME = 6;
 const NONE: NameList = new Map();
 
 /** Every match in a piece of text, in order. A wrong checksum is not a match. */
@@ -36,6 +40,8 @@ export function scanText(text: string, names: NameList = NONE): Match[] {
     for (const m of text.matchAll(WORD)) {
       const code = m[1]!;
       const assets = names.get(code);
+      // Short names double as ordinary words and initials (HOPE, JFK), so those need the $.
+      if (code.length <= SHORT_NAME && !m[0].startsWith("$")) continue;
       const end = m.index + m[0].length;
       if (!assets || out.some((o) => m.index < o.end && end > o.start)) continue;
       out.push({ kind: "name", code, assets, start: m.index, end });

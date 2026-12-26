@@ -1,7 +1,8 @@
 // Reads public Stellar data from Horizon.
-import { type Asset, toStroops } from "./asset.ts";
+import { type Asset, assetKey, toStroops } from "./asset.ts";
 import type { Range } from "./buyer-tree.ts";
 import type { Trade } from "./figures.ts";
+import { listedCoins } from "./toml.ts";
 
 export const HORIZON = "https://horizon.stellar.org";
 export const HORIZON_TESTNET = "https://horizon-testnet.stellar.org";
@@ -150,19 +151,8 @@ export async function confirmDomain(asset: Asset, domain: string, signal?: Abort
   try {
     const res = await fetch(`https://${domain}/.well-known/stellar.toml`, { signal, credentials: "omit" });
     if (!res.ok) return null;
-    return tomlLists(await res.text(), asset);
+    return listedCoins(await res.text()).some((a) => assetKey(a) === assetKey(asset));
   } catch {
     return null;
   }
-}
-
-/** Looks for a `[[CURRENCIES]]` block holding both the code and the issuer. */
-export function tomlLists(toml: string, asset: Asset): boolean {
-  return toml
-    .split(/^\s*\[\[/m)
-    .filter((block) => block.startsWith("CURRENCIES"))
-    .some((block) => {
-      const value = (key: string) => new RegExp(`^\\s*${key}\\s*=\\s*["']([^"']*)["']`, "m").exec(block)?.[1];
-      return value("code") === asset.code && value("issuer") === asset.issuer;
-    });
 }

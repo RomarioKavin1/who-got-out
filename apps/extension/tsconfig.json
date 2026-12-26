@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "composite": true, "noEmit": false, "emitDeclarationOnly": true, "outDir": "../../node_modules/.cache/ts/extension", "jsx": "react-jsx", "types": ["chrome", "node"] },
+  "include": ["src", "build.ts"],
+  "references": [{ "path": "../../packages/core" }, { "path": "../../packages/ui" }]
+}

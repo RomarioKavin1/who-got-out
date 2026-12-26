@@ -1,5 +1,6 @@
 import { buildBuyerTree, type Buyer, fetchTrades, formatXlm, fromHex, isUnderTen, MIN_PAID, type Snapshot, type Statement, tally } from "@who-got-out/core";
-import { loadChain, messageOf, Problem } from "@who-got-out/ui";
+import { messageOf, Problem } from "@who-got-out/ui";
+import { loadChain } from "../chain.ts";
 import { useState } from "react";
 import { CONTRACT, PROVING_FILES, testnetTx } from "../data.ts";
 import { readIdentity, saveIdentity, type StoredIdentity } from "../identity.ts";
@@ -99,7 +100,7 @@ export function Speak({ snapshot: s, onSpoken }: { snapshot: Snapshot; onSpoken:
           <p>
             {stored
               ? "This browser remembers you for this coin. Carry on where you left off."
-              : "You can say what happened. Everyone will know it came from a real buyer, and nobody will know which one."}
+              : "You can say what happened. Everyone will see it came from a real buyer, and it won't show which one."}
           </p>
           <button type="button" className="button" onClick={start} disabled={!!busy}>
             {busy ?? (stored ? "Continue" : "Connect my wallet")}

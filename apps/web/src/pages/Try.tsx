@@ -1,6 +1,7 @@
 import { formatShare, formatXlm, type Statement, STATEMENTS } from "@who-got-out/core";
 import type { Cheat, PracticeCoin, Summary, VoicesClient } from "@who-got-out/core/chain";
-import { loadChain, messageOf, Problem, VoicesTable } from "@who-got-out/ui";
+import { messageOf, Problem, VoicesTable } from "@who-got-out/ui";
+import { loadChain } from "../chain.ts";
 import { useRef, useState } from "react";
 import { CONTRACT, PROVING_FILES, testnetContract, testnetTx } from "../data.ts";
 import { StatementPicker } from "../sections/Statement.tsx";

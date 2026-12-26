@@ -1,0 +1,27 @@
+@import "@who-got-out/ui/style.css";
+
+/* The panel and the popup. Colours and type come from the shared theme. */
+.popup {
+  width: 380px;
+  max-height: 600px;
+}
+.frame {
+  padding: calc(var(--space) * 2);
+}
+.frame-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: calc(var(--space) * 1.5);
+}
+.frame-foot {
+  margin-top: calc(var(--space) * 3);
+}
+.frame .stack-l {
+  gap: calc(var(--space) * 3);
+}
+.coin {
+  display: grid;
+  width: 100%;
+  text-align: start;
+}

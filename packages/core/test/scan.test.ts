@@ -21,16 +21,20 @@ describe("scanText", () => {
     }
   });
 
+  const names = new Map(["HOPE", "GoogleBridge"].map((code) => [code, [{ code, issuer: BRIDGE }]]));
+
   it("finds known names as whole words only", () => {
-    const names = new Map([["HOPE", [{ code: "HOPE", issuer: BRIDGE }]]]);
-    expect(found("Get HOPE now, $HOPE! (HOPE)", names)).toEqual(["HOPE", "$HOPE", "HOPE"]);
-    expect(found("hope HOPEFUL HOPE_X HOPE.com x.HOPE @HOPE NOHOPE HOPE-1", names)).toEqual([]);
-    expect(found("Get HOPE now")).toEqual([]);
+    expect(found("Get GoogleBridge now, $GoogleBridge! (GoogleBridge)", names)).toEqual(["GoogleBridge", "$GoogleBridge", "GoogleBridge"]);
+    expect(found("googlebridge GoogleBridges GoogleBridge_X GoogleBridge.com x.GoogleBridge @GoogleBridge GoogleBridge-1", names)).toEqual([]);
+    expect(found("Get GoogleBridge now")).toEqual([]);
+  });
+
+  it("needs a $ before short names, which are often ordinary words", () => {
+    expect(found("I HOPE you buy $HOPE", names)).toEqual(["$HOPE"]);
   });
 
   it("doesn't report a name inside a full coin id", () => {
-    const names = new Map([["HOPE", [{ code: "HOPE", issuer: BRIDGE }]]]);
-    expect(scanText(`HOPE:${BRIDGE} and HOPE`, names).map((m) => m.kind)).toEqual(["asset", "name"]);
+    expect(scanText(`GoogleBridge:${BRIDGE} and GoogleBridge`, names).map((m) => m.kind)).toEqual(["asset", "name"]);
   });
 });
 
