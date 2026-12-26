@@ -3,7 +3,7 @@ import { messageOf, Problem } from "@who-got-out/ui";
 import { loadChain } from "../chain.ts";
 import { useState } from "react";
 import { CONTRACT, PROVING_FILES, testnetTx } from "../data.ts";
-import { readIdentity, saveIdentity, type StoredIdentity } from "../identity.ts";
+import { fromBackup, readIdentity, saveIdentity, type StoredIdentity, toBackup } from "../identity.ts";
 import { connectWallet, walletSigner } from "../wallet.ts";
 import { StatementPicker } from "./Statement.tsx";
 
@@ -75,6 +75,16 @@ export function Speak({ snapshot: s, onSpoken }: { snapshot: Snapshot; onSpoken:
       return (await joinedStep(id)) ?? { at: "joined", id, members: 1 };
     });
 
+  const restore = (text: string) =>
+    run("Checking your key…", async () => {
+      const id = fromBackup(text);
+      if (!id) throw new Error("That isn't a key from this website. It starts with “under10:” or “10plus:”.");
+      const joined = await joinedStep(id);
+      if (!joined) throw new Error(`That key hasn't joined ${s.code}'s buyers. Keys work for one coin each.`);
+      saveIdentity(s.entry, id);
+      return joined;
+    })();
+
   const speak = (id: StoredIdentity) =>
     run("Making your proof…", async () => {
       const { Identity, VoicesClient, keypairSigner, proveVoice } = await loadChain();
@@ -105,6 +115,7 @@ export function Speak({ snapshot: s, onSpoken }: { snapshot: Snapshot; onSpoken:
           <button type="button" className="button" onClick={start} disabled={!!busy}>
             {busy ?? (stored ? "Continue" : "Connect my wallet")}
           </button>
+          {!stored && <Restore onRestore={restore} disabled={!!busy} />}
         </>
       )}
       {step.at === "no-wallet" && (
@@ -155,6 +166,15 @@ export function Speak({ snapshot: s, onSpoken }: { snapshot: Snapshot; onSpoken:
           <button type="button" className="button primary" onClick={speak(step.id)} disabled={!!busy}>
             {busy ?? "Speak"}
           </button>
+          <details>
+            <summary>Keep a copy of your secret key</summary>
+            <div className="stack">
+              <p>
+                It's the only way to speak from another browser, or after clearing this one. Anyone who has it can speak in your place, and can tell that it was you.
+              </p>
+              <code>{toBackup(step.id)}</code>
+            </div>
+          </details>
         </>
       )}
       {step.at === "spoken" && (
@@ -167,5 +187,29 @@ export function Speak({ snapshot: s, onSpoken }: { snapshot: Snapshot; onSpoken:
       </div>
       {error && <Problem message={error} />}
     </section>
+  );
+}
+
+function Restore({ onRestore, disabled }: { onRestore: (text: string) => void; disabled: boolean }) {
+  const [text, setText] = useState("");
+  return (
+    <details>
+      <summary>I joined in another browser</summary>
+      <form
+        className="stack"
+        onSubmit={(e) => {
+          e.preventDefault();
+          onRestore(text);
+        }}
+      >
+        <label htmlFor="secret-key">Your secret key</label>
+        <div className="search">
+          <input id="secret-key" value={text} onChange={(e) => setText(e.target.value)} autoComplete="off" spellCheck={false} />
+          <button type="submit" className="button" disabled={disabled}>
+            Use it
+          </button>
+        </div>
+      </form>
+    </details>
   );
 }

@@ -9,16 +9,17 @@
       "node",
       "chrome"
     ],
-    "rootDir": "..",
-    "lib": [
-      "ES2023",
-      "DOM",
-      "DOM.Iterable"
-    ]
+    "rootDir": ".."
   },
   "include": [
     ".",
     "../playwright.config.ts",
-    "../data/*.json"
+    "../data/*.json",
+    "../deployments/*.json"
+  ],
+  "references": [
+    {
+      "path": "../packages/core"
+    }
   ]
 }
