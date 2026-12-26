@@ -1,0 +1,282 @@
+[
+ {
+  "code": "USDC",
+  "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+  "holders": 2651114,
+  "domain": "circle.com"
+ },
+ {
+  "code": "ARST",
+  "issuer": "GCSAZVWXZKWS4XS223M5F54H2B6XPIIXZZGP7KEAIU6YSL5HDRGCI3DG",
+  "holders": 328668,
+  "domain": "pubnet-sep.latamex.com"
+ },
+ {
+  "code": "AQUA",
+  "issuer": "GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",
+  "holders": 192129,
+  "domain": "aqua.network"
+ },
+ {
+  "code": "ZARZ",
+  "issuer": "GAROH4EV3WVVTRQKEY43GZK3XSRBEYETRVZ7SVG5LHWOAANSMCTJBB3U",
+  "holders": 181691,
+  "domain": "zeam.money"
+ },
+ {
+  "code": "USDZ",
+  "issuer": "GAKTLPC4ZV37SSCITQ5IS5AQ4WPF4CF4VZJQPPAROSGXMYOATF5U6XPR",
+  "holders": 181363,
+  "domain": "zeam.money"
+ },
+ {
+  "code": "SHX",
+  "issuer": "GDSTRSHXHGJ7ZIVRBXEYE5Q74XUVCUSEKEBR7UCHEUUEK72N7I7KJ6JH",
+  "holders": 95480,
+  "domain": "stronghold.co"
+ },
+ {
+  "code": "EURC",
+  "issuer": "GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2",
+  "holders": 63862,
+  "domain": "circle.com"
+ },
+ {
+  "code": "XRP",
+  "issuer": "GBXRPL45NPHCVMFFAYZVUVFFVKSIZ362ZXFP7I2ETNQ3QKZMFLPRDTD5",
+  "holders": 57698,
+  "domain": "fchain.io"
+ },
+ {
+  "code": "yXLM",
+  "issuer": "GARDNV3Q7YGT4AKSDF25LT32YSCCW4EV22Y2TV3I2PU2MMXJTEDL5T55",
+  "holders": 54165,
+  "domain": "ultracapital.xyz"
+ },
+ {
+  "code": "VELO",
+  "issuer": "GDM4RQUQQUVSKQA7S6EM7XBZP3FCGH4Q7CL6TABQ7B2BEJ5ERARM2M5M",
+  "holders": 43859
+ },
+ {
+  "code": "PEN",
+  "issuer": "GA4TDPNUCZPTOHB3TKUYMDCRVATXKEADH7ZEYEBWJKQKE2UBFCYNBPEN",
+  "holders": 41454,
+  "domain": "api.anclap.com"
+ },
+ {
+  "code": "ARS",
+  "issuer": "GCYE7C77EB5AWAA25R5XMWNI2EDOKTTFTTPZKM2SR5DI4B4WFD52DARS",
+  "holders": 38962,
+  "domain": "api.anclap.com"
+ },
+ {
+  "code": "AFR",
+  "issuer": "GBX6YI45VU7WNAAKA3RBFDR3I3UKNFHTJPQ5F6KOOKSGYIAM4TRQN54W",
+  "holders": 38403,
+  "domain": "afreum.com"
+ },
+ {
+  "code": "MOBI",
+  "issuer": "GA6HCMBLTZS5VYYBCATRBRZ3BZJMAFUDKYYF6AH6MVCMGWMRDNSWJPIH",
+  "holders": 38266,
+  "domain": "mobius.network"
+ },
+ {
+  "code": "USD",
+  "issuer": "GDUKMGUGDZQK6YHYA5Z6AY2G4XDSZPSZ3SW5UN3ARVMO6QSRDWP5YLEX",
+  "holders": 38113,
+  "domain": "stablecoin.anchorusd.com"
+ },
+ {
+  "code": "SCOP",
+  "issuer": "GC6OYQJIZF3HFXCYPFCBXYXNGIBQ4TNSFUBUXQJOZWIP6F3YZK4QH3VQ",
+  "holders": 35140,
+  "domain": "scopuly.com"
+ },
+ {
+  "code": "yUSDC",
+  "issuer": "GDGTVWSM4MGS4T7Z6W4RPWOCHE2I6RDFCIFZGS3DOA63LWQTRNZNTTFF",
+  "holders": 34814,
+  "domain": "ultracapital.xyz"
+ },
+ {
+  "code": "BRAVE",
+  "issuer": "GDREF4TAC3RFYVLHEV24CXN2VBGCEEP74BZOC3T4Q4XJ6SXJFMDPNTJL",
+  "holders": 22498,
+  "domain": "brave-token.age-shield.com"
+ },
+ {
+  "code": "SSLX",
+  "issuer": "GBHFGY3ZNEJWLNO4LBUKLYOCEK4V7ENEBJGPRHHX7JU47GWHBREH37UR",
+  "holders": 21026,
+  "domain": "sslx.sl8.online"
+ },
+ {
+  "code": "TFT",
+  "issuer": "GBOVQKJYHXRR3DX6NOX2RRYFRCUMSADGDESTDNBDS6CDVLGVESRTAC47",
+  "holders": 20084,
+  "domain": "threefold.io"
+ },
+ {
+  "code": "BTC",
+  "issuer": "GDPJALI4AZKUU2W426U5WKMAT6CN3AJRPIIRYR2YM54TL2GDWO5O2MZM",
+  "holders": 19861,
+  "domain": "ultracapital.xyz"
+ },
+ {
+  "code": "LSP",
+  "issuer": "GAB7STHVD5BDH3EEYXPI3OM7PCS4V443PYB5FNT6CFGJVPDLMKDM24WK",
+  "holders": 19393
+ },
+ {
+  "code": "XXA",
+  "issuer": "GC4HS4CQCZULIOTGLLPGRAAMSBDLFRR6Y7HCUQG66LNQDISXKIXXADIM",
+  "holders": 18133,
+  "domain": "ixinium.io"
+ },
+ {
+  "code": "ETH",
+  "issuer": "GBFXOHVAS43OIWNIO7XLRJAHT3BICFEIKOJLZVXNT572MISM4CMGSOCC",
+  "holders": 16233,
+  "domain": "ultracapital.xyz"
+ },
+ {
+  "code": "PYUSD",
+  "issuer": "GDQE7IXJ4HUHV6RQHIUPRJSEZE4DRS5WY577O2FY6YQ5LVWZ7JZTU2V5",
+  "holders": 11931,
+  "domain": "token-metadata.paxos.com"
+ },
+ {
+  "code": "XTAR",
+  "issuer": "GAORYJ3KBDGIM7FFSKVUJHJ5NEFWIRDIAGGBJBJS7TY6ECZS53257IG4",
+  "holders": 9476,
+  "domain": "dogstarcoin.com"
+ },
+ {
+  "code": "BTCLN",
+  "issuer": "GDPKQ2TSNJOFSEE7XSUXPWRP27H6GFGLWD7JCHNEYYWQVGFA543EVBVT",
+  "holders": 8919,
+  "domain": "kbtrading.org"
+ },
+ {
+  "code": "IDRT",
+  "issuer": "GDPKQ2TSNJOFSEE7XSUXPWRP27H6GFGLWD7JCHNEYYWQVGFA543EVBVT",
+  "holders": 8829,
+  "domain": "kbtrading.org"
+ },
+ {
+  "code": "NGNC",
+  "issuer": "GASBV6W7GGED66MXEVC7YZHTWWYMSVYEY35USF2HJZBLABLYIFQGXZY6",
+  "holders": 6622,
+  "domain": "ngnc.online"
+ },
+ {
+  "code": "LTC",
+  "issuer": "GBVOL67TMUQBGL4TZYNMY3ZQ5WGQYFPFD5VJRWXR72VA33VFNL225PL5",
+  "holders": 5956,
+  "domain": "stellarport.io"
+ },
+ {
+  "code": "CLPX",
+  "issuer": "GDYSPBVZHPQTYMGSYNOHRZQNLB3ZWFVQ2F7EP7YBOLRGD42XIC3QUX5G",
+  "holders": 5804,
+  "domain": "clpx.finance"
+ },
+ {
+  "code": "XCHF",
+  "issuer": "GDPKQ2TSNJOFSEE7XSUXPWRP27H6GFGLWD7JCHNEYYWQVGFA543EVBVT",
+  "holders": 5329,
+  "domain": "kbtrading.org"
+ },
+ {
+  "code": "EURMTL",
+  "issuer": "GACKTN5DAZGWXRWB2WLM6OPBDHAMT6SJNGLJZPQMEZBUR4JUGBX2UK7V",
+  "holders": 4773,
+  "domain": "mtlf.me"
+ },
+ {
+  "code": "yBTC",
+  "issuer": "GBUVRNH4RW4VLHP4C5MOF46RRIRZLAVHYGX45MVSTKA2F6TMR7E7L6NW",
+  "holders": 4670,
+  "domain": "ultracapital.xyz"
+ },
+ {
+  "code": "MTL",
+  "issuer": "GACKTN5DAZGWXRWB2WLM6OPBDHAMT6SJNGLJZPQMEZBUR4JUGBX2UK7V",
+  "holders": 4391,
+  "domain": "mtlf.me"
+ },
+ {
+  "code": "yETH",
+  "issuer": "GDYQNEF2UWTK4L6HITMT53MZ6F5QWO3Q4UVE6SCGC4OMEQIZQQDERQFD",
+  "holders": 4276,
+  "domain": "ultracapital.xyz"
+ },
+ {
+  "code": "SATSMTL",
+  "issuer": "GACKTN5DAZGWXRWB2WLM6OPBDHAMT6SJNGLJZPQMEZBUR4JUGBX2UK7V",
+  "holders": 3649,
+  "domain": "mtlf.me"
+ },
+ {
+  "code": "USDY",
+  "issuer": "GAJMPX5NBOG6TQFPQGRABJEEB2YE7RFRLUKJDZAZGAD5GFX4J7TADAZ6",
+  "holders": 3481,
+  "domain": "ondo.finance"
+ },
+ {
+  "code": "USDM",
+  "issuer": "GDHDC4GBNPMENZAOBB4NCQ25TGZPDRK6ZGWUGSI22TVFATOLRPSUUSDM",
+  "holders": 2670,
+  "domain": "mtlf.me"
+ },
+ {
+  "code": "CETES",
+  "issuer": "GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
+  "holders": 1438,
+  "domain": "etherfuse.com"
+ },
+ {
+  "code": "USTRY",
+  "issuer": "GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
+  "holders": 1214,
+  "domain": "etherfuse.com"
+ },
+ {
+  "code": "UAF",
+  "issuer": "GDT5EUZMXIABSKZAQA4HNTWYOJI2D64DATP6KNVTV4WDZJ3K7FZDRC5E",
+  "holders": 1200,
+  "domain": "uaf.sl8.online"
+ },
+ {
+  "code": "STARDUST",
+  "issuer": "GCPLNANLXTV2G6NPIRDPOLM5NAO5XH2IPYQBZCTTAKPNV4IRTU5X5B4S",
+  "holders": 1058,
+  "domain": "sl8.online"
+ },
+ {
+  "code": "sUSD",
+  "issuer": "GCHW7CWI7GMIYQYFXMFJNJX5645XGWIINIAEQK3SABQO6CAYL5T7JYIH",
+  "holders": 997,
+  "domain": "synt.tech"
+ },
+ {
+  "code": "USDGLO",
+  "issuer": "GBBS25EGYQPGEZCGCFBKG4OAGFXU6DSOQBGTHELLJT3HZXZJ34HWS6XV",
+  "holders": 681,
+  "domain": "app.glodollar.org"
+ },
+ {
+  "code": "EURZ",
+  "issuer": "GAM5BKSKTHYS6IE4OUHCISGI6YVH75XIMOCG4RB5TR74KZDJRSNKEURZ",
+  "holders": 449,
+  "domain": "zeam.money"
+ },
+ {
+  "code": "BTCZ",
+  "issuer": "GAT63G6FINKAES4473ZZZT3SYJVUIXKYBVFBQYQHEZF6EE3VY5AGBTCZ",
+  "holders": 339,
+  "domain": "zeam.money"
+ }
+]

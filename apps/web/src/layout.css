@@ -1,0 +1,80 @@
+/* Page layout for the website. Colours and type come from the shared theme. */
+.page {
+  width: min(100% - 2rem, 760px);
+  margin-inline: auto;
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space) calc(var(--space) * 3);
+  padding-block: calc(var(--space) * 2);
+}
+.bar nav {
+  gap: calc(var(--space) * 2);
+}
+.brand {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+main {
+  padding-block: calc(var(--space) * 4) calc(var(--space) * 10);
+}
+
+.search {
+  display: flex;
+  gap: var(--space);
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  padding: var(--space) calc(var(--space) * 1.5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+.coins {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.coins th {
+  text-align: start;
+  font-weight: inherit;
+}
+.coins thead th {
+  color: var(--ink-soft);
+  font-size: var(--text-s);
+}
+.coins :is(th, td) {
+  padding: var(--space) 0 var(--space) calc(var(--space) * 2);
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.coins :is(th, td):first-child {
+  padding-inline-start: 0;
+}
+.coins :is(td, thead th:not(:first-child)) {
+  text-align: end;
+}
+
+.log {
+  display: grid;
+  gap: var(--space);
+}
+.choices {
+  display: grid;
+  gap: var(--space);
+}
+.choices label {
+  display: flex;
+  gap: var(--space);
+  align-items: baseline;
+}

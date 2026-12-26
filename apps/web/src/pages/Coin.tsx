@@ -1,0 +1,70 @@
+import { type Asset, type CoinReport, parseAsset, type Snapshot } from "@who-got-out/core";
+import { MoneyAndFacts, Problem, useCoinReport, Voices } from "@who-got-out/ui";
+import { useState } from "react";
+import { Link, useParams } from "react-router";
+import { CONTRACT, DATA } from "../data.ts";
+import { CheckOurselves } from "../sections/CheckOurselves.tsx";
+import { Speak } from "../sections/Speak.tsx";
+
+export function Coin() {
+  const { id = "" } = useParams();
+  const asset = parseAsset(id);
+  if (!asset) {
+    return (
+      <div className="stack">
+        <h1>That isn't a Stellar coin</h1>
+        <p>A coin's address needs its code and its issuer, and the issuer's address here is incomplete or mistyped.</p>
+        <Link to="/">Look up another coin</Link>
+      </div>
+    );
+  }
+  return <CoinPage key={id} asset={asset} />;
+}
+
+function CoinPage({ asset }: { asset: Asset }) {
+  const [report, retry] = useCoinReport(asset, DATA);
+  return (
+    <div className="stack stack-l">
+      <title>{`${asset.code} · Who Got Out`}</title>
+      <div className="stack">
+        <h1>{asset.code}</h1>
+        <p className="soft small">
+          Issued by <code>{asset.issuer}</code>
+        </p>
+      </div>
+      {report.state === "loading" && <p className="soft">Reading {asset.code}'s trades from Stellar's public data…</p>}
+      {report.state === "failed" && <Problem message={report.message} retry={retry} />}
+      {report.state === "ready" &&
+        (report.value ? <Report report={report.value} /> : <p>This coin doesn't exist on Stellar. The code or the issuer may be mistyped.</p>)}
+    </div>
+  );
+}
+
+function Report({ report }: { report: CoinReport }) {
+  return (
+    <>
+      <MoneyAndFacts report={report} />
+      {report.snapshot ? (
+        <Measured snapshot={report.snapshot} />
+      ) : (
+        report.money.state === "counted" && (
+          <p className="soft">Nobody has published {report.asset.code}'s buyer list yet, so its buyers can't speak here.</p>
+        )
+      )}
+    </>
+  );
+}
+
+function Measured({ snapshot }: { snapshot: Snapshot }) {
+  // Someone speaking changes the counts, so read them again.
+  const [spoken, setSpoken] = useState(0);
+  return (
+    <>
+      <Voices key={spoken} contract={CONTRACT} entry={snapshot.entry}>
+        <p className="soft small">Voices are on Stellar's test network for now. The money figures are from the real one.</p>
+      </Voices>
+      <Speak snapshot={snapshot} onSpoken={() => setSpoken((n) => n + 1)} />
+      <CheckOurselves snapshot={snapshot} />
+    </>
+  );
+}

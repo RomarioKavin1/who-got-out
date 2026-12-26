@@ -1,0 +1,9 @@
+{
+  "name": "@who-got-out/ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": { ".": "./src/index.ts", "./style.css": "./src/style.css" },
+  "dependencies": { "@who-got-out/core": "0.1.0", "react": "^19.3.1", "react-dom": "^19.3.1" }
+}

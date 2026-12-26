@@ -100,7 +100,22 @@ export interface Sent {
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const bytes = (b: Uint8Array) => xdr.ScVal.scvBytes(Buffer.from(b));
+
+/** The public RPC server sheds load by refusing calls. Those are safe to repeat; other errors aren't ours to hide. */
+async function patiently<T>(call: () => Promise<T>): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await call();
+    } catch (e) {
+      const { message = "", code } = e as { message?: string; code?: number };
+      const busy = code === -32004 || /queue full|retry later|status code (429|502|503|504)|fetch failed|Failed to fetch/i.test(message);
+      if (!busy) throw e;
+      if (attempt === 6) throw new Error("The test network is busy. Try again in a minute.");
+      await sleep(1000 * 1.7 ** attempt);
+    }
+  }
+}
+const bytes = (b: Uint8Array) => xdr.ScVal.scvBytes(b);
 const u32 = (n: number) => nativeToScVal(n, { type: "u32" });
 const i128 = (n: bigint) => nativeToScVal(n, { type: "i128" });
 const u256 = (n: bigint) => nativeToScVal(n, { type: "u256" });
@@ -116,7 +131,7 @@ const struct = (fields: Record<string, xdr.ScVal>) =>
 
 const FEE = "1000000"; // up to 0.1 XLM on top of the resource fee; the network charges what's needed
 /** Reads need a source account in the envelope, but it's never checked or charged. */
-const READER = new Account(StrKey.encodeEd25519PublicKey(Buffer.alloc(32)), "0");
+const READER = new Account(StrKey.encodeEd25519PublicKey(new Uint8Array(32)), "0");
 const MEMBERS_PER_READ = 80;
 
 function refusalIn(text: string): Refusal | null {
@@ -225,7 +240,7 @@ export class VoicesClient {
   }
 
   async #simulate(tx: Transaction): Promise<Simulation> {
-    const s = await this.server.simulateTransaction(tx);
+    const s = await patiently(() => this.server.simulateTransaction(tx));
     if (rpc.Api.isSimulationError(s)) throw refusalIn(s.error) ?? new Error(`The network couldn't run this: ${s.error.split("\n")[0]}`);
     return s;
   }
@@ -237,7 +252,7 @@ export class VoicesClient {
 
   /** Runs a contract call. Throws a `Refusal` if the contract says no, before anything is sent. */
   async send(call: Call, signer: Signer): Promise<Sent> {
-    const tx = this.#build(await this.server.getAccount(signer.address), [call]);
+    const tx = this.#build(await patiently(() => this.server.getAccount(signer.address)), [call]);
     const simulation = await this.#simulate(tx);
     const { hash, result } = await this.#submit(await signer.sign(rpc.assembleTransaction(tx, simulation).build()));
     if (result.status !== "SUCCESS") throw new Error(`Transaction ${hash} failed`);
@@ -245,12 +260,12 @@ export class VoicesClient {
   }
 
   /** Classic operations: creating accounts, trading. */
-  async sendClassic(operations: Call[], signers: Keypair[]): Promise<string> {
-    const tx = this.#build(await this.server.getAccount(signers[0]!.publicKey()), operations);
+  async sendClassic(operations: Call[], signers: Keypair[]): Promise<{ hash: string; ledger: number }> {
+    const tx = this.#build(await patiently(() => this.server.getAccount(signers[0]!.publicKey())), operations);
     tx.sign(...signers);
     const { hash, result } = await this.#submit(tx);
     if (result.status !== "SUCCESS") throw new Error(`Transaction ${hash} failed`);
-    return hash;
+    return { hash, ledger: result.ledger };
   }
 
   /**
@@ -259,7 +274,7 @@ export class VoicesClient {
    * the same kind. Returns the reason recorded on the ledger, or null if it failed some other way.
    */
   async sendExpectingRefusal(call: Call, signer: Signer, like: Simulation): Promise<{ hash: string; refusal: Refusal | null }> {
-    const tx = this.#build(await this.server.getAccount(signer.address), [call]);
+    const tx = this.#build(await patiently(() => this.server.getAccount(signer.address)), [call]);
     const { hash, result } = await this.#submit(await signer.sign(rpc.assembleTransaction(tx, like).build()));
     if (result.status === "SUCCESS") throw new Error(`The contract accepted something it should have refused: ${hash}`);
     return { hash, refusal: refusalInEvents(result.diagnosticEventsXdr ?? []) };
@@ -267,7 +282,7 @@ export class VoicesClient {
 
   async #submit(tx: Transaction): Promise<{ hash: string; result: rpc.Api.GetSuccessfulTransactionResponse | rpc.Api.GetFailedTransactionResponse }> {
     for (let attempt = 0; ; attempt++) {
-      const sent = await this.server.sendTransaction(tx);
+      const sent = await patiently(() => this.server.sendTransaction(tx));
       if (sent.status === "ERROR") throw new Error(`The network rejected transaction ${sent.hash}`);
       if (sent.status !== "TRY_AGAIN_LATER") break;
       if (attempt === 5) throw new Error("The test network is busy. Try again in a minute.");
@@ -275,11 +290,15 @@ export class VoicesClient {
     }
     const hash = toHex(tx.hash());
     for (let i = 0; i < 60; i++) {
-      const result = await this.server.getTransaction(hash);
+      const result = await patiently(() => this.server.getTransaction(hash));
       if (result.status !== rpc.Api.GetTransactionStatus.NOT_FOUND) return { hash, result };
       await sleep(1000);
     }
     throw new Error(`Transaction ${hash} is still pending`);
+  }
+
+  async latestLedger(): Promise<number> {
+    return (await patiently(() => this.server.getLatestLedger())).sequence;
   }
 
   /** Gives a new test account 10,000 free test XLM. Fine if it already has some. */

@@ -70,7 +70,7 @@ export class PracticeCoin {
     const code = "PRACTICE";
     const coin = new SdkAsset(code, issuer.publicKey());
     const xlm = SdkAsset.native();
-    const from = (await client.server.getLatestLedger()).sequence;
+    const from = await client.latestLedger();
     const issued = await client.sendClassic(
       [
         ...[seller, ...buyers].flatMap((k) => [
@@ -82,7 +82,7 @@ export class PracticeCoin {
       ],
       [issuer, seller, ...buyers],
     );
-    report({ text: `Issued a test coin, ${code}, with one seller`, hash: issued });
+    report({ text: `Issued a test coin, ${code}, with one seller`, hash: issued.hash });
 
     const buy = (i: number) => {
       const account = buyers[i]!.publicKey();
@@ -96,15 +96,14 @@ export class PracticeCoin {
       ],
       [issuer, ...buyers],
     );
-    report({ text: `${SPEND.length} buyers paid for it, and one resold at half price`, hash: bought });
+    report({ text: `${SPEND.length} buyers paid for it, and one resold at half price`, hash: bought.hash });
 
     const asset = { code, issuer: issuer.publicKey() };
-    const to = (await client.server.getTransaction(bought) as { ledger: number }).ledger + 1;
+    const to = bought.ledger + 1;
     const range = { from, to };
-    const expected = SPEND.length;
     for (let i = 0; ; i++) {
       const { trades } = await fetchTrades(asset, { horizon: client.network.horizon, range });
-      if (trades.length >= expected) {
+      if (trades.length >= SPEND.length) {
         report({ text: `Read ${trades.length} trades back from Stellar's public data` });
         return new PracticeCoin(client, asset, tally(trades), range, buyers, outsider, files);
       }

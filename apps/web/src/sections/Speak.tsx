@@ -1,0 +1,170 @@
+import { buildBuyerTree, type Buyer, fetchTrades, formatXlm, fromHex, isUnderTen, MIN_PAID, type Snapshot, type Statement, tally } from "@who-got-out/core";
+import { loadChain, messageOf, Problem } from "@who-got-out/ui";
+import { useState } from "react";
+import { CONTRACT, PROVING_FILES, testnetTx } from "../data.ts";
+import { readIdentity, saveIdentity, type StoredIdentity } from "../identity.ts";
+import { connectWallet, walletSigner } from "../wallet.ts";
+import { StatementPicker } from "./Statement.tsx";
+
+type Step =
+  | { at: "start" }
+  | { at: "no-wallet" }
+  | { at: "not-a-buyer"; account: string }
+  | { at: "too-small"; buyer: Buyer }
+  | { at: "can-join"; buyer: Buyer; path: Uint8Array[] }
+  | { at: "joined"; id: StoredIdentity; members: number }
+  | { at: "spoken"; hash?: string };
+
+/** Below this, a voice could be guessed from who joined. */
+const ENOUGH_TO_HIDE = 10;
+
+/** Lets someone who really bought this coin join with their wallet, then speak without it. */
+export function Speak({ snapshot: s, onSpoken }: { snapshot: Snapshot; onSpoken: () => void }) {
+  const stored = readIdentity(s.entry);
+  const [step, setStep] = useState<Step>(stored?.spoken ? { at: "spoken" } : { at: "start" });
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [statement, setStatement] = useState<Statement>(1);
+  const entry = fromHex(s.entry);
+
+  const run = (label: string, work: () => Promise<Step>) => async () => {
+    setBusy(label);
+    setError(null);
+    try {
+      setStep(await work());
+    } catch (e) {
+      setError(messageOf(e));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  /** Asks the contract, not this browser: a join may have been cancelled, or finished after the page closed. */
+  const joinedStep = async (id: StoredIdentity): Promise<Step | null> => {
+    const { Identity, VoicesClient } = await loadChain();
+    const members = await new VoicesClient(CONTRACT).members(entry, id.underTen);
+    return members.includes(Identity.import(id.secret).commitment) ? { at: "joined", id, members: members.length } : null;
+  };
+
+  const start = run("Looking for your purchases…", async () => {
+    const joined = stored && (await joinedStep(stored));
+    if (joined) return joined;
+    const account = await connectWallet();
+    if (!account) return { at: "no-wallet" };
+    const { trades } = await fetchTrades(s, { range: s.range });
+    const { buyers } = tally(trades);
+    const buyer = buyers.find((b) => b.account === account);
+    if (!buyer) return { at: "not-a-buyer", account };
+    if (buyer.paid < MIN_PAID) return { at: "too-small", buyer };
+    return { at: "can-join", buyer, path: buildBuyerTree(s, s.range, buyers).path(account)! };
+  });
+
+  const join = (buyer: Buyer, path: Uint8Array[]) =>
+    run("Waiting for your wallet…", async () => {
+      const { Identity, VoicesClient } = await loadChain();
+      const client = new VoicesClient(CONTRACT);
+      await client.fund(buyer.account); // the same account needs free test XLM on the test network
+      // Reuse an identity whose join never went through.
+      const kept = readIdentity(s.entry);
+      const identity = kept ? Identity.import(kept.secret) : new Identity();
+      const id = { secret: identity.export(), underTen: isUnderTen(buyer) };
+      // Saved first: if this page closes while the transaction is on its way, the voice isn't lost.
+      saveIdentity(s.entry, id);
+      await client.send(client.join(entry, buyer, path, identity.commitment), await walletSigner(buyer.account, client.network.passphrase));
+      return (await joinedStep(id)) ?? { at: "joined", id, members: 1 };
+    });
+
+  const speak = (id: StoredIdentity) =>
+    run("Making your proof…", async () => {
+      const { Identity, VoicesClient, keypairSigner, proveVoice } = await loadChain();
+      const { Keypair } = await import("@stellar/stellar-sdk");
+      const client = new VoicesClient(CONTRACT);
+      const members = await client.members(entry, id.underTen);
+      const proof = await proveVoice(Identity.import(id.secret), members, { entry, underTen: id.underTen, statement }, PROVING_FILES);
+      setBusy("Sending it from a new account…");
+      // A brand-new account pays, so nothing on the ledger connects this to the buyer.
+      const courier = Keypair.random();
+      await client.fund(courier.publicKey());
+      const { hash } = await client.send(client.post(entry, id.underTen, statement, proof), keypairSigner(courier));
+      saveIdentity(s.entry, { ...id, spoken: true });
+      onSpoken();
+      return { at: "spoken", hash };
+    });
+
+  return (
+    <section className="stack">
+      <h3>Did you buy {s.code}?</h3>
+      {step.at === "start" && (
+        <>
+          <p>
+            {stored
+              ? "This browser remembers you for this coin. Carry on where you left off."
+              : "You can say what happened. Everyone will know it came from a real buyer, and nobody will know which one."}
+          </p>
+          <button type="button" className="button" onClick={start} disabled={!!busy}>
+            {busy ?? (stored ? "Continue" : "Connect my wallet")}
+          </button>
+        </>
+      )}
+      {step.at === "no-wallet" && (
+        <>
+          <p>
+            This needs <a href="https://varialwallet.com">Varial</a> (formerly Freighter), holding the account you bought with. Reload this page after installing it.
+          </p>
+          <p>
+            No wallet? You can <a href="/try">try the whole thing with a test coin</a>.
+          </p>
+        </>
+      )}
+      {step.at === "not-a-buyer" && (
+        <>
+          <p>
+            <code>{step.account}</code> didn't buy {s.code} with XLM in the period we counted.
+          </p>
+          <button type="button" className="button" onClick={start} disabled={!!busy}>
+            {busy ?? "Try another account"}
+          </button>
+        </>
+      )}
+      {step.at === "too-small" && (
+        <p>
+          You paid {formatXlm(step.buyer.paid)} XLM. Only buyers who paid at least {formatXlm(MIN_PAID)} XLM can speak, which makes it costly to fake a crowd.
+        </p>
+      )}
+      {step.at === "can-join" && (
+        <>
+          <p>
+            You paid {formatXlm(step.buyer.paid)} XLM and got {formatXlm(step.buyer.back)} XLM back. You'll join the group that got back{" "}
+            {isUnderTen(step.buyer) ? "under 10%" : "10% or more"}.
+          </p>
+          <p>Joining is public: anyone can see that this account joined. What you say later isn't connected to it. It costs nothing, on Stellar's test network.</p>
+          <button type="button" className="button primary" onClick={join(step.buyer, step.path)} disabled={!!busy}>
+            {busy ?? "Join with my wallet"}
+          </button>
+        </>
+      )}
+      {step.at === "joined" && (
+        <>
+          <p>
+            {step.members === 1 ? "You're the only one in your group so far." : `${step.members} buyers are in your group, including you.`}{" "}
+            {step.members < ENOUGH_TO_HIDE &&
+              `If you speak now, people could guess it was you. It's safer to come back once ${ENOUGH_TO_HIDE} have joined. This browser will remember you.`}
+          </p>
+          <StatementPicker value={statement} onChange={setStatement} disabled={!!busy} />
+          <button type="button" className="button primary" onClick={speak(step.id)} disabled={!!busy}>
+            {busy ?? "Speak"}
+          </button>
+        </>
+      )}
+      {step.at === "spoken" && (
+        <p>
+          You've spoken. {step.hash && <a href={testnetTx(step.hash)}>See the transaction</a>} {step.hash && "It doesn't name you."}
+        </p>
+      )}
+      <div role="status" className="sr-only">
+        {busy}
+      </div>
+      {error && <Problem message={error} />}
+    </section>
+  );
+}

@@ -1,0 +1,24 @@
+/* The whole look lives here: change these values and both the website and the extension follow. */
+:root {
+  color-scheme: light dark;
+
+  --font: system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --text-s: 0.875rem;
+  --text-m: 1rem;
+  --text-l: 1.25rem;
+  --text-xl: 1.75rem;
+
+  --ink: light-dark(#1b1c1f, #ececee);
+  --ink-soft: light-dark(#5d6068, #a4a7af);
+  --paper: light-dark(#ffffff, #17181b);
+  --paper-soft: light-dark(#f4f4f5, #212327);
+  --line: light-dark(#dcdde0, #363940);
+  --accent: light-dark(#2f4bd8, #9db0ff);
+  --on-accent: light-dark(#ffffff, #11131a);
+  --notice: light-dark(#8a4b00, #f2b866);
+  --notice-soft: light-dark(#fdf3e3, #33291a);
+
+  --space: 8px;
+  --radius: 8px;
+}

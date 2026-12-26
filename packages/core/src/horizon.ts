@@ -109,7 +109,7 @@ export interface CoinProfile {
   holders: number;
   /** The website the issuer claims. Anyone can claim any domain; see `confirmDomain`. */
   homeDomain?: string;
-  /** What the issuer can do to coins people already hold. */
+  /** What the issuer can do to coins in other people's accounts. */
   issuerPower: "can freeze and take back" | "can freeze" | "could turn on freezing" | "none, locked";
 }
 
@@ -138,14 +138,6 @@ export async function fetchProfile(asset: Asset, horizon = HORIZON, signal?: Abo
 export async function fetchIssued(account: string, horizon = HORIZON, signal?: AbortSignal): Promise<Asset[]> {
   const page = await getJson<Page<AssetRecord>>(`${horizon}/assets?asset_issuer=${account}&limit=20`, signal);
   return (page?._embedded.records ?? []).map((r) => ({ code: r.asset_code, issuer: r.asset_issuer }));
-}
-
-/** Coins that share a name, most widely held first (from the first 200 Horizon returns). */
-export async function fetchNamesakes(code: string, horizon = HORIZON, signal?: AbortSignal): Promise<(Asset & { holders: number })[]> {
-  const page = await getJson<Page<AssetRecord>>(`${horizon}/assets?asset_code=${code}&limit=200`, signal);
-  return (page?._embedded.records ?? [])
-    .map((r) => ({ code: r.asset_code, issuer: r.asset_issuer, holders: r.accounts.authorized }))
-    .sort((a, b) => b.holders - a.holders);
 }
 
 /**
