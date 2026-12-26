@@ -1,0 +1,7 @@
+{
+  "network": "testnet",
+  "contract": "CAIOCAA4WSC34JZXP2OYJHIX33MW3B3TRYPUOUTNGGCTFHUL3ZOPYS5E",
+  "wasmHash": "4a489ca66b527269dd4cb1b49ea84f32229b9d54cfd1f713b6989d6878af94d6",
+  "transaction": "f81a530178b7b411ef96383366087d7f6ebb71a7259b63d89bc8bb63f6d708a5",
+  "deployed": "2026-12-27"
+}

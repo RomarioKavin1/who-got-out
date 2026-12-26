@@ -10,6 +10,7 @@
     "apps/*"
   ],
   "scripts": {
+    "demo": "tsx scripts/demo.ts",
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:contract": "cargo test",
