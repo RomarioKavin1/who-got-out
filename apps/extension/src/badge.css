@@ -26,7 +26,7 @@ button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-button.site {
+button.corner {
   font-size: 14px;
   padding: 0.35em 0.75em;
 }

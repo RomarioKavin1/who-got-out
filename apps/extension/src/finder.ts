@@ -73,6 +73,8 @@ export class Finder {
 
   #look(node: Node) {
     if (node instanceof HTMLAnchorElement) {
+      // "#" is how menus and icons are often made. It leads to this same page, not to a coin.
+      if (node.getAttribute("href")?.startsWith("#")) return;
       const href = node.href;
       if (this.#seen.get(node) === href) return;
       this.#seen.set(node, href);

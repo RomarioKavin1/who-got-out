@@ -85,7 +85,7 @@ test("a click outside closes the details; a click on a badge inside a link doesn
 
 test("recognises a coin's own website", async ({ show }) => {
   const page = await show("<h1>The future of money</h1>", `https://www.${measured.profile.homeDomain}/`);
-  await expect(page.locator("[data-who-got-out=site]")).toBeVisible();
+  await expect(page.locator("[data-who-got-out=corner]")).toBeVisible();
   expect(await badgeNames(page)).toEqual([expect.stringMatching(/GoogleSummit: \d+ bought/)]);
 });
 
@@ -95,9 +95,9 @@ test("recognises a new coin's website from the coin list it publishes", async ({
   await context.route(`${url}.well-known/stellar.toml`, (r) =>
     r.fulfill({ body: `[[CURRENCIES]]\ncode="${measured.code}"\nissuer="${measured.issuer}"\n` }),
   );
-  await expect(page.locator("[data-who-got-out=site]")).toHaveCount(0);
+  await expect(page.locator("[data-who-got-out=corner]")).toHaveCount(0);
   await page.evaluate(() => (document.querySelector("h1")!.textContent = "Built on the Stellar network"));
-  await expect(page.locator("[data-who-got-out=site]")).toBeVisible();
+  await expect(page.locator("[data-who-got-out=corner]")).toBeVisible();
 });
 
 test("names alone count only on pages about Stellar, and the details say it's only a name", async ({ show }) => {
@@ -130,6 +130,23 @@ test("stays out of fields people type in, and shows once per screen on repetitiv
   const [badge, view] = await Promise.all([page.locator(BADGE).boundingBox(), page.viewportSize()]);
   expect(badge!.width).toBeGreaterThan(100); // not cut off by the narrow cell
   expect(badge!.x + badge!.width).toBeLessThanOrEqual(view!.width);
+});
+
+test("never moves a site's own layout: menus, icons, rows and grids", async ({ context, show }) => {
+  const url = `https://explorer.example/asset/${measured.code}-${measured.issuer}`;
+  const link = (text: string) => `<a href="${url}">${text}</a>`;
+  const html = `<style>.row{display:flex;justify-content:space-between}.grid{display:grid;grid-template-columns:1fr 1fr}.float a{float:left}</style>
+    <div class="float"><a href="#">menu</a><a href="/">home</a></div><nav>${link("in a menu")}</nav>${link("<i></i>")}
+    <div class="row site">${link("in a row")}<b>right</b></div><div class="grid site">${link("in a grid")}<b>next</b><b>last</b></div>
+    <table><tr class="site"><td>${link("cell")}</td><td>5</td></tr></table>`;
+  const layout = (p: Page) =>
+    p.evaluate(() => [...document.body.querySelectorAll("div,nav,.row *,.grid *")].map((e) => { const r = e.getBoundingClientRect(); return [e.tagName, r.x, r.y, r.width, r.height].join(); }));
+  const page = await show(html, url);
+  await expect(page.locator("[data-who-got-out=corner]")).toBeVisible();
+  const withBadges = await layout(page);
+  const plain = await context.browser()?.newPage() ?? (await context.newPage());
+  await plain.setContent(html); // about:blank, where the extension doesn't run
+  expect(withBadges).toEqual(await layout(plain));
 });
 
 test("the popup lists the page's coins and can pause a website", async ({ context, show }) => {

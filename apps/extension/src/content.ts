@@ -1,6 +1,6 @@
 // Runs on every page: finds Stellar coins and puts a badge beside them. Everything about the page
 // stays on this device. Only a coin's public id is ever looked up.
-import { type Asset, assetKey, type Found, listedCoins } from "@who-got-out/core/scan";
+import { type Asset, assetKey, type Found, listedCoins, scanUrl } from "@who-got-out/core/scan";
 import { Badge, place } from "./badge.ts";
 import { MEASURED, SITE } from "./config.ts";
 import { Finder } from "./finder.ts";
@@ -11,6 +11,8 @@ import { closePanel, openPanel } from "./panel-frame.ts";
 const MAX_LOOKUPS = 8;
 /** A site listing more coins than this is an exchange or a wallet, not a coin's own website. */
 const MAX_OWN = 3;
+/** Badges in the corner of the screen, so they never cover much of the page. */
+const MAX_CORNER = 3;
 
 const host = location.hostname.replace(/^www\./, "");
 const measured = new Map(MEASURED.map((m) => [assetKey(m), m]));
@@ -35,7 +37,8 @@ class Page {
   });
   readonly #waiting = new WeakMap<Element, string>();
   #lookups = 0;
-  #site?: HTMLElement;
+  #corner?: HTMLElement;
+  readonly #cornerBadges = new Map<string, Badge>();
 
   start() {
     const own = MEASURED.filter((m) => m.domain === host);
@@ -50,7 +53,7 @@ class Page {
     this.#finder.stop();
     this.#visible.disconnect();
     closePanel();
-    this.#site?.remove();
+    this.#corner?.remove();
     for (const list of this.#badges.values()) for (const b of list) b.host.remove();
   }
 
@@ -63,17 +66,32 @@ class Page {
     const badges = (this.#badges.get(key) ?? []).filter((b) => b.host.isConnected);
     // One badge per screenful: a trading page can name the same coin on every row.
     if (badges.some((b) => Math.abs(b.host.getBoundingClientRect().top - y) < innerHeight)) return;
-    const badge = new Badge(asset, (anchor) => {
-      void this.#lookUp(key, true);
-      openPanel(asset, anchor, found.kind === "name");
-    });
+    const byName = found.kind === "name";
+    const badge = this.#badge(asset, byName);
+    const where = place(badge.host, node);
+    if (where === "no-room") this.#showInCorner(asset, byName);
+    if (where !== "placed") return;
     this.#badges.set(key, [...badges, badge]);
+    this.#lookUpOnceSeen(badge, key);
+  }
+
+  #badge(asset: Asset, byName: boolean, corner = false): Badge {
+    const badge = new Badge(
+      asset,
+      (anchor) => {
+        void this.#lookUp(assetKey(asset), true);
+        openPanel(asset, anchor, byName);
+      },
+      corner,
+    );
     this.#say(badge, asset);
-    if (!place(badge.host, node)) return;
-    if (!this.#texts.has(key)) {
-      this.#waiting.set(badge.host, key);
-      this.#visible.observe(badge.host);
-    }
+    return badge;
+  }
+
+  #lookUpOnceSeen(badge: Badge, key: string) {
+    if (this.#texts.has(key)) return;
+    this.#waiting.set(badge.host, key);
+    this.#visible.observe(badge.host);
   }
 
   #say(badge: Badge, asset: Asset) {
@@ -97,7 +115,8 @@ class Page {
     if ("error" in answer) return;
     this.#texts.set(key, answer.text ?? "no such coin on Stellar");
     for (const b of this.#badges.get(key) ?? []) this.#say(b, asset);
-    for (const b of this.#siteBadges) if (b.key === key) this.#say(b.badge, asset);
+    const inCorner = this.#cornerBadges.get(key);
+    if (inCorner) this.#say(inCorner, asset);
   }
 
   /** Stellar websites list their own coins in a public file. It's on the site already being visited. */
@@ -112,25 +131,29 @@ class Page {
     if (this.own.length && this.own.length <= MAX_OWN) this.#showSite(this.own);
   }
 
-  #siteBadges: { key: string; badge: Badge }[] = [];
-
-  /** In a corner: what happened to the buyers of the coin this website is for. */
+  /** What happened to the buyers of the coin this website is for. */
   #showSite(own: Asset[]) {
     this.own = own.map(({ code, issuer }) => ({ code, issuer }));
-    const corner = document.createElement("div");
-    corner.dataset.whoGotOut = "site";
-    corner.style.cssText = "all: initial; position: fixed; inset: auto 12px 12px auto; z-index: 2147483647; display: grid; gap: 6px; justify-items: end;";
     for (const asset of this.own) {
-      const key = assetKey(asset);
-      this.coins.set(key, asset);
-      const badge = new Badge(asset, (anchor) => openPanel(asset, anchor, false), true);
-      this.#siteBadges.push({ key, badge });
-      this.#say(badge, asset);
-      corner.append(badge.host);
-      void this.#lookUp(key);
+      this.coins.set(assetKey(asset), asset);
+      this.#showInCorner(asset, false);
     }
-    this.#site = corner;
-    document.documentElement.append(corner);
+  }
+
+  #showInCorner(asset: Asset, byName: boolean) {
+    const key = assetKey(asset);
+    if (this.#cornerBadges.has(key) || this.#cornerBadges.size >= MAX_CORNER) return;
+    if (!this.#corner) {
+      this.#corner = document.createElement("div");
+      this.#corner.dataset.whoGotOut = "corner";
+      this.#corner.style.cssText =
+        "all: initial; position: fixed; inset: auto 12px 12px auto; z-index: 2147483647; display: grid; gap: 6px; justify-items: end;";
+      document.documentElement.append(this.#corner);
+    }
+    const badge = this.#badge(asset, byName, true);
+    this.#cornerBadges.set(key, badge);
+    this.#corner.append(badge.host);
+    this.#lookUpOnceSeen(badge, key);
   }
 }
 
@@ -155,6 +178,10 @@ if (location.origin !== new URL(SITE).origin && document.body) {
   });
   chrome.runtime.onMessage.addListener((message: PageRequest, _sender, answer: (a: PageAnswer) => void) => {
     if (message.type !== "page") return;
-    answer({ host: location.hostname, coins: [...(page?.coins.values() ?? [])], accounts: [...(page?.accounts ?? [])], own: page?.own ?? [] });
+    // The page may itself be a coin's page on an explorer or exchange.
+    const here = scanUrl(location.href);
+    const coins = new Map(page?.coins);
+    if (page && here?.kind === "asset") coins.set(assetKey(here.asset), here.asset);
+    answer({ host: location.hostname, coins: [...coins.values()], accounts: [...(page?.accounts ?? [])], own: page?.own ?? [] });
   });
 }
