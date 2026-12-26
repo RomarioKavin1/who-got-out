@@ -55,7 +55,7 @@ throwaway account ── post: Semaphore zero-knowledge proof ─────┘
 
 ### The contract
 
-On testnet: [`CAU4WEBZV2I2V2J32PFI4PX2WGKB2ZF53XHM7YKXZ75ZBB3LRVGHG5RU`](https://stellar.expert/explorer/testnet/contract/CAU4WEBZV2I2V2J32PFI4PX2WGKB2ZF53XHM7YKXZ75ZBB3LRVGHG5RU). It has no admin and can't be upgraded.
+On testnet: [`CAU4WEBZV2I2V2J32PFI4PX2WGKB2ZF53XHM7YKXZ75ZBB3LRVGHG5RU`](https://stellar.expert/explorer/testnet/contract/CAU4WEBZV2I2V2J32PFI4PX2WGKB2ZF53XHM7YKXZ75ZBB3LRVGHG5RU). It has no admin and can't be upgraded. To use it in your own wallet or site, see [`contracts/voices`](contracts/voices/README.md).
 
 One thing differs from standard Semaphore on purpose. Semaphore's group tree skips empty places, which leaves spare levels in the circuit. Since nobody checks an identity when it joins, a buyer could join with the root of a private tree and speak once for everyone in it. This contract fills every group's tree to the circuit's full 12 levels, so one join is one voice. The attack is in the tests: `one_buyer_cannot_hide_several_voices_in_one_identity`.
 
