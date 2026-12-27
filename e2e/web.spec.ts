@@ -48,6 +48,25 @@ test("you can be any of the buyers, and see how it went for them", async ({ page
   await expect(page.getByText(/^You’d have paid/)).toBeVisible();
 });
 
+test("what you'd get back today comes first, for the amount you'd spend", async ({ page }) => {
+  await page.goto("/");
+  const trip = page.getByRole("region", { name: "If you bought now" });
+  await expect(trip.getByRole("button", { name: "100 XLM" })).toHaveAttribute("aria-pressed", "true");
+  await expect(trip.getByRole("status")).toContainText(/100 XLM/, { timeout: 30_000 });
+  await trip.getByRole("button", { name: "10 XLM", exact: true }).click();
+  await expect(trip.getByRole("status")).toContainText(/ 10 XLM/, { timeout: 30_000 });
+});
+
+test("prices that can't be read aren't called a missing market", async ({ page }) => {
+  await page.route("**/paths/strict-send?**", (r) => r.fulfill({ status: 400 }));
+  await page.goto("/");
+  const trip = page.getByRole("region", { name: "If you bought now" });
+  await expect(trip.getByText("data server answered 400", { exact: false })).toBeVisible();
+  await page.unroute("**/paths/strict-send?**");
+  await trip.getByRole("button", { name: "Try again" }).click();
+  await expect(trip.getByRole("status")).toContainText(/100 XLM/, { timeout: 30_000 });
+});
+
 test("the extension can be downloaded from the site", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Get the extension" }).click();

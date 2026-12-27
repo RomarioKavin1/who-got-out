@@ -79,9 +79,11 @@ export async function fetchTrades(asset: Asset, o: TradeOptions = {}): Promise<T
   });
   if (o.range) query.set("cursor", cursorAt(o.range.from));
   const trades: Trade[] = [];
-  for (let page = 0; page < (o.maxPages ?? Infinity); page++) {
+  // One page past the limit shows whether there really are more trades.
+  for (let page = 0; ; page++) {
     const body = await getJson<Page<TradeRecord>>(`${o.horizon ?? HORIZON}/trades?${query}`, o.signal);
     const records = body?._embedded.records ?? [];
+    if (page === o.maxPages) return { trades, complete: records.length === 0 };
     for (const r of records) {
       const ledger = ledgerOf(r.id);
       if (o.range && ledger >= o.range.to) return { trades, complete: true };
@@ -98,7 +100,6 @@ export async function fetchTrades(asset: Asset, o: TradeOptions = {}): Promise<T
     if (records.length < 200) return { trades, complete: true };
     query.set("cursor", records.at(-1)!.paging_token);
   }
-  return { trades, complete: false };
 }
 
 interface AssetRecord {
@@ -112,6 +113,7 @@ interface AccountRecord {
 }
 
 export interface CoinProfile {
+  /** Accounts set up to hold the coin. Some may hold none of it. */
   holders: number;
   /** The website the issuer claims. Anyone can claim any domain; see `confirmDomain`. */
   homeDomain?: string;

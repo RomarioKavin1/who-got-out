@@ -6,8 +6,8 @@
 |---|---|---|---|
 | `ask(id, buyer, code, issuer, coins, price, answer_time, buy_time, sell_time)` | The buyer | Any time | Records the question. `id` is a random number the buyer picks. Each time is in seconds, up to 30 days |
 | `promise(id, backer, bought)` | Whoever says yes | Before `answer_time` runs out | Locks `price` XLM. `bought` is an optional proof that they bought the coin too |
-| `hand_over(id)` | The buyer | Within `buy_time` of the promise | Takes the coins, unless the issuer has frozen them. Then holding them is enough |
-| `sell(id)` | The buyer | Within `sell_time` of handing over | Pays the buyer. The coins become the backer's |
+| `hand_over(id)` | The buyer | Within `buy_time` of the promise | Takes the coins, unless the issuer stops that. Then holding them is enough for now |
+| `sell(id)` | The buyer | Within `sell_time` of handing over | Pays the buyer. The coins become the backer's. Coins the contract couldn't take before must be given up now |
 | `take_back(id)` | The buyer | After handing over | Calls it off and returns the XLM to the backer |
 | `end(id)` | Anyone | Once the buyer's time is up | Returns the XLM to the backer |
 | `collect(id)` | Anyone | After `sell`, `take_back` or `end` | Sends the coins to whoever they now belong to |
@@ -28,6 +28,7 @@ The contract works out the coin's own contract address from its code and issuer,
 
 ## Limits
 
+- An issuer can block this contract, or delete its own account, after a promise is made. That doesn't cancel the promise. The buyer is still paid, and because the contract can't take the coins, `sell` destroys them, so the buyer can't keep both. The backer gets nothing for their money.
 - Coins frozen in the buyer's account can't be moved, so after a sale they stay there. The buyer can use each of them for one deal only, but if they're unfrozen later, the backer can't claim them.
 - If the issuer claws back coins from the buyer and then unfreezes the account, the buyer has nothing left to sell.
 - If the issuer claws back coins the contract holds, the buyers are still paid, but there may not be enough coins for every backer.

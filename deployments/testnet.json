@@ -7,8 +7,8 @@
     "transaction": "58b1ba0ee230d2d69442f4f3d02b06f4e283d165bdd08ce68a4647547669ef51"
   },
   "buyback": {
-    "contract": "CCFDMFOP5JJHUS4OCAII4I5XDOC2566T6EA5FSRHI7JEV5BLIVQJV5D7",
-    "wasmHash": "83d66d9f7b53b64bc099cd431caf9574e932db383d108dae6a6d101ed6de41b8",
-    "transaction": "f7a0bb0727c0c53bcb750aefcd45ad76938ccb588db41a0545d2b3795ffca0a2"
+    "contract": "CANIDFZ3YSZUVZX72FUCTXLIG2SLL62FNK6R6DBLGTKF4ZGPL4MYLZA2",
+    "wasmHash": "c14dd6d0ff968bc8004155ca1a6a83598f2cc16354cd1d9c50fafcba435269e0",
+    "transaction": "a6497888f86f04e004baa1662c1808f4c28a8cddcdffec3b6fde8641b64fb96a"
   }
 }

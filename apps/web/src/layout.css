@@ -134,7 +134,7 @@ main.page {
 .answer {
   display: grid;
   gap: 1.1rem;
-  --crowd-height: clamp(13rem, 32vh, 19rem);
+  --crowd-height: clamp(10rem, 21vh, 14rem);
 }
 .crowd-wait {
   height: var(--crowd-height);
@@ -573,6 +573,9 @@ main > .crowd {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: 1.5rem;
     align-items: start;
+  }
+  main > .trip {
+    grid-column: 1 / span 7;
   }
   main > :is(.coin-head, .coin-headline) {
     grid-column: 1 / -1;

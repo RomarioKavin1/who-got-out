@@ -17,6 +17,7 @@ interface CrowdProps {
 
 const DRAIN_MS = 2200;
 const HOLD_MS = 500;
+const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const easeOut = (t: number) => 1 - (1 - t) ** 4;
 
 /** One dot per buyer. */
@@ -25,7 +26,7 @@ export function Crowd({ buyers, label, solid, picked, onPick, drain, onDrained }
   const [size, setSize] = useState({ width: 0, most: 0 });
   const { spots, height } = useMemo(() => (size.width ? arrange(buyers, size.width, size.most) : { spots: [], height: 0 }), [buyers, size]);
   /** How far the money has drained, 0 to 1. Kept here so picking someone doesn't start it over. */
-  const progress = useRef(drain ? 0 : 1);
+  const progress = useRef(drain && !still() ? 0 : 1);
   const done = useRef(onDrained);
   done.current = onDrained;
 
@@ -49,8 +50,7 @@ export function Crowd({ buyers, label, solid, picked, onPick, drain, onDrained }
     let start: number | undefined;
     const step = (now: number) => {
       start ??= now - progress.current * DRAIN_MS + (progress.current ? 0 : HOLD_MS);
-      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      progress.current = still ? 1 : Math.min(1, Math.max(0, (now - start) / DRAIN_MS));
+      progress.current = Math.min(1, Math.max(0, (now - start) / DRAIN_MS));
       paint();
       if (progress.current < 1) frame = requestAnimationFrame(step);
       else done.current?.();

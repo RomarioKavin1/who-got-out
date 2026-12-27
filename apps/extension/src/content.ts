@@ -186,7 +186,7 @@ class Page {
   async #readToml() {
     let own: Asset[];
     try {
-      const res = await fetch("/.well-known/stellar.toml", { credentials: "omit", signal: AbortSignal.timeout(5000) });
+      const res = await fetch("/.well-known/stellar.toml", { credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(5000) });
       if (!res.ok) return;
       own = listedCoins((await res.text()).slice(0, 100 * 1024));
     } catch {

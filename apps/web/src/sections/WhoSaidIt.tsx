@@ -34,8 +34,9 @@ export function WhoSaidIt() {
         </div>
       </div>
       <div className="stack stack-l words">
-        <h2 className="title">A real buyer said that. Guess which.</h2>
+        <h2 className="title">One of these buyers said that. Guess which.</h2>
         <p className="lead">People who bought can say what happened, and prove they bought, without showing which buyer they are.</p>
+        <p>This crowd is a test. We made its {buyers.length} accounts on Stellar’s test network, and chose what this one says. The proof is real.</p>
         <div className="row">
           <Link to="/try" className="button primary">
             Be one of the buyers
@@ -44,7 +45,6 @@ export function WhoSaidIt() {
             Look for a clue
           </a>
         </div>
-        <p className="small">This crowd is a test: {buyers.length} accounts we made on Stellar’s test network. The voice and its proof are real.</p>
       </div>
     </section>
   );

@@ -14,7 +14,7 @@ const CHEAT_DETAILS: Record<Cheat, string> = {
   stranger: "An account that never bought the coin tries to join.",
   lie: "A real buyer claims a different result from the one in the buyer list.",
   altered: "Someone takes a buyer's proof and attaches another statement to it.",
-  twice: "The buyer who just spoke tries again, from another account.",
+  twice: "The buyer who just spoke tries again, with another statement.",
 };
 
 const CHEAT_LABELS: Record<Cheat, string> = {

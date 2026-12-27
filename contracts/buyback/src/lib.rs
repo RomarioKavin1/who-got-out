@@ -103,7 +103,7 @@ pub struct Ask {
     pub backer: Option<Address>,
     /// Empty, or one. (The SDK can't store an optional struct inside a struct.)
     pub proven: Vec<Proven>,
-    /// Whether the contract has the coins. A frozen coin can't move, so it may stay with the buyer.
+    /// Whether the contract has the coins. False if the issuer stopped it from taking them.
     pub delivered: bool,
 }
 
@@ -247,10 +247,9 @@ fn can_hold(env: &Env, coin: &Address) -> bool {
     matches!(answer, Ok(Ok(true)))
 }
 
-/// Whether the coins can move from the buyer to this contract. False if the issuer froze either.
-fn can_move(env: &Env, ask: &Ask) -> bool {
-    let coin = StellarAssetClient::new(env, &ask.coin);
-    coin.authorized(&ask.buyer) && coin.authorized(&env.current_contract_address())
+/// False if the issuer froze the coins in the buyer's account, so nobody can use them.
+fn buyer_can_use(env: &Env, ask: &Ask) -> bool {
+    StellarAssetClient::new(env, &ask.coin).authorized(&ask.buyer)
 }
 
 /// The deal is off: the backer gets their XLM, and the coins are the buyer's.
@@ -362,8 +361,9 @@ impl Buyback {
         Ok(())
     }
 
-    /// The buyer hands the coins over. From now on they can sell. If the issuer has frozen the coins,
-    /// it's enough that the buyer has them, and hasn't already used them for another ask.
+    /// The buyer hands the coins over. From now on they can sell. If the issuer stops the coins from
+    /// getting here, it's enough that the buyer has them, and hasn't already used them for another ask.
+    /// Otherwise a seller could cancel anyone's promise by blocking this contract. `sell` settles it.
     pub fn hand_over(env: Env, id: u32) -> Result<(), Error> {
         let mut ask = load(&env, id)?;
         ask.buyer.require_auth();
@@ -377,7 +377,7 @@ impl Buyback {
         if TokenClient::new(&env, &ask.coin).balance(&ask.buyer) < owed + ask.coins {
             return Err(Error::NotEnoughCoins);
         }
-        if can_move(&env, &ask) {
+        if buyer_can_use(&env, &ask) && can_hold(&env, &ask.coin) {
             take_coins(&env, &mut ask);
         } else {
             set_owed(&env, &ask, owed + ask.coins);
@@ -390,8 +390,9 @@ impl Buyback {
     /// The buyer takes the locked XLM, and the coins become the backer's. Coins the contract already
     /// has aren't touched here, so nothing the issuer does to them can stop this.
     ///
-    /// Coins frozen in the buyer's account stay there. If they're free by now, the buyer has to give
-    /// them up first. If they're unfrozen later, the backer can't claim them: that's the backer's risk.
+    /// Coins the contract doesn't have yet must be given up now, so the buyer can't keep both. If the
+    /// contract still can't take them, they're destroyed. Only coins frozen in the buyer's account stay
+    /// where they are. If they're unfrozen later, the backer can't claim them: that's the backer's risk.
     pub fn sell(env: Env, id: u32) -> Result<(), Error> {
         let mut ask = load(&env, id)?;
         ask.buyer.require_auth();
@@ -403,12 +404,17 @@ impl Buyback {
         }
         // No balance check while they're frozen: the buyer can't have spent them, so if any are
         // missing, the issuer took them.
-        if !ask.delivered && can_move(&env, &ask) {
+        if !ask.delivered && buyer_can_use(&env, &ask) {
             let owed = owed(&env, &ask);
-            if TokenClient::new(&env, &ask.coin).balance(&ask.buyer) < owed {
+            let coin = TokenClient::new(&env, &ask.coin);
+            if coin.balance(&ask.buyer) < owed {
                 return Err(Error::NotEnoughCoins);
             }
-            take_coins(&env, &mut ask);
+            if can_hold(&env, &ask.coin) {
+                take_coins(&env, &mut ask);
+            } else {
+                coin.burn(&ask.buyer, &ask.coins);
+            }
             set_owed(&env, &ask, owed - ask.coins);
         }
         advance(&env, id, &mut ask, Step::Sold, 0);

@@ -8,8 +8,6 @@ import {
   liveReport,
   moneyDetails,
   moneyHeadline,
-  roundTrip,
-  roundTripText,
   snapshotReport,
   STATEMENT_IDS,
   STATEMENTS,
@@ -18,6 +16,7 @@ import type { Group, Summary } from "@who-got-out/core/chain";
 import type { ReactNode } from "react";
 import { BuyerCrowd } from "./Crowd.tsx";
 import { useLoad } from "./hooks.ts";
+import { RoundTrip } from "./RoundTrip.tsx";
 
 /** The coin's report: ours at once if we've measured it, otherwise counted now from public data. */
 export function useCoinReport(asset: Asset, data: CoinData) {
@@ -41,8 +40,6 @@ export function Problem({ message, retry }: { message: string; retry?: () => voi
   );
 }
 
-const SPEND = "500";
-
 /** Everyone who bought, from the report if it was counted just now, otherwise from our saved list. */
 function CoinCrowd({ report, data }: { report: CoinReport; data: CoinData }) {
   const { asset, money, snapshot } = report;
@@ -54,15 +51,13 @@ function CoinCrowd({ report, data }: { report: CoinReport; data: CoinData }) {
 }
 
 export function MoneyAndFacts({ report, data }: { report: CoinReport; data: CoinData }) {
-  const [left] = useLoad((signal) => roundTrip(report.asset, SPEND, signal), [report.asset.code, report.asset.issuer]);
   return (
     <>
+      {/* First, because it's about the reader. */}
+      <RoundTrip asset={report.asset} />
       <h2 className="coin-headline">{moneyHeadline(report)}</h2>
       <CoinCrowd report={report} data={data} />
       <section className="stack coin-money" aria-label="What happened to buyers' money">
-        {/* First, because it's about the reader. If today's prices can't be read, leave it out. */}
-        {left.state === "loading" && <p>Checking what you'd get back today…</p>}
-        {left.state === "ready" && <p className="lead">{roundTripText(report.asset.code, SPEND, left.value)}</p>}
         {moneyDetails(report).map((line) => (
           <p key={line}>{line}</p>
         ))}

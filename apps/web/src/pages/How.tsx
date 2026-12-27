@@ -34,6 +34,7 @@ export function How() {
         <p>
           Every trade on Stellar's exchange is public. For each account that bought a coin with XLM, we add up what it paid and what it got back by selling. If an
           account sold more of the coin than it bought, only the share it had bought counts: the rest was given to it, or it issued the coin.
+          We don't look at the order, so money from an earlier sale can count towards a later purchase. A payment that passes through the coin on its way to another also counts as buying it.
         </p>
         <p>
           Stellar's public data goes back about a year. The figures don't cover trades for anything other than XLM, private deals, or coins sent as gifts. A buyer who still holds the coin counts as not having got money
@@ -66,8 +67,8 @@ export function How() {
         </p>
         <p>
           You buy the coin and hand it to the contract. For the next 24 hours you can sell it to them at that price, or take it back and keep it. The payment never
-          moves the coin, so the issuer can't stop it by freezing or taking back what you handed over. If the issuer freezes the coins while you still have them, the contract sees that, and
-          having them is enough.
+          moves the coin, so the issuer can't stop it by freezing or taking back what you handed over. If the issuer freezes the coins while you still have them, having them
+          is enough. If the issuer blocks the contract instead, you're still paid when you sell, and the coins are destroyed so that nobody can keep both.
         </p>
         <p>
           Someone who bought the coin before can prove it as they answer, without showing which buyer they are. The proof only counts for that question, coin and
@@ -79,7 +80,7 @@ export function How() {
           <li>If the seller answers from another account, they keep the difference between what you paid and what they locked. You could still lose that much.</li>
           <li>Nothing is promised until you've handed the coins over. A few issuers can take coins back from your account. If they do that before you hand the coins over, you'd have none to give.</li>
           <li>Some coins can't be used: ones where the issuer approves every holder, or where the issuer's account is gone.</li>
-          <li>For the person answering: if the issuer freezes the coins, they still pay, and may never get the coins, even if they're unfrozen later. Someone could also ask about a worthless coin they issued themselves. Only say yes for a coin you know.</li>
+          <li>For the person answering: if the issuer freezes the coins or blocks the contract, they still pay, and may never get the coins, even if they're unfrozen later. Someone could also ask about a worthless coin they issued themselves. Only say yes for a coin you know.</li>
           <li>It runs on Stellar's test network with test money, and hasn't been audited. With real money, a promise like this can be a regulated financial product.</li>
         </ul>
       </section>

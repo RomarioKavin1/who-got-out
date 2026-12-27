@@ -22,7 +22,7 @@ export function moneyHeadline(r: CoinReport): string {
   if (r.money.state === "no-trades") return `Nobody has bought ${r.asset.code} with XLM in the past year.`;
   if (r.money.state === "too-many") return `${r.asset.code} has too many trades to add up here.`;
   const { buyers, paid, back } = r.money.totals;
-  return `${count(buyers)} ${buyers === 1 ? "account" : "accounts"} bought. So far they got ${formatShare(back, paid)} of their money back.`;
+  return `${count(buyers)} ${buyers === 1 ? "account" : "accounts"} bought. So far, selling got them ${formatShare(back, paid)} of their money back.`;
 }
 
 export function moneyDetails(r: CoinReport): string[] {
@@ -62,7 +62,7 @@ export function facts(r: CoinReport): Fact[] {
   if (n) {
     out.push({
       notice: true,
-      text: `This isn't the ${n.code} most people hold. That one has ${count(n.holders)} holders${n.domain ? ` and is listed by ${n.domain}` : ""}. Its issuer is ${shortAddress(n.issuer)}; this one's is ${shortAddress(r.asset.issuer)}.`,
+      text: `This isn't the ${n.code} most people hold. ${count(n.holders)} accounts are set up to hold that one${n.domain ? `, and it's listed by ${n.domain}` : ""}. Its issuer is ${shortAddress(n.issuer)}; this one's is ${shortAddress(r.asset.issuer)}.`,
     });
   }
   if (!p.homeDomain) out.push({ text: "The issuer names no website." });
@@ -70,14 +70,14 @@ export function facts(r: CoinReport): Fact[] {
   else if (r.domainConfirmed === false) out.push({ notice: true, text: `The issuer claims to be ${p.homeDomain}, but that website doesn't list this coin.` });
   else out.push({ text: `The issuer claims to be ${p.homeDomain}. We couldn't check that with the website.` });
   out.push({ text: POWER[p.issuerPower], notice: p.issuerPower === "can freeze and take back" || undefined });
-  out.push({ text: `${count(p.holders)} ${p.holders === 1 ? "account holds" : "accounts hold"} it.` });
+  out.push({ text: `${count(p.holders)} ${p.holders === 1 ? "account is" : "accounts are"} set up to hold it. Some may be empty.` });
   return out;
 }
 
 export function roundTripText(code: string, spent: string, left: string | null): string {
-  if (left === null) return `There's no ${code} for sale for XLM on Stellar's exchange right now.`;
+  if (left === null) return `There isn't enough ${code} for sale on Stellar's exchange to spend ${spent} XLM on it right now.`;
   const n = Number(left);
-  if (n === 0) return `If you spent ${spent} XLM on ${code} now, nobody is offering XLM to buy it back.`;
-  const shown = n.toLocaleString("en", { maximumFractionDigits: n < 10 ? 1 : 0 });
-  return `If you spent ${spent} XLM on ${code} now and sold it straight back, you'd have ${shown === "0" ? "under 0.1" : `about ${shown}`} XLM.`;
+  if (n === 0) return `Spend ${spent} XLM on ${code} now, and you couldn't sell it all straight back.`;
+  const shown = n.toLocaleString("en", { maximumFractionDigits: n < 100 ? 1 : 0 });
+  return `Sell the ${code} straight back, and of your ${spent} XLM you'd have ${shown === "0" ? "under 0.1 XLM" : `about ${shown}`} left.`;
 }

@@ -2,11 +2,11 @@
 
 **Someone tells you to buy a Stellar coin. See what happened to everyone who bought it before you, then ask them: "Would you buy it back from me at half price?"**
 
-Anyone can issue a coin on Stellar and call it anything. We measured 48 recent ones where, early on, a single account took in at least 90% of the money. **5,680 different accounts paid 15.8 million XLM for them, and got 1.2% of it back.** It's all public. An explorer may put a warning label on a coin, but we found nothing that shows what its buyers got back at the moment someone is deciding to buy.
+Anyone can issue a coin on Stellar and call it anything. We measured 48 recent ones where, early on, a single account took in at least 90% of the money. **5,680 different accounts paid 15.8 million XLM for them, and got 1.2% of it back so far.** Buyers who still hold count as having got nothing back yet, and we picked coins where few early buyers had resold, so this isn't what happens to every coin. It's all public. An explorer may put a warning label on a coin, but we found nothing that shows what its buyers got back at the moment someone is deciding to buy.
 
 Who Got Out does three things about that:
 
-1. **It tells you.** A browser extension finds Stellar coins on any page and puts the answer beside them: `GREENLIGHT: 337 buyers got 0.2% of their money back so far`.
+1. **It tells you.** A browser extension finds Stellar coins on any page and puts the answer beside them: `GREENLIGHT: 337 buyers got 0.2% of their money back so far`. Click it and it asks Stellar's exchange what you'd have left if you spent 10, 100 or 500 XLM right now and sold straight back. On 27 December 2026, half of the 49 coins we watched would have returned 25 XLM or less out of 100.
 2. **It lets you ask whoever recommended it to stand behind it.** They lock their own XLM in a Soroban contract, on your terms, or they don't. If they do, you can sell them the coin at that price until the time is up. You don't need their permission, and the seller can't stop it by freezing the coin you handed over. If they don't, the unanswered question is public.
 3. **It lets people who already bought speak up.** They prove they really bought, without showing which buyer they are.
 
@@ -18,13 +18,13 @@ The last two share one mechanism. The Voices contract checks a zero-knowledge pr
 
 ## How to run
 
-You need [Node](https://nodejs.org) 22.12 or newer and an internet connection. No account, wallet or key.
+You need [Node](https://nodejs.org) 22.22 or newer and an internet connection. No account, wallet or key.
 
 ```sh
 npm install && npm start
 ```
 
-Then open <http://localhost:5173>. Good places to start:
+Then open <http://localhost:5173>. If that port is taken, run `npm run preview -w @who-got-out/web -- --port 5197` instead and open that one. Good places to start:
 
 1. **[The front page](http://localhost:5173)**. A message tells you to buy a coin, and the extension's own scanner answers it. Pick a real buyer to be and see what you'd have got back, or paste any message of your own. Then try to work out which buyer is speaking.
 2. **[Would you buy it back?](http://localhost:5173/ask)** (about 2 minutes). Play both sides, or send the link to someone else's browser. Lock the money with a proof, buy the coin, hand it over, freeze it as the seller, and get paid anyway. Try to take the locked money out early.
@@ -61,7 +61,7 @@ you ── sell: you get the XLM, whatever happened to the coin
 ```
 
 - **Your terms, not theirs.** They can only accept what you asked. Each time limit starts when the step before it ends, so answering at the last minute can't leave you without time to buy.
-- **A freeze doesn't stop the payment.** Paying you moves only XLM. The coins go to the other person in a separate call. If the issuer freezes the coins before you hand them over, the contract sees that you hold them and can't move them, and that's enough, once. If they're unfrozen before you sell, you have to hand them over.
+- **A freeze doesn't stop the payment.** Paying you moves only XLM. The coins go to the other person in a separate call. If the issuer freezes the coins before you hand them over, the contract sees that you hold them and can't move them, and that's enough, once. If they're unfrozen before you sell, you have to hand them over. If the issuer blocks the contract instead, or deletes its own account, you're still paid, and the coins are destroyed so that you can't keep both.
 - **The proof is for one promise only.** Its message is a hash of the contract, the question and the account. Its scope is the buyer list, so every promise one member makes carries the same code, and they can't pose as several people. Anyone can publish a list, so the website rebuilds it from public trades before it says someone bought. That scope is deliberately different from the one voices use. Otherwise a promise would show what that buyer had said anonymously.
 
 | Folder | What's in it |
@@ -81,7 +81,7 @@ On testnet. Neither has an owner, and neither can be changed.
 | | |
 |---|---|
 | Voices | [`CCMWXP634C2EA7RUVVYUMC4P72FCJG7RBZCXZK4XNTIU4N3FGUZLMZ3Z`](https://stellar.expert/explorer/testnet/contract/CCMWXP634C2EA7RUVVYUMC4P72FCJG7RBZCXZK4XNTIU4N3FGUZLMZ3Z). To use it in your own wallet or site, see [`contracts/voices`](contracts/voices/README.md) |
-| Buyback | [`CCFDMFOP5JJHUS4OCAII4I5XDOC2566T6EA5FSRHI7JEV5BLIVQJV5D7`](https://stellar.expert/explorer/testnet/contract/CCFDMFOP5JJHUS4OCAII4I5XDOC2566T6EA5FSRHI7JEV5BLIVQJV5D7). Its calls and rules are in [`contracts/buyback`](contracts/buyback/README.md) |
+| Buyback | [`CANIDFZ3YSZUVZX72FUCTXLIG2SLL62FNK6R6DBLGTKF4ZGPL4MYLZA2`](https://stellar.expert/explorer/testnet/contract/CANIDFZ3YSZUVZX72FUCTXLIG2SLL62FNK6R6DBLGTKF4ZGPL4MYLZA2). Its calls and rules are in [`contracts/buyback`](contracts/buyback/README.md) |
 
 One thing differs from standard Semaphore on purpose. Semaphore's group tree skips empty places, which leaves spare levels in the circuit. Since nobody checks an identity when it joins, a buyer could join with the root of a private tree and speak once for everyone in it. This contract fills every group's tree to the circuit's full 12 levels, so one join is one voice. The attack is in the tests: `one_buyer_cannot_hide_several_voices_in_one_identity`.
 
@@ -102,11 +102,13 @@ Some real transactions:
 | | |
 |---|---|
 | Voices deployed | [`58b1ba0e…`](https://stellar.expert/explorer/testnet/tx/58b1ba0ee230d2d69442f4f3d02b06f4e283d165bdd08ce68a4647547669ef51) |
-| Buyback deployed | [`f7a0bb07…`](https://stellar.expert/explorer/testnet/tx/f7a0bb0727c0c53bcb750aefcd45ad76938ccb588db41a0545d2b3795ffca0a2) |
-| Someone locks 50 XLM and proves they bought the coin too | [`5e5cbeef…`](https://stellar.expert/explorer/testnet/tx/5e5cbeefe2b8683c579ffd51c00716008e3a66ac663f72762c6b82b99e4a4947) |
-| The buyer hands over 100 coins | [`457bb47f…`](https://stellar.expert/explorer/testnet/tx/457bb47f651c0bb1569529605150515175f4f3a9f4ae57c622761b77a3747a93) |
-| The issuer freezes them | [`99b552c8…`](https://stellar.expert/explorer/testnet/tx/99b552c83c2afb19ab93f7a8aa3c16c33ab0609a008f0d2d5b083d14aed3fcde) |
-| The buyer sells anyway, and gets 50 XLM | [`b973e0b4…`](https://stellar.expert/explorer/testnet/tx/b973e0b44eae3cb9bdcc80c260281c76ea094100b0e4212d9463e9a49064b72b) |
+| Buyback deployed | [`a6497888…`](https://stellar.expert/explorer/testnet/tx/a6497888f86f04e004baa1662c1808f4c28a8cddcdffec3b6fde8641b64fb96a) |
+| Someone locks 50 XLM and proves they bought the coin too | [`ac86c021…`](https://stellar.expert/explorer/testnet/tx/ac86c021e7bc9adf1f934a6b1abd9a660a0b2b166f7282d7dc3f547d298d22d2) |
+| The buyer hands over 100 coins | [`d21ae760…`](https://stellar.expert/explorer/testnet/tx/d21ae760d3bed220a0dc0089f34957be60b08ec4f476b65651f679994aa7ec2c) |
+| The issuer freezes them | [`8a981723…`](https://stellar.expert/explorer/testnet/tx/8a98172390c21e00fd4a8d4d1c4d39b1e1facaa561b0569a59d20c8c9e7d1aee) |
+| The buyer sells anyway, and gets 50 XLM | [`3112f7f0…`](https://stellar.expert/explorer/testnet/tx/3112f7f010048a9519fea83366680fa62ca38c0708c5cfdd092dd561c8d8c51f) |
+| Another issuer blocks the contract before the handover. The buyer is paid, and the coins are destroyed | [`64497567…`](https://stellar.expert/explorer/testnet/tx/644975675395b94031068c21a597331845780d238ab74ab4aae1e13dc7728c41) |
+| Another deletes its account instead. The buyer is still paid | [`d8ff80f5…`](https://stellar.expert/explorer/testnet/tx/d8ff80f5b950b559657a6615d261394105da61ef5cc8397dc78bfe79a085bfc3) |
 | A buyer speaks anonymously | [`a8ce8b60…`](https://stellar.expert/explorer/testnet/tx/a8ce8b6024bcf5189b460280c6399e1592d8ce096db65771c1bea260d6306212) |
 | Refused: joining without having bought | [`6260262a…`](https://stellar.expert/explorer/testnet/tx/6260262ac33b4c89a722a7adbcaf699cba00912e493e9ac24b877b1a37b38e0e) |
 | Refused: lying about how much came back | [`38cb7c4f…`](https://stellar.expert/explorer/testnet/tx/38cb7c4f6646e32510925b8159b11032b3734e7c5f0ccb301f06ce13acc8ac86) |
@@ -132,12 +134,13 @@ npm run entries          # rebuilds all 48 buyer lists from raw trades and check
 - **A question about a real coin uses a test copy of it**, because the real coin isn't on testnet. The website plays the accounts itself. It doesn't connect a wallet for this part.
 - **The person answering could be the seller.** They'd keep the difference between what you paid and what they locked. The page says so, and leads with what you could still lose. We don't check whether their account is linked to the seller.
 - **Many people will ignore the question.** That shows as "no answer", not as a verdict.
-- **The person answering takes a real risk.** If the issuer freezes the coins, they still pay, and may never get them, even if the coins are unfrozen later.
+- **The person answering takes a real risk.** If the issuer freezes the coins or blocks the contract, they still pay, and may never get the coins.
 - **No buyer of a real coin has spoken yet.** The voices you'll see are from test coins, and the site says so.
 - **A seller can buy their own coin from many accounts and speak as "buyers".** The money comes straight back to them, so the 40 XLM minimum doesn't stop it. It does stop anyone else from speaking for free.
 - **The total paid can include a seller's own purchases.** From public trades alone, we can't tell which accounts are theirs.
 - **A buyer list covers a fixed period.** Later buyers need a new list, and a real buyer has to sign on the test network.
-- **Privacy depends on the crowd.** Joining is public. If only a few have joined, a voice can be guessed, and the site warns about that below 10 members. The proof hides a buyer on the public ledger, not from the servers their browser talks to.
+- **Privacy depends on the crowd.** Joining is public. If only a few have joined, a voice can be guessed. On 32 of the 48 coins, fewer than 10 buyers could ever join the group that got 10% or more back. The site says so before you join. The proof hides a buyer on the public ledger, not from the servers their browser talks to.
+- **The count ignores order and route.** Money from selling a coin before buying it can count towards the later purchase, and a payment that passes through a coin on its way to another counts as buying it.
 - **Horizon keeps about a year of trades.** Older ones aren't counted, and a buyer list can't be rebuilt from Horizon once its trades are older than that.
 - **Only trades for XLM on Stellar's own exchange count.** Coins sold for USDC, privately or on Soroban exchanges aren't included. Someone still holding a coin counts as not having got money back.
 - **The 48 coins are ones that fit a rule**, listed in [How it works](http://localhost:5173/how#coins). They aren't all such coins, and an honest project could fit the rule too. Other coins are counted live if they have up to 3,000 trades.

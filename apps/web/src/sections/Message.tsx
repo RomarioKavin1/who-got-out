@@ -1,5 +1,5 @@
 import { type Asset, assetKey, badgeText, type Buyer, findSnapshot, formatXlm, gotOut, type Match, quickReport, scanText, scanUrl, type Snapshot, snapshotReport } from "@who-got-out/core";
-import { CoinDetails, Crowd, messageOf, Problem, useLoad } from "@who-got-out/ui";
+import { CoinDetails, Crowd, messageOf, Problem, RoundTrip, useLoad } from "@who-got-out/ui";
 import { type FormEvent, Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { CONTRACT, DATA } from "../data.ts";
 
@@ -62,6 +62,7 @@ function Answer({ coin }: { coin: Snapshot }) {
   const out = list.filter(gotOut).length;
   return (
     <div className="card answer">
+      <RoundTrip asset={coin} />
       <h2>
         {coin.buyers.toLocaleString("en")} accounts bought {coin.code}. {buyers.state === "ready" && <span className="back">{out.toLocaleString("en")} got their money back so far.</span>}
       </h2>
@@ -115,7 +116,7 @@ export function Message() {
           <span>Someone says buy. </span>
           <span>See who got out.</span>
         </h1>
-        <p className="lead">A browser extension that spots Stellar coins in whatever you’re reading, and shows you what happened to the people who bought first.</p>
+        <p className="lead">A browser extension that spots Stellar coins in whatever you’re reading, and shows what you’d get back if you bought, and what happened to everyone who bought first.</p>
         <div className="row">
           <a href="#extension" className="button primary">
             Get the extension

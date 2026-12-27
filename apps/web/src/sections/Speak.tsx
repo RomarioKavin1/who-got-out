@@ -12,7 +12,7 @@ type Step =
   | { at: "no-wallet" }
   | { at: "not-a-buyer"; account: string }
   | { at: "too-small"; buyer: Buyer }
-  | { at: "can-join"; buyer: Buyer; path: Uint8Array[] }
+  | { at: "can-join"; buyer: Buyer; path: Uint8Array[]; possible: number }
   | { at: "joined"; id: StoredIdentity; members: number }
   | { at: "spoken"; hash?: string };
 
@@ -60,7 +60,8 @@ export function Speak({ snapshot: s, onSpoken }: { snapshot: Snapshot; onSpoken:
     const buyer = buyers.find((b) => b.account === account);
     if (!buyer) return { at: "not-a-buyer", account };
     if (buyer.paid < MIN_PAID) return { at: "too-small", buyer };
-    return { at: "can-join", buyer, path: buildBuyerTree(s, s.range, buyers).path(account)! };
+    const possible = buyers.filter((b) => b.paid >= MIN_PAID && isUnderTen(b) === isUnderTen(buyer)).length;
+    return { at: "can-join", buyer, path: buildBuyerTree(s, s.range, buyers).path(account)!, possible };
   });
 
   const join = (buyer: Buyer, path: Uint8Array[]) =>
@@ -127,7 +128,7 @@ export function Speak({ snapshot: s, onSpoken }: { snapshot: Snapshot; onSpoken:
           <p>
             {stored?.joined
               ? "This browser remembers you for this coin. Carry on where you left off."
-              : "You can say what happened. Everyone will see it came from a real buyer, and nothing on the public ledger will show which one."}
+              : "You can say what happened. Everyone will see it came from a real buyer, and the public ledger won’t show which one. How well that hides you depends on how many others join."}
           </p>
           {!stored?.joined && (
             <p className="small">You'll be asked to sign one transaction on Stellar's test network. It's free, and it can't touch your real XLM or coins.</p>
@@ -169,6 +170,11 @@ export function Speak({ snapshot: s, onSpoken }: { snapshot: Snapshot; onSpoken:
             You paid {formatXlm(step.buyer.paid)} XLM and got {formatXlm(step.buyer.back)} XLM back. You'll join the group that got back{" "}
             {isUnderTen(step.buyer) ? "under 10%" : "10% or more"}.
           </p>
+          {step.possible < ENOUGH_TO_HIDE && (
+            <p className="notice">
+              {step.possible === 1 ? `You’re the only ${s.code} buyer who can be in that group. If you speak, everyone will know it was you.` : `Only ${step.possible} of ${s.code}’s buyers can ever be in that group. If you speak, people could guess it was you.`}
+            </p>
+          )}
           <p>Joining is public: anyone can see that this account joined. Nothing on the public ledger will connect it to what you say later. It costs nothing, on Stellar's test network.</p>
           <button type="button" className="button primary" onClick={join(step.buyer, step.path)} disabled={!!busy}>
             {busy ?? "Join with my wallet"}

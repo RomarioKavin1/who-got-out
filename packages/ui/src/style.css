@@ -235,6 +235,58 @@ input:is([type="radio"], [type="checkbox"]) {
   letter-spacing: -0.01em;
 }
 
+/* What you'd have left if you bought and sold straight back. */
+.trip {
+  display: grid;
+  gap: calc(var(--space) * 1.5);
+  justify-items: start;
+  justify-self: stretch;
+  min-width: 0;
+}
+.trip-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space);
+}
+.trip-sizes span {
+  font-weight: var(--bold);
+  margin-inline-end: var(--space);
+}
+@media (max-width: 30rem) {
+  .trip-sizes span {
+    flex-basis: 100%;
+  }
+}
+.trip-sizes .button {
+  padding: 0.5rem 0.95rem;
+}
+.trip-sizes [aria-pressed="true"],
+.trip-sizes [aria-pressed="true"]:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--ground);
+}
+.trip-bar {
+  justify-self: stretch;
+  height: 2.25rem;
+  border-radius: 999px;
+  background: var(--tint);
+  overflow: hidden;
+}
+.trip-bar div {
+  height: 100%;
+  background: var(--yours);
+  transition: width 0.35s ease-out;
+}
+.trip .lead {
+  min-height: 2.8em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .trip-bar div {
+    transition: none;
+  }
+}
+
 .crowd {
   display: grid;
   gap: calc(var(--space) * 2);

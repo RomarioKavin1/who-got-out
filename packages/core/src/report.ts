@@ -82,7 +82,7 @@ async function countNow(asset: Asset, maxPages: number, signal?: AbortSignal): P
 
 /**
  * What you'd have left if you bought with this much XLM and sold straight back, at today's prices on
- * Stellar's exchange. Null if the coin can't be bought there; zero if it can be bought but not sold.
+ * Stellar's exchange. Null if this much can't be spent on it there; zero if it all can't be sold again.
  */
 export async function roundTrip(asset: Asset, xlm: string, signal?: AbortSignal): Promise<string | null> {
   const type = asset.code.length <= 4 ? "credit_alphanum4" : "credit_alphanum12";

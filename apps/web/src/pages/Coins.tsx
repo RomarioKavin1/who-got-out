@@ -17,7 +17,7 @@ export function Coins() {
       </h1>
       <div className="coins-intro">
         <p>
-          Counted from Stellar's public trades up to {asOf}. Each coin was first sold since 24 November 2026, and one account took in at least 90% of the early money.{" "}
+          Counted from Stellar's public trades up to {asOf}. Each coin was first sold since 24 November 2026, one account took in at least 90% of the early money, and at most one early buyer had resold. Most coins aren’t like this. A buyer who still holds counts as getting nothing back yet.{" "}
           <Link to="/how#coins">How we chose them</Link>
         </p>
         <p>Anyone can give a coin any name. A company's name on a coin doesn't mean the company has anything to do with it.</p>

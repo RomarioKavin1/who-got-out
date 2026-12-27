@@ -243,15 +243,61 @@ mod a_frozen_coin {
 
     #[test]
     fn frozen_before_the_handover_it_still_pays() {
-        for freeze_the_contract in [false, true] {
-            let (t, id) = Test::promised();
-            t.freeze(if freeze_the_contract { &t.contract.address } else { &t.buyer });
-            t.contract.hand_over(&id);
-            assert!(!t.contract.get(&id).delivered);
-            t.contract.sell(&id);
-            assert_eq!(t.xlm.balance(&t.buyer), PRICE);
-            assert_eq!(refusal(t.contract.try_collect(&id)), Error::WrongStep);
-        }
+        let (t, id) = Test::promised();
+        t.freeze(&t.buyer);
+        t.contract.hand_over(&id);
+        assert!(!t.contract.get(&id).delivered);
+        t.contract.sell(&id);
+        assert_eq!(t.balances(), [(100, 50), (0, 950), (0, 0)]);
+        assert_eq!(refusal(t.contract.try_collect(&id)), Error::WrongStep);
+    }
+
+    /// Blocking this contract must not cancel the promise, or let the buyer keep coins that still work.
+    #[test]
+    fn blocking_the_contract_neither_stops_the_payment_nor_leaves_the_buyer_with_both() {
+        let (t, id) = Test::promised();
+        t.freeze(&t.contract.address);
+        t.contract.hand_over(&id);
+        t.contract.sell(&id);
+        // The contract couldn't take the coins, so they're gone.
+        assert_eq!(t.balances(), [(0, 50), (0, 950), (0, 0)]);
+        assert_eq!(refusal(t.contract.try_collect(&id)), Error::WrongStep);
+    }
+
+    #[test]
+    fn coins_a_blocked_contract_could_not_take_cannot_be_moved_away_first() {
+        let (t, id) = Test::promised();
+        t.freeze(&t.contract.address);
+        t.contract.hand_over(&id);
+        t.coin.transfer(&t.buyer, &Address::generate(&t.env), &1);
+        assert_eq!(refusal(t.contract.try_sell(&id)), Error::NotEnoughCoins);
+        assert_eq!(t.xlm.balance(&t.buyer), 0);
+    }
+
+    #[test]
+    fn a_blocked_contract_takes_the_coins_once_it_can() {
+        let (t, id) = Test::promised();
+        t.freeze(&t.contract.address);
+        t.contract.hand_over(&id);
+        t.unfreeze(&t.contract.address);
+        t.contract.sell(&id);
+        t.contract.collect(&id);
+        assert_eq!(t.balances(), [(0, 50), (100, 950), (0, 0)]);
+    }
+
+    /// The same coins can't settle two deals.
+    #[test]
+    fn a_blocked_contract_does_not_let_coins_be_sold_twice() {
+        let t = Test::new();
+        let (first, second) = (t.ask_as(1), t.ask_as(2));
+        t.contract.promise(&first, &t.backer, &None);
+        t.contract.promise(&second, &t.backer, &None);
+        t.freeze(&t.contract.address);
+        t.contract.hand_over(&first);
+        assert_eq!(refusal(t.contract.try_hand_over(&second)), Error::NotEnoughCoins);
+        t.contract.sell(&first);
+        assert_eq!(refusal(t.contract.try_hand_over(&second)), Error::NotEnoughCoins);
+        assert_eq!(t.xlm.balance(&t.buyer), PRICE);
     }
 
     #[test]
