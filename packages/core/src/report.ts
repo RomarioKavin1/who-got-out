@@ -15,8 +15,8 @@ export type Money =
       /** Everyone who bought. For measured coins they load separately, through `CoinData.buyers`. */
       buyers?: Buyer[];
     }
-  /** More trades than we add up in a browser. */
-  | { state: "too-many"; limit: number }
+  /** More trades than we add up in a browser. No limit if we knew without counting. */
+  | { state: "too-many"; limit?: number }
   | { state: "no-trades" };
 
 export interface CoinReport {
@@ -65,7 +65,7 @@ export async function liveReport(asset: Asset, data: CoinData, signal?: AbortSig
   const widelyHeld = data.known.find((k) => assetKey(k) === assetKey(asset));
   const maxPages = quick ? QUICK_PAGES : MAX_PAGES;
   const [money, domainConfirmed] = await Promise.all([
-    widelyHeld ? ({ state: "too-many", limit: MAX_PAGES * 200 } as const) : countNow(asset, maxPages, signal),
+    widelyHeld ? ({ state: "too-many" } as const) : countNow(asset, maxPages, signal),
     quick ? (widelyHeld?.domain !== undefined && widelyHeld.domain === profile.homeDomain) || null : profile.homeDomain ? confirmDomain(asset, profile.homeDomain, signal) : null,
   ]);
   return { asset, profile, domainConfirmed, money, namesake: namesakeOf(asset, data.known), snapshot: findSnapshot(asset, data) };

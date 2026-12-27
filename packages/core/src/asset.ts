@@ -70,7 +70,9 @@ export function toStroops(amount: string): bigint {
 /** Whole XLM from 1 up, two decimals below that. */
 export function formatXlm(stroops: bigint, locale = "en"): string {
   const xlm = Number(stroops) / 1e7;
-  return xlm.toLocaleString(locale, { maximumFractionDigits: xlm !== 0 && xlm < 1 ? 2 : 0 });
+  if (xlm > 0 && xlm < 0.01) return "under 0.01";
+  // Rounded down, so nobody reads "40" and is then told they paid less than 40.
+  return xlm.toLocaleString(locale, { maximumFractionDigits: xlm < 100 ? 2 : 0, roundingMode: "floor" } as Intl.NumberFormatOptions);
 }
 
 /** A share such as "0.4%", never rounded to a misleading 0% or 100%. */

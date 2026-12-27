@@ -5,7 +5,10 @@ import { type Exit, type Reading, WATCH_XLM } from "./live.ts";
 import type { CoinReport } from "./report.ts";
 
 const count = (n: number) => n.toLocaleString("en");
-const date = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+/** In UTC, like the ledger, so everyone reads the same date. */
+const date = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+/** On the reader's own calendar. */
+const today = (now: Date) => now.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
 /** The badge: a few words beside a coin. */
 export function badgeText(r: CoinReport): string {
@@ -16,7 +19,8 @@ export function badgeText(r: CoinReport): string {
   if (r.namesake) return `Not the ${r.namesake.code} most people hold`;
   if (r.domainConfirmed && r.profile.homeDomain) return `Listed by ${r.profile.homeDomain}`;
   // Not the number of holders: beside a coin, that would read as a recommendation.
-  return r.money.state === "no-trades" ? "no sales for XLM in the past year" : "too many trades to count";
+  if (r.money.state === "no-trades") return "no sales for XLM in the past year";
+  return r.money.limit ? `more than ${count(r.money.limit)} trades` : "too many trades to count";
 }
 
 export function moneyHeadline(r: CoinReport): string {
@@ -29,7 +33,7 @@ export function moneyHeadline(r: CoinReport): string {
 export function moneyDetails(r: CoinReport): string[] {
   if (r.money.state === "no-trades") return ["This only looks at trades for XLM on Stellar's own exchange. Its public data goes back about a year."];
   if (r.money.state === "too-many") {
-    return [`More than ${count(r.money.limit)}. That's normal for widely used coins, and says nothing good or bad by itself.`];
+    return [`${r.money.limit ? `More than ${count(r.money.limit)}. ` : ""}That's normal for widely used coins, and says nothing good or bad by itself.`];
   }
   const { totals: t, since, until } = r.money;
   const lines = [
@@ -113,8 +117,8 @@ export function replyText(asset: Asset, spent: string, left: string | null, now:
   } else if (report?.money.state === "no-trades") lines.push(moneyHeadline(report));
   lines.push(
     left === null || Number(left) === 0
-      ? `${roundTripText(code, spent, left)} (${date(now.toISOString())})`
-      : `If I spent ${spent} XLM on ${code} today (${date(now.toISOString())}) and sold it straight back, I'd have ${someXlm(left)} left.`,
+      ? `${roundTripText(code, spent, left)} (${today(now)})`
+      : `If I spent ${spent} XLM on ${code} today (${today(now)}) and sold it straight back, I'd have ${someXlm(left)} left.`,
   );
   lines.push("Would you buy it back from me if it goes wrong?");
   // The name alone could mean another coin.

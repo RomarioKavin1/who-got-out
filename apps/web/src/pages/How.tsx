@@ -38,7 +38,7 @@ export function How() {
         </p>
         <p>
           Stellar's public data goes back about a year. The figures don't cover trades for anything other than XLM, private deals, or coins sent as gifts. A buyer who still holds the coin counts as not having got money
-          back yet. We say an account got its money back once 99% or more of it came back. A seller can also buy their own coin, which makes the total paid look bigger than what other people lost.
+          back yet. We say an account got its money back once 99% or more of it came back. A seller can also buy their own coin, which makes the total paid look bigger than what other people lost. Some accounts that got their money back sold more of a coin than they had bought, so they may have been sellers too: 55 of 521 across the coins we counted.
         </p>
       </section>
 

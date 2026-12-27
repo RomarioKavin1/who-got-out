@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import coins from "../../../data/coins.json" with { type: "json" };
 import known from "../../../data/known.json" with { type: "json" };
-import { assetKey, isAccount } from "../src/asset.ts";
+import { assetKey, formatXlm, isAccount } from "../src/asset.ts";
 import type { Reading } from "../src/live.ts";
 import type { KnownCoin } from "../src/known.ts";
 import { type CoinReport, snapshotReport } from "../src/report.ts";
@@ -102,4 +102,12 @@ describe("the shipped figures", () => {
       expect(s.range.from, s.code).toBeLessThan(s.range.to);
     }
   });
+});
+
+it("amounts never round up past a limit, or down to nothing", () => {
+  expect(formatXlm(39_6000000n)).toBe("39.6");
+  expect(formatXlm(39_9999999n)).toBe("39.99");
+  expect(formatXlm(40_0000000n)).toBe("40");
+  expect(formatXlm(1n)).toBe("under 0.01");
+  expect(formatXlm(0n)).toBe("0");
 });

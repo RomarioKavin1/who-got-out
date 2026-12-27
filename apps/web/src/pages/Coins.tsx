@@ -6,7 +6,7 @@ import { Search } from "../sections/Search.tsx";
 const coins = DATA.snapshots.map((s) => ({ ...s, totals: snapshotTotals(s) }));
 const paid = coins.reduce((n, c) => n + c.totals.paid, 0n);
 const back = coins.reduce((n, c) => n + c.totals.back, 0n);
-const asOf = new Date(coins[0]!.until).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+const asOf = new Date(coins[0]!.until).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 export function Coins() {
   return (

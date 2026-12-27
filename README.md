@@ -144,6 +144,8 @@ npm run entries          # rebuilds all 48 buyer lists from raw trades and check
 - **A seller can buy their own coin from many accounts and speak as "buyers".** The money comes straight back to them, so the 40 XLM minimum doesn't stop it. It does stop anyone else from speaking for free.
 - **Many buyers bought several of these coins.** 1,846 of the 5,680 accounts bought five or more, so some may be bots, or belong to sellers. Don't read accounts as people.
 - **The total paid can include a seller's own purchases.** From public trades alone, we can't tell which accounts are theirs.
+- **Some of those who got their money back may be sellers.** Across the 48 coins that happened 521 times, and in 55 of them the account had sold more of the coin than it bought. We count only the share it bought.
+- **A voice's proof doesn't name the contract or network it was made for**, so it could be replayed on another copy of the contract that has the same list and members. A buyback proof does name its contract. The contracts can't change, so fixing this means deploying a new one.
 - **A buyer list covers a fixed period.** Later buyers need a new list, and a real buyer has to sign on the test network.
 - **Privacy depends on the crowd.** Joining is public. If only a few have joined, a voice can be guessed. On 32 of the 48 coins, fewer than 10 buyers could ever join the group that got 10% or more back. The site says so before you join. The proof hides a buyer on the public ledger, not from the servers their browser talks to.
 - **What you'd get back can be too low for coins sold through several pools in a row.** We count selling back into one pool, or through Stellar's order book.
