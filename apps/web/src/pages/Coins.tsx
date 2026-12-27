@@ -1,6 +1,6 @@
 import { assetKey, formatShare, formatXlm, snapshotTotals } from "@who-got-out/core";
 import { Link } from "react-router";
-import { ACCOUNTS, DATA } from "../data.ts";
+import { ACCOUNTS, DATA, REPEAT_ACCOUNTS } from "../data.ts";
 import { Search } from "../sections/Search.tsx";
 
 const coins = DATA.snapshots.map((s) => ({ ...s, totals: snapshotTotals(s) }));
@@ -17,7 +17,7 @@ export function Coins() {
       </h1>
       <div className="coins-intro">
         <p>
-          Counted from Stellar's public trades up to {asOf}. Each coin was first sold since 24 November 2026, one account took in at least 90% of the early money, and at most one early buyer had resold. Most coins aren’t like this. A buyer who still holds counts as getting nothing back yet.{" "}
+          Counted from Stellar's public trades up to {asOf}. Each coin was first sold since 24 November 2026, one account took in at least 90% of the early money, and at most one early buyer had resold. Most coins aren’t like this. A buyer who still holds counts as getting nothing back yet. {REPEAT_ACCOUNTS.toLocaleString("en")} of the accounts bought five or more of these coins, so some may be bots, or belong to sellers.{" "}
           <Link to="/how#coins">How we chose them</Link>
         </p>
         <p>Anyone can give a coin any name. A company's name on a coin doesn't mean the company has anything to do with it.</p>

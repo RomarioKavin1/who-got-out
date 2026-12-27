@@ -3,7 +3,7 @@
 import { Asset as SdkAsset, AuthRevocableFlag, Contract, Keypair, Operation } from "@stellar/stellar-sdk";
 import { type Asset, toStroops } from "../asset.ts";
 import { buildBuyerTree, fromHex, type Range, toHex } from "../buyer-tree.ts";
-import { tally } from "../figures.ts";
+import { isUnderTen, tally } from "../figures.ts";
 import { fetchTrades } from "../horizon.ts";
 import type { BuybackClient, Terms } from "./buyback.ts";
 import { address, bool, keypairSigner, type Sent, type VoicesClient } from "./client.ts";
@@ -44,6 +44,8 @@ export interface SavedDeal {
   backer?: BackerKey;
   bought?: boolean;
   frozen?: boolean;
+  /** The coin's earlier buyers, until they've all joined its list. */
+  joining?: { range: Range; buyers: { secret: string; identity: string }[] };
   /** Once the earlier buyers have joined: what a backer needs to prove they're one of them. */
   list?: { entry: string; root: string; range: Range; identity: string };
 }
@@ -104,11 +106,36 @@ export class PracticeDeal {
     const asked = await c.buyback.send(c.buyback.ask(id, buyer.publicKey(), terms), keypairSigner(buyer));
     report({ text: "Asked the question", hash: asked.hash });
     const deal = new PracticeDeal(c, { id, code: q.code, spend: q.spend, issuer: coin.issuer.secret(), buyer: buyer.secret() });
-    const joined = coin.publishAndJoin(report).then(() => {
-      const backer = coin.buyers.find((b) => b.underTen)!;
-      deal.#save({ list: { entry: toHex(coin.tree.id), root: toHex(coin.tree.root), range: coin.range, identity: backer.identity.export() } });
+    deal.#save({ joining: { range: coin.range, buyers: coin.buyers.map((b) => ({ secret: b.key.secret(), identity: b.identity.export() })) } });
+    return { deal, joined: deal.finishJoining(report) };
+  }
+
+  /** Publishes the coin's buyer list and joins whoever hasn't yet, so it can carry on after the page was closed. */
+  async finishJoining(report: Report): Promise<void> {
+    const { joining, code } = this.saved;
+    if (!joining) return;
+    const { voices } = this.#c;
+    const coin = { code, issuer: this.#coin.getIssuer()! };
+    const { trades } = await fetchTrades(coin, { horizon: voices.network.horizon, range: joining.range });
+    const lines = tally(trades).buyers;
+    const tree = buildBuyerTree(coin, joining.range, lines);
+    const buyers = joining.buyers.map((b) => {
+      const key = Keypair.fromSecret(b.secret);
+      const line = lines.find((x) => x.account === key.publicKey())!;
+      return { key, line, underTen: isUnderTen(line), identity: Identity.import(b.identity) };
     });
-    return { deal, joined };
+    if (!(await voices.summary(tree.id))) {
+      const { hash } = await voices.send(voices.open(coin, joining.range, tree.root), keypairSigner(buyers[0]!.key));
+      report({ text: `Published the list of ${tree.size} buyers`, hash });
+    }
+    const joined = new Set((await Promise.all([true, false].map((underTen) => voices.members(tree.id, underTen)))).flat());
+    for (const [i, b] of buyers.entries()) {
+      if (joined.has(b.identity.commitment)) continue;
+      const { hash } = await voices.send(voices.join(tree.id, b.line, tree.path(b.line.account)!, b.identity.commitment), keypairSigner(b.key));
+      report({ text: `Buyer ${i + 1} joined the “${b.underTen ? "under 10%" : "10% or more"} back” group`, hash });
+    }
+    const backer = buyers.find((b) => b.underTen)!;
+    this.#save({ joining: undefined, list: { entry: toHex(tree.id), root: toHex(tree.root), range: joining.range, identity: backer.identity.export() } });
   }
 
   get #coin() {

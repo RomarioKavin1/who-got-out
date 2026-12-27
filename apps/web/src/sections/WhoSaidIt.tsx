@@ -1,7 +1,6 @@
 import { type Buyer, isUnderTen, shortAddress, STATEMENTS } from "@who-got-out/core";
 import { Crowd } from "@who-got-out/ui";
 import { useState } from "react";
-import { Link } from "react-router";
 import { EXAMPLE, testnetTx } from "../data.ts";
 
 const { buyers, voice } = EXAMPLE;
@@ -38,9 +37,6 @@ export function WhoSaidIt() {
         <p className="lead">People who bought can say what happened, and prove they bought, without showing which buyer they are.</p>
         <p>This crowd is a test. We made its {buyers.length} accounts on Stellar’s test network, and chose what this one says. The proof is real.</p>
         <div className="row">
-          <Link to="/try" className="button primary">
-            Be one of the buyers
-          </Link>
           <a href={testnetTx(voice.hash)} target="_blank" rel="noreferrer" className="button">
             Look for a clue
           </a>

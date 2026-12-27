@@ -22,6 +22,7 @@ export const EXAMPLE = {
 };
 /** Different accounts across all the measured coins. Many bought several. */
 export const ACCOUNTS = totals.accounts;
+export const REPEAT_ACCOUNTS = totals.boughtFiveOrMore;
 export const CONTRACT = deployment.voices.contract;
 export const BUYBACK = deployment.buyback.contract;
 export const PROVING_FILES = { wasm: "/proving/semaphore-12.wasm", zkey: "/proving/semaphore-12.zkey" };

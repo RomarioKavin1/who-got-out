@@ -4,7 +4,7 @@ import { messageOf, Problem, useLoad } from "@who-got-out/ui";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { loadChain } from "../chain.ts";
-import { clients, type LogLine, open, readDeal, saveDeal } from "../deals.ts";
+import { clients, type LogLine, open, readDeal, resume, saveDeal } from "../deals.ts";
 import { Log } from "../sections/Log.tsx";
 import { Money } from "../sections/Money.tsx";
 
@@ -49,6 +49,7 @@ function DealPage({ id }: { id: number }) {
       void Promise.all([loadChain(), clients()]).then(([{ PracticeDeal }, c]) => {
         const deal = new PracticeDeal(c, saved);
         deal.onChange = () => saveDeal(id, { ...readDeal(id), deal: deal.saved });
+        resume(deal);
         setDeal(deal);
       });
     }
@@ -199,6 +200,8 @@ function Act({ label, doing, done, work, run, busy, primary, disabled }: { label
   );
 }
 
+const Frozen = () => <p className="notice">The issuer froze the coins, so nobody else can buy them from you. The promise still counts.</p>;
+
 /** The buyer's side. */
 function You({ ask, late, price, busy, run, deal, spend }: StepProps & { deal: PracticeDeal; spend: number }) {
   const act = { busy, run };
@@ -227,6 +230,7 @@ function You({ ask, late, price, busy, run, deal, spend }: StepProps & { deal: P
           They said yes. Buy {spend} {code} and hand the coins over by {when(ask.deadline)}. Until you do, their promise doesn’t help you.
         </p>
         <Provenance ask={ask} />
+        {deal.saved.frozen && <Frozen />}
         {deal.saved.bought ? (
           <Act {...act} primary label="Hand the coins over" doing="Handing them over…" done="You handed the coins to the contract" work={deal.handOver} />
         ) : (
@@ -243,7 +247,7 @@ function You({ ask, late, price, busy, run, deal, spend }: StepProps & { deal: P
             ? "Your time to sell is over. The coins are yours again."
             : `Until ${when(ask.deadline)}, you can make them pay. You don’t need their permission.`}
         </p>
-        {deal.saved.frozen && !late && <p className="notice">The issuer froze your coins. You can’t sell them to anyone else now.</p>}
+        {deal.saved.frozen && !late && <Frozen />}
         {!late && <Act {...act} primary label={`Sell it to them for ${price} XLM`} doing="Selling…" done={`You sold to them and got ${price} XLM`} work={deal.sell} />}
         <Act {...act} label="Keep the coins instead" doing="Taking them back…" done="You called it off, and they got their money back" work={deal.takeBack} />
       </>
@@ -278,13 +282,13 @@ function Them({ ask, late, price, busy, run, deal, preparing }: StepProps & { de
           {...act}
           primary
           disabled={!deal.saved.list}
-          label={`Lock ${price} XLM, and prove they bought it too`}
+          label={preparing ? "Getting the proof ready…" : `Lock ${price} XLM, and prove they bought it too`}
           doing="Making the proof, then locking…"
           done={`They locked ${price} XLM and proved they bought the coin, but not which buyer they are`}
           work={() => deal.promise(true)}
         />
-        {!deal.saved.list && <p className="small" role="status">{preparing ? "The coin’s earlier buyers are still signing up. That takes about 40 seconds." : "The coin’s earlier buyers didn’t sign up, so nobody can prove they’re one of them."}</p>}
-        <Act {...act} label={`Just lock ${price} XLM`} doing="Locking…" done={`They locked ${price} XLM`} work={() => deal.promise(false)} />
+        {!deal.saved.list && <p className="small" role="status">{preparing ? "The coin’s earlier buyers are signing up, so that one of them can answer without showing which. That takes about 40 seconds." : "The coin’s earlier buyers didn’t sign up, so nobody can prove they’re one of them."}</p>}
+        {!preparing && <Act {...act} label={`Just lock ${price} XLM`} doing="Locking…" done={`They locked ${price} XLM`} work={() => deal.promise(false)} />}
       </>
     );
   }

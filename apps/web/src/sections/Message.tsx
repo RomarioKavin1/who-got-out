@@ -6,7 +6,8 @@ import { CONTRACT, DATA } from "../data.ts";
 const EXAMPLE = "You should buy GREENLIGHT. Everyone’s getting in.";
 
 const names = new Map<string, Asset[]>();
-for (const { code, issuer } of DATA.snapshots) names.set(code, [...(names.get(code) ?? []), { code, issuer }]);
+// Coins we counted come first, then widely held ones.
+for (const { code, issuer } of [...DATA.snapshots, ...DATA.known]) names.set(code, [...(names.get(code) ?? []), { code, issuer }]);
 
 interface Mention {
   asset: Asset;
@@ -60,6 +61,7 @@ function Answer({ coin }: { coin: Snapshot }) {
   if (buyers.state === "failed") return <Problem message={buyers.message} retry={retry} />;
   const list = buyers.state === "ready" ? buyers.value : [];
   const out = list.filter(gotOut).length;
+  const none = list.filter((b) => !b.back).length;
   return (
     <div className="card answer">
       <RoundTrip asset={coin} />
@@ -77,7 +79,7 @@ function Answer({ coin }: { coin: Snapshot }) {
         <p role="status">
           {you
             ? `You’d have paid ${formatXlm(you.paid)} XLM and got ${you.back ? `${formatXlm(you.back)} XLM` : "nothing"} back so far.`
-            : "Each dot is a real buyer. Tap one to see how it went for them."}
+            : `${none ? `${none.toLocaleString("en")} haven’t sold any for XLM yet, which counts as nothing back. ` : ""}Tap a dot to see how it went for that buyer.`}
         </p>
         <button type="button" className="button" disabled={!list.length} onClick={() => setYou(list[Math.floor(Math.random() * list.length)])}>
           {you ? "Be someone else" : "Pick one for me"}
@@ -88,7 +90,7 @@ function Answer({ coin }: { coin: Snapshot }) {
 }
 
 /** Someone tells you about a coin, and the extension answers. Any message works, not only ours. */
-export function Message() {
+export function Message({ onCoin }: { onCoin: (coin: Asset) => void }) {
   const [text, setText] = useState(EXAMPLE);
   const [open, setOpen] = useState<Mention>();
   const bubble = useRef<HTMLParagraphElement>(null);
@@ -100,6 +102,8 @@ export function Message() {
     const next = String(new FormData(e.currentTarget).get("message")).trim();
     if (!next) return;
     setText(next);
+    const [first] = mentions(next);
+    if (first) onCoin(first.asset);
     setOpen(undefined);
     e.currentTarget.reset();
   };
@@ -152,12 +156,20 @@ export function Message() {
             <CoinDetails key={assetKey(open.asset)} asset={open.asset} named={open.named} data={DATA} contract={CONTRACT} site="" heading="h2" />
           </section>
         ) : (
-          measured && <Answer key={measured.entry} coin={measured} />
+          measured ? (
+            <Answer key={measured.entry} coin={measured} />
+          ) : (
+            found[0] && (
+              <div className="card">
+                <RoundTrip key={assetKey(found[0].asset)} asset={found[0].asset} />
+              </div>
+            )
+          )
         )}
         <p role="status" className={found.length ? "sr-only" : "card"}>
           {found.length
             ? `${found.length} ${found.length === 1 ? "coin" : "coins"} found`
-            : "No Stellar coin in that message. A name alone only works for coins we’ve counted, because anyone can reuse a name. Try a coin’s full id (CODE:ISSUER) or a link to it."}
+            : "We don’t recognise a Stellar coin in that message. Many coins share a name, so a name alone only works for ones we’ve counted or that are widely held. Try the coin’s full id (CODE:ISSUER) or a link to it."}
         </p>
 
         <form className="composer" onSubmit={read}>

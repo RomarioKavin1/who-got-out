@@ -78,9 +78,9 @@ export function How() {
         <p>What it can't do:</p>
         <ul className="stack list">
           <li>If the seller answers from another account, they keep the difference between what you paid and what they locked. You could still lose that much.</li>
-          <li>Nothing is promised until you've handed the coins over. A few issuers can take coins back from your account. If they do that before you hand the coins over, you'd have none to give.</li>
+          <li>Nothing is promised until you've handed the coins over. A few issuers can take coins back from your account. If they do that before you hand the coins over, you'd have none to give. If they also block the contract, they can do it after that too, and you wouldn't be paid.</li>
           <li>Some coins can't be used: ones where the issuer approves every holder, or where the issuer's account is gone.</li>
-          <li>For the person answering: if the issuer freezes the coins or blocks the contract, they still pay, and may never get the coins, even if they're unfrozen later. Someone could also ask about a worthless coin they issued themselves. Only say yes for a coin you know.</li>
+          <li>For the person answering: if the issuer freezes the coins or blocks the contract, they still pay, and may never get the coins, even if they're unfrozen later. A buyer working with the issuer could get paid and keep the coins that way. Someone could also ask about a worthless coin they issued themselves. Only say yes for a coin you know.</li>
           <li>It runs on Stellar's test network with test money, and hasn't been audited. With real money, a promise like this can be a regulated financial product.</li>
         </ul>
       </section>

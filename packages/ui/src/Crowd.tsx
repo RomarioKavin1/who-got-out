@@ -128,12 +128,14 @@ export function BuyerCrowd({ buyers, code }: { buyers: readonly Buyer[]; code: s
   const byPaid = useMemo(() => [...buyers].sort((a, b) => (a.paid < b.paid ? 1 : a.paid > b.paid ? -1 : 0)), [buyers]);
   const next = () => setPicked(byPaid[(picked ? byPaid.indexOf(picked) + 1 : 0) % byPaid.length]);
   const out = buyers.filter(gotOut).length;
+  const none = buyers.filter((b) => !b.back).length;
   return (
     <div className="crowd">
       <Crowd buyers={buyers} label={`${buyers.length} dots, one for each account that bought ${code}. ${out} got their money back.`} picked={picked?.account} onPick={setPicked} drain="now" />
       <div className="crowd-notes">
         <p className="crowd-key">
           One dot for each buyer, starting with whoever paid most. <strong className="back">Violet</strong> is money that came back. {out.toLocaleString("en")} of {buyers.length.toLocaleString("en")} got theirs back so far.
+          {none > 0 && ` ${none.toLocaleString("en")} haven’t sold any for XLM yet, which counts as nothing back.`}
         </p>
         <div className="crowd-readout">
           <p role="status">

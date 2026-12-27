@@ -57,9 +57,21 @@ export async function ask(q: { code: string; spend: string; price: string }, onL
   const save = () => saveDeal(id, { deal: deal.saved, log });
   deal.onChange = save;
   save();
-  // If this fails, the question still works: nobody can prove they bought the coin, and the page says so.
+  settle(entry, joined);
+  return id;
+}
+
+/** If the earlier buyers can't join, the question still works: nobody can prove they bought the coin, and the page says so. */
+const settle = (entry: { preparing: boolean }, joined: Promise<void>) =>
   void joined.catch(() => {}).then(() => {
     entry.preparing = false;
   });
-  return id;
+
+/** Carries on after the page was closed while the coin's earlier buyers were still joining. */
+export function resume(deal: PracticeDeal): void {
+  const { id, joining } = deal.saved;
+  if (!joining || open.has(id)) return;
+  const entry = { deal, log: readDeal(id).log, preparing: true };
+  open.set(id, entry);
+  settle(entry, deal.finishJoining((l) => entry.log.push(l)));
 }

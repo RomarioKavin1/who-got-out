@@ -29,8 +29,8 @@ The contract works out the coin's own contract address from its code and issuer,
 ## Limits
 
 - An issuer can block this contract, or delete its own account, after a promise is made. That doesn't cancel the promise. The buyer is still paid, and because the contract can't take the coins, `sell` destroys them, so the buyer can't keep both. The backer gets nothing for their money.
-- Coins frozen in the buyer's account can't be moved, so after a sale they stay there. The buyer can use each of them for one deal only, but if they're unfrozen later, the backer can't claim them.
-- If the issuer claws back coins from the buyer and then unfreezes the account, the buyer has nothing left to sell.
+- Coins frozen in the buyer's account can't be moved, so after a sale they stay there. If they're unfrozen later, the backer can't claim them. So a buyer and an issuer working together can take the payment and keep the coins: freeze, `hand_over`, unfreeze, move them, freeze again, `sell`.
+- Where the issuer can claw coins back, it can cancel a promise until the contract has the coins. It blocks the contract so that they stay with the buyer, takes them, and the buyer has nothing left to sell.
 - If the issuer claws back coins the contract holds, the buyers are still paid, but there may not be enough coins for every backer.
 
 ## Errors

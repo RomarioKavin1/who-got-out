@@ -6,7 +6,7 @@ Anyone can issue a coin on Stellar and call it anything. We measured 48 recent o
 
 Who Got Out does three things about that:
 
-1. **It tells you.** A browser extension finds Stellar coins on any page and puts the answer beside them: `GREENLIGHT: 337 buyers got 0.2% of their money back so far`. Click it and it asks Stellar's exchange what you'd have left if you spent 10, 100 or 500 XLM right now and sold straight back. On 27 December 2026, half of the 49 coins we watched would have returned 25 XLM or less out of 100.
+1. **It tells you.** A browser extension finds Stellar coins on any page and puts the answer beside them: `GREENLIGHT: 337 buyers got 0.2% of their money back so far`. Click it and it asks Stellar's exchange what you'd have left if you spent 10, 100 or 500 XLM right now and sold straight back. On 27 December 2026, the middle one of these 48 would have returned about 25 XLM out of 100.
 2. **It lets you ask whoever recommended it to stand behind it.** They lock their own XLM in a Soroban contract, on your terms, or they don't. If they do, you can sell them the coin at that price until the time is up. You don't need their permission, and the seller can't stop it by freezing the coin you handed over. If they don't, the unanswered question is public.
 3. **It lets people who already bought speak up.** They prove they really bought, without showing which buyer they are.
 
@@ -18,17 +18,20 @@ The last two share one mechanism. The Voices contract checks a zero-knowledge pr
 
 ## How to run
 
-You need [Node](https://nodejs.org) 22.22 or newer and an internet connection. No account, wallet or key.
+You need [Node](https://nodejs.org) 22.12 or newer and an internet connection. (Below 22.22, npm warns about one package. It still builds and runs.) No account, wallet or key.
 
 ```sh
 npm install && npm start
 ```
 
-Then open <http://localhost:5173>. If that port is taken, run `npm run preview -w @who-got-out/web -- --port 5197` instead and open that one. Good places to start:
+Then open <http://localhost:5173>. If that port is taken, run `npm run preview -w @who-got-out/web -- --port 5197` instead and open that one. 
+**In two minutes:** open [Ask](http://localhost:5173/ask) and press *Get a link to send them*. Wait for the proof button, press it, then buy, hand over, *Freeze the coins* and sell. The last transaction in the list pays you 50 test XLM although the coin is frozen, and it's yours to open in an explorer.
 
-1. **[The front page](http://localhost:5173)**. A message tells you to buy a coin, and the extension's own scanner answers it. Pick a real buyer to be and see what you'd have got back, or paste any message of your own. Then try to work out which buyer is speaking.
+Where else to look:
+
+1. **[The front page](http://localhost:5173)**. A message tells you to buy a coin, and the extension's own scanner answers it. Pick a real buyer to be and see what you'd have got back, or paste any message of your own.
 2. **[Would you buy it back?](http://localhost:5173/ask)** (about 2 minutes). Play both sides, or send the link to someone else's browser. Lock the money with a proof, buy the coin, hand it over, freeze it as the seller, and get paid anyway. Try to take the locked money out early.
-3. **[Be a buyer](http://localhost:5173/try)** (about 2 minutes). Your browser issues a new coin, eight buyers buy it, and you speak as one of them. Then try to cheat, four ways. Every step is a real testnet transaction with a link.
+3. **[Be a buyer](http://localhost:5173/try)** (about 2 minutes). Your browser issues a new coin, eight buyers buy it, and you speak as one of them. Before you start, try to work out which buyer said “I couldn't sell”. Then try to cheat, four ways. Every step is a real testnet transaction with a link.
 4. **[GREENLIGHT](http://localhost:5173/coin/GREENLIGHT-GBYADV6UIZCFKRIY2WBNRYQXVPB77WDXW7N6L7ADKVYSPMA357VTGXLM)**, a real mainnet coin. "Check it myself" recounts its trades in your browser and compares the result with the contract.
 
 **The extension:** download it from the front page, or use the folder `npm start` builds. In Chrome, Brave or Edge, open `chrome://extensions`, turn on Developer mode, choose *Load unpacked* and pick `apps/extension/dist`. Then visit [a coin's page on StellarExpert](https://stellar.expert/explorer/public/asset/GREENLIGHT-GBYADV6UIZCFKRIY2WBNRYQXVPB77WDXW7N6L7ADKVYSPMA357VTGXLM).
@@ -134,9 +137,11 @@ npm run entries          # rebuilds all 48 buyer lists from raw trades and check
 - **A question about a real coin uses a test copy of it**, because the real coin isn't on testnet. The website plays the accounts itself. It doesn't connect a wallet for this part.
 - **The person answering could be the seller.** They'd keep the difference between what you paid and what they locked. The page says so, and leads with what you could still lose. We don't check whether their account is linked to the seller.
 - **Many people will ignore the question.** That shows as "no answer", not as a verdict.
-- **The person answering takes a real risk.** If the issuer freezes the coins or blocks the contract, they still pay, and may never get the coins.
+- **The person answering takes a real risk.** If the issuer freezes the coins or blocks the contract, they still pay, and may never get the coins. A buyer working with the issuer could keep them.
+- **Some issuers can take coins back.** On those coins (2 of the 48), an issuer can still cancel a promise by taking your coins before the contract has them.
 - **No buyer of a real coin has spoken yet.** The voices you'll see are from test coins, and the site says so.
 - **A seller can buy their own coin from many accounts and speak as "buyers".** The money comes straight back to them, so the 40 XLM minimum doesn't stop it. It does stop anyone else from speaking for free.
+- **Many buyers bought several of these coins.** 1,846 of the 5,680 accounts bought five or more, so some may be bots, or belong to sellers. Don't read accounts as people.
 - **The total paid can include a seller's own purchases.** From public trades alone, we can't tell which accounts are theirs.
 - **A buyer list covers a fixed period.** Later buyers need a new list, and a real buyer has to sign on the test network.
 - **Privacy depends on the crowd.** Joining is public. If only a few have joined, a voice can be guessed. On 32 of the 48 coins, fewer than 10 buyers could ever join the group that got 10% or more back. The site says so before you join. The proof hides a buyer on the public ledger, not from the servers their browser talks to.

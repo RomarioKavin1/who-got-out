@@ -402,8 +402,9 @@ impl Buyback {
         if env.ledger().timestamp() > ask.deadline {
             return Err(Error::TooLate);
         }
-        // No balance check while they're frozen: the buyer can't have spent them, so if any are
-        // missing, the issuer took them.
+        // No balance check while they're frozen. If any are missing, the issuer took them, or unfroze
+        // them for a while so the buyer could move them. We can't tell which, and the buyer is the one
+        // this contract protects.
         if !ask.delivered && buyer_can_use(&env, &ask) {
             let owed = owed(&env, &ask);
             let coin = TokenClient::new(&env, &ask.coin);

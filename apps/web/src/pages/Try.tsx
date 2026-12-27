@@ -8,6 +8,7 @@ import { CONTRACT, PROVING_FILES, testnetContract } from "../data.ts";
 import type { LogLine } from "../deals.ts";
 import { Log, Tx } from "../sections/Log.tsx";
 import { StatementPicker } from "../sections/Statement.tsx";
+import { WhoSaidIt } from "../sections/WhoSaidIt.tsx";
 
 /** What each cheat really does, since the contract's answer can be the same for two of them. */
 const CHEAT_DETAILS: Record<Cheat, string> = {
@@ -111,6 +112,8 @@ export function Try() {
           )}
         </div>
       )}
+
+      {!ready && !busy && <WhoSaidIt />}
 
       {ready && you && !spoken && (
         <div className="split">

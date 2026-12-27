@@ -1,8 +1,8 @@
-import type { Asset } from "@who-got-out/core";
+import { type Asset, findSnapshot } from "@who-got-out/core";
 import { messageOf, Problem } from "@who-got-out/ui";
 import { type FormEvent, useState } from "react";
 import { useNavigate } from "react-router";
-import { BUYBACK, testnetContract } from "../data.ts";
+import { BUYBACK, DATA, testnetContract } from "../data.ts";
 import { ask, type LogLine } from "../deals.ts";
 import { Log } from "./Log.tsx";
 import { Money } from "./Money.tsx";
@@ -59,6 +59,9 @@ export function AskForm({ real, heading: Heading }: { real?: Asset | null; headi
         <p role="alert" className="notice">
           Use whole numbers up to {xlm(MOST)}, and don’t ask for more than you’d spend.
         </p>
+      )}
+      {real && findSnapshot(real, DATA)?.profile.issuerPower === "can freeze and take back" && (
+        <p className="notice">{code}’s issuer can take coins back out of people’s accounts. With the real coin, they could take yours before you’re paid, and then the promise is worth nothing.</p>
       )}
       <button type="submit" className="button primary" disabled={!possible || !!log}>
         {log ? "Asking… (about 20 seconds)" : "Get a link to send them"}

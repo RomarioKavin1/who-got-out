@@ -33,8 +33,11 @@ test("the front page reads whatever you paste", async ({ page }) => {
   await expect(page.getByRole("button", { name: new RegExp(`${small.code}: ${small.buyers.toLocaleString("en")} buyers? got`) })).toBeVisible();
   await say("buy greenlight now");
   await expect(page.getByRole("button", { name: /^A coin named GREENLIGHT/ })).toBeVisible();
+  await say("hey bro buy AQUA now its going up");
+  await expect(page.getByRole("button", { name: "A coin named AQUA: Listed by aqua.network" })).toBeVisible();
+  await expect(page.getByText(/^Would you buy AQUA back from me/)).toBeVisible();
   await say("Lunch at one?");
-  await expect(page.getByText("No Stellar coin in that message", { exact: false })).toBeVisible();
+  await expect(page.getByText("We don’t recognise a Stellar coin", { exact: false })).toBeVisible();
 });
 
 test("you can be any of the buyers, and see how it went for them", async ({ page }) => {
@@ -76,7 +79,7 @@ test("the extension can be downloaded from the site", async ({ page }) => {
 });
 
 test("nobody can work out who spoke", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/try");
   const crowd = page.getByRole("img", { name: /any of them could have said it/ });
   await crowd.scrollIntoViewIfNeeded();
   const box = (await crowd.boundingBox())!;
@@ -208,7 +211,7 @@ test("two people make a deal, and it pays although the seller froze the coins", 
   // Closing the page loses nothing.
   await page.reload();
   await page.getByRole("button", { name: "Freeze the coins" }).click(wait);
-  await expect(page.getByText("The issuer froze your coins", { exact: false })).toBeVisible(wait);
+  await expect(page.getByText("The issuer froze the coins, so nobody else", { exact: false })).toBeVisible(wait);
   await page.getByRole("button", { name: "Sell it to them for 80 XLM" }).click();
   await expect(page.getByText("You got 80 of your 100 XLM back.")).toBeVisible(wait);
   await expect(them.getByText("you paid 80 XLM as promised", { exact: false })).toBeVisible({ timeout: 30_000 });
@@ -221,6 +224,9 @@ test("whoever answers can prove they bought the coin, and the buyer can call it 
   await expect(page.getByRole("button", { name: "Get a link to send them" })).toBeDisabled();
   await page.getByLabel("They’d buy it back for").fill("50");
   await page.getByRole("button", { name: "Get a link to send them" }).click();
+  await expect(page.getByRole("button", { name: "Getting the proof ready…" })).toBeVisible({ timeout: 90_000 });
+  // Closing the page while the earlier buyers are signing up loses nothing.
+  await page.reload();
   await page.getByRole("button", { name: "prove they bought it too" }).click({ timeout: 170_000 });
   await expect(page.getByText("They proved they bought this coin too, and got back under 10%.")).toBeVisible({ timeout: 60_000 });
   const wait = { timeout: 60_000 };
