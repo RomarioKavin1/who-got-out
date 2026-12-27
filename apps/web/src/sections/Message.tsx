@@ -19,7 +19,7 @@ interface Mention {
 
 /** The coins in a message, found by the same code the extension runs on every page. */
 function mentions(text: string): Mention[] {
-  const found: Match[] = scanText(text, names);
+  const found: Match[] = scanText(text, names, true);
   for (const m of text.matchAll(/https?:\/\/\S+/g)) {
     const link = scanUrl(m[0]);
     if (link) found.push({ ...link, start: m.index, end: m.index + m[0].length });
@@ -85,7 +85,7 @@ export function Message() {
   return (
     <>
       <p className="message-from">{text === EXAMPLE ? "Say someone sends you this" : "Your message"}</p>
-      <h1 className={text.length > 90 ? "message message-long" : "message"} ref={badges}>
+      <h1 className={text.length > 90 || /\S{25}/.test(text) ? "message message-long" : "message"} ref={badges}>
         {found.map((m) => {
           const before = text.slice(from, m.end);
           from = m.end;

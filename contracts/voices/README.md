@@ -8,7 +8,7 @@ One free call returns everything a page needs. No key or account:
 
 ```sh
 stellar contract invoke --network testnet --source-account <any account> \
-  --id CAU4WEBZV2I2V2J32PFI4PX2WGKB2ZF53XHM7YKXZ75ZBB3LRVGHG5RU \
+  --id CCMWXP634C2EA7RUVVYUMC4P72FCJG7RBZCXZK4XNTIU4N3FGUZLMZ3Z \
   -- summary --entry <entry id>
 ```
 
@@ -45,6 +45,12 @@ The simplest way is this repo's client. [`practice.ts`](../../packages/core/src/
 | Proof | `a` and `c` are `x ‖ y`; `b` is `x1 ‖ x0 ‖ y1 ‖ y0`. 32 bytes each, big-endian |
 
 Send it from an account that has nothing to do with the buyer.
+
+## Ask from your own contract
+
+`check` answers "did a verified buyer of this coin make this proof?" and records nothing. Choose your own `scope` and `message`. The proof then counts only for that message, and the nullifier is the same whenever one buyer uses one scope, so you can count people. Don't use the entry id as the scope: that's what voices use, and a matching nullifier would show what the buyer said.
+
+[`contracts/buyback`](../buyback/src/lib.rs) is a complete example, and `provePromise` in [`proof.ts`](../../packages/core/src/chain/proof.ts) is the browser's side.
 
 ## What to know before relying on it
 

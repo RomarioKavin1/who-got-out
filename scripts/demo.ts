@@ -8,9 +8,15 @@ const say = ({ text, hash }: { text: string; hash?: string }) =>
   console.log(`  ${text}${hash ? `\n    https://stellar.expert/explorer/testnet/tx/${hash}` : ""}`);
 
 const client = new VoicesClient(deployment.voices.contract);
-console.log(`Who Got Out, on Stellar testnet\nContract ${client.contractId}\n\n1. A coin is sold`);
+console.log(`Who Got Out, on Stellar testnet\nVoices contract ${client.contractId}\n\n1. A coin is sold`);
 const file = (name: string) => fileURLToPath(new URL(`../apps/web/public/proving/${name}`, import.meta.url));
 const files = { wasm: file("semaphore-12.wasm"), zkey: file("semaphore-12.zkey") };
+const buyback = new BuybackClient(deployment.buyback.contract);
+// Part 6 needs a coin of its own, so get that ready meanwhile.
+const asking = PracticeDeal.ask({ voices: client, buyback, files }, { code: "PRACTICE", spend: "100", price: "50" }, () => {}).then(async (a) => {
+  await a.joined;
+  return a.deal;
+});
 const coin = await PracticeCoin.create(client, say, files);
 const { figures: f } = coin;
 console.log(`  ${f.buyers.length} bought, ${formatXlm(f.paid)} XLM paid, ${formatShare(f.back, f.paid)} came back`);
@@ -39,13 +45,11 @@ for (const [name, g] of [["Got back under 10%", s.underTen], ["Got back 10% or m
 console.log(`  Entry ${toHex(coin.tree.id)}`);
 
 console.log("\n6. “Would you buy it back from me at half price?”");
-const buyback = new BuybackClient(deployment.buyback.contract);
-console.log(`  Contract ${buyback.contractId}`);
-const { deal, joined } = await PracticeDeal.ask({ voices: client, buyback, files }, { code: "PRACTICE", spend: "100", price: "50" }, () => {});
-await joined;
-console.log(`  You ask whoever told you to buy: would you pay 50 XLM for 100 coins? That's question ${deal.saved.id}`);
+console.log(`  Buyback contract ${buyback.contractId}`);
+const deal = await asking;
+console.log(`  You ask whoever told you to buy: would you pay 50 XLM for 100 coins? (question ${deal.saved.id})`);
 say({ text: "They lock 50 XLM, and prove they bought the coin too, but not which buyer they are", hash: (await deal.promise(true)).hash });
-const early = await deal.leaveEarly().then(() => null, (e) => e);
+const early = await deal.end().then(() => null, (e) => e);
 ok &&= early instanceof Refusal;
 console.log(`  They try to take it out again: ${early instanceof Refusal ? `refused (${early.reason})` : "NOT REFUSED"}`);
 say({ text: "You buy 100 coins for 100 XLM", hash: (await deal.buy()).hash });

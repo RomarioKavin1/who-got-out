@@ -10,7 +10,7 @@ const date = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "
 export function badgeText(r: CoinReport): string {
   if (r.money.state === "counted") {
     const { buyers, paid, back } = r.money.totals;
-    return `${count(buyers)} ${buyers === 1 ? "buyer" : "buyers"} got ${formatShare(back, paid)} of their money back`;
+    return `${count(buyers)} ${buyers === 1 ? "buyer" : "buyers"} got ${formatShare(back, paid)} of their money back so far`;
   }
   if (r.namesake) return `Not the ${r.namesake.code} most people hold`;
   if (r.domainConfirmed && r.profile.homeDomain) return `Listed by ${r.profile.homeDomain}`;
@@ -22,7 +22,7 @@ export function moneyHeadline(r: CoinReport): string {
   if (r.money.state === "no-trades") return `Nobody has bought ${r.asset.code} with XLM in the past year.`;
   if (r.money.state === "too-many") return `${r.asset.code} has too many trades to add up here.`;
   const { buyers, paid, back } = r.money.totals;
-  return `${count(buyers)} ${buyers === 1 ? "account" : "accounts"} bought. They got ${formatShare(back, paid)} of their money back.`;
+  return `${count(buyers)} ${buyers === 1 ? "account" : "accounts"} bought. So far they got ${formatShare(back, paid)} of their money back.`;
 }
 
 export function moneyDetails(r: CoinReport): string[] {

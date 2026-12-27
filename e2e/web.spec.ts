@@ -32,6 +32,8 @@ test("the front page reads whatever you paste", async ({ page }) => {
   await say(`Look at https://stellar.expert/explorer/public/asset/${USDC}-1 and $${small.code} today`);
   await expect(page.getByRole("button", { name: "USDC: Listed by circle.com" })).toBeVisible();
   await expect(page.getByRole("button", { name: new RegExp(`${small.code}: ${small.buyers.toLocaleString("en")} buyers? got`) })).toBeVisible();
+  await say("buy greenlight now");
+  await expect(page.getByRole("button", { name: /^A coin named GREENLIGHT/ })).toBeVisible();
   await say("Lunch at one?");
   await expect(page.getByText("No Stellar coin in that message", { exact: false })).toBeVisible();
 });
@@ -154,4 +156,66 @@ test("a visitor can make a coin, speak as a buyer, and gets refused when cheatin
     await expect(page.getByRole("listitem").filter({ has: page.getByRole("button", { name }) })).toContainText(reason, { timeout: 60_000 });
   }
   await expect(page.getByRole("link", { name: "look up a real coin" })).toBeVisible();
+});
+
+test("two people make a deal, and it pays although the seller froze the coins", async ({ page, browser, baseURL }) => {
+  test.setTimeout(240_000);
+  await page.goto("/");
+  await page.locator("main").getByRole("link", { name: "Ask them" }).click();
+  await expect(page.getByText("Ask whoever told you to buy GREENLIGHT", { exact: false })).toBeVisible();
+  await page.getByLabel("They’d buy it back for").fill("80");
+  await expect(page.getByText("you could still lose 20 XLM", { exact: false })).toBeVisible();
+  await page.getByRole("button", { name: "Get a link to send them" }).click();
+  const link = await page.getByLabel("Send them this link").inputValue({ timeout: 90_000 });
+
+  // Someone else, in a browser that knows nothing about this.
+  const them = await (await browser.newContext({ baseURL })).newPage();
+  await them.goto(link);
+  await expect(them.getByRole("heading", { level: 1 })).toHaveText("Would you buy it back from me for 80 XLM?");
+  await expect(them.getByText("even if they’re frozen", { exact: false })).toBeVisible();
+  await them.getByRole("button", { name: "Lock 80 XLM" }).click();
+  await expect(them.getByText("Your 80 XLM is locked.")).toBeVisible({ timeout: 60_000 });
+
+  // The buyer's page notices by itself.
+  await expect(page.getByText("80 XLM is locked. You could still lose 20.")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("They haven’t shown that they bought it.")).toBeVisible();
+  await page.getByRole("button", { name: "Try to take it out early" }).click();
+  await expect(page.getByText("Refused: The buyer still has time", { exact: false })).toBeVisible();
+  const wait = { timeout: 60_000 };
+  await page.getByRole("button", { name: "Buy it for 100 XLM" }).click();
+  await page.getByRole("button", { name: "Hand the coins over" }).click(wait);
+  await expect(page.getByRole("button", { name: "Sell it to them" })).toBeVisible(wait);
+
+  // Closing the page loses nothing.
+  await page.reload();
+  await page.getByRole("button", { name: "Freeze the coins" }).click(wait);
+  await expect(page.getByText("The issuer froze your coins", { exact: false })).toBeVisible(wait);
+  await page.getByRole("button", { name: "Sell it to them for 80 XLM" }).click();
+  await expect(page.getByText("You got 80 of your 100 XLM back.")).toBeVisible(wait);
+  await expect(them.getByText("you paid 80 XLM as promised", { exact: false })).toBeVisible({ timeout: 30_000 });
+});
+
+test("whoever answers can prove they bought the coin, and the buyer can call it off", async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.goto("/ask");
+  await page.getByLabel("They’d buy it back for").fill("101");
+  await expect(page.getByRole("button", { name: "Get a link to send them" })).toBeDisabled();
+  await page.getByLabel("They’d buy it back for").fill("50");
+  await page.getByRole("button", { name: "Get a link to send them" }).click();
+  await page.getByRole("button", { name: "prove they bought it too" }).click({ timeout: 170_000 });
+  await expect(page.getByText("They proved they bought this coin too, and got back under 10%.")).toBeVisible({ timeout: 60_000 });
+  const wait = { timeout: 60_000 };
+  await page.getByRole("button", { name: "Buy it for 100 XLM" }).click();
+  await page.getByRole("button", { name: "Hand the coins over" }).click(wait);
+  await page.getByRole("button", { name: "Keep the coins instead" }).click(wait);
+  await page.getByRole("button", { name: "Get your coins back" }).click(wait);
+  await expect(page.getByRole("button", { name: "Get your coins back" })).toBeHidden(wait);
+  await expect(page.getByText("The coins are yours, and their money went back to them.")).toBeVisible();
+});
+
+test("a link to a question nobody asked is explained", async ({ page }) => {
+  for (const id of ["1", "nonsense"]) {
+    await page.goto(`/ask/${id}`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nobody has asked this");
+  }
 });

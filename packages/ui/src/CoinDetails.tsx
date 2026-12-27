@@ -33,6 +33,9 @@ export function CoinDetails({ asset, named, data, contract, site, heading: Headi
       {report.state === "ready" && report.value && (
         <>
           <MoneyAndFacts report={report.value} data={data} />
+          <a className="button primary" href={`${site}/ask?coin=${assetKey(asset).replace(":", "-")}`} target="_blank" rel="noreferrer">
+            Ask them to buy it back
+          </a>
           {snapshot && <Voices contract={contract} entry={snapshot.entry} />}
           <p>
             <a href={`${site}/coin/${assetKey(asset).replace(":", "-")}`} target="_blank" rel="noreferrer">

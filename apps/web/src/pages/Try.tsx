@@ -4,19 +4,10 @@ import { Crowd, messageOf, Problem, VoicesTable } from "@who-got-out/ui";
 import { loadChain } from "../chain.ts";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import { CONTRACT, PROVING_FILES, testnetContract, testnetTx } from "../data.ts";
+import { CONTRACT, PROVING_FILES, testnetContract } from "../data.ts";
+import type { LogLine } from "../deals.ts";
+import { Log, Tx } from "../sections/Log.tsx";
 import { StatementPicker } from "../sections/Statement.tsx";
-
-interface LogLine {
-  text: string;
-  hash?: string;
-}
-
-const Tx = ({ hash }: { hash: string }) => (
-  <a href={testnetTx(hash)} target="_blank" rel="noreferrer">
-    see it<span className="sr-only"> on the test network's explorer</span>
-  </a>
-);
 
 /** What each cheat really does, since the contract's answer can be the same for two of them. */
 const CHEAT_DETAILS: Record<Cheat, string> = {
@@ -95,7 +86,7 @@ export function Try() {
       <h1 className="hero">Buy a coin that goes nowhere. Then say so.</h1>
       <p className="reading">
         This makes a new test coin just for you, with one seller and a small crowd of buyers. Every step is a real transaction on Stellar's test network, through{" "}
-        <a href={testnetContract}>the same contract</a> the real coins use. Your browser plays every account, and it costs nothing.
+        <a href={testnetContract()}>the same contract</a> the real coins use. Your browser plays every account, and it costs nothing.
       </p>
 
       {!ready && (
@@ -210,13 +201,3 @@ export function Try() {
     </>
   );
 }
-
-const Log = ({ lines }: { lines: readonly LogLine[] }) => (
-  <ol className="log reading" aria-live="polite">
-    {lines.map((l) => (
-      <li key={l.text}>
-        {l.text} {l.hash && <Tx hash={l.hash} />}
-      </li>
-    ))}
-  </ol>
-);

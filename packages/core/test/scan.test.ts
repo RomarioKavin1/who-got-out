@@ -76,3 +76,17 @@ it("tells Stellar pages from pages that use the word 'stellar'", () => {
   expect(mentionsStellar("Pay 40 XLM")).toBe(true);
   expect(mentionsStellar("A stellar performance, five stars")).toBe(false);
 });
+
+describe("text someone pasted to look for coins", () => {
+  const known = new Map(["GREENLIGHT", "HOPE"].map((code) => [code, [{ code, issuer: BRIDGE }]]));
+  const codes = (text: string, asked = true) => scanText(text, known, asked).map((m) => (m.kind === "name" ? m.code : m.kind));
+
+  it("finds a long name in any case, and a short one written like the coin", () => {
+    expect(codes("buy greenlight now")).toEqual(["GREENLIGHT"]);
+    expect(codes("buy HOPE now")).toEqual(["HOPE"]);
+  });
+  it("still reads short words as words", () => expect(codes("I hope so")).toEqual([]));
+  it("stays strict on pages nobody asked about", () => {
+    expect(codes("buy greenlight now, or HOPE", false)).toEqual([]);
+  });
+});

@@ -1,8 +1,10 @@
 // "Would you buy it back?" on testnet, with every account played by whoever runs this. The coin is a
 // real testnet coin with a few buyers of its own, so a backer can prove they're one of them.
 import { Asset as SdkAsset, AuthRevocableFlag, Contract, Keypair, Operation } from "@stellar/stellar-sdk";
-import { toStroops } from "../asset.ts";
-import { fromHex, type Range, toHex } from "../buyer-tree.ts";
+import { type Asset, toStroops } from "../asset.ts";
+import { buildBuyerTree, fromHex, type Range, toHex } from "../buyer-tree.ts";
+import { tally } from "../figures.ts";
+import { fetchTrades } from "../horizon.ts";
 import type { BuybackClient, Terms } from "./buyback.ts";
 import { address, bool, keypairSigner, type Sent, type VoicesClient } from "./client.ts";
 import { PracticeCoin, type Report } from "./practice.ts";
@@ -19,6 +21,17 @@ export interface Clients {
   files?: ProvingFiles;
 }
 
+/** The account that locked the money, or is about to. The refund goes to it, so keep it. */
+export interface BackerKey {
+  account: string;
+  secret: string;
+}
+
+const newBacker = (): BackerKey => {
+  const key = Keypair.random();
+  return { account: key.publicKey(), secret: key.secret() };
+};
+
 /** Everything needed to carry on after closing the page. Test accounts only, holding free test XLM. */
 export interface SavedDeal {
   id: number;
@@ -27,18 +40,32 @@ export interface SavedDeal {
   spend: string;
   issuer: string;
   buyer: string;
-  backer?: string;
+  /** Set if the question was answered from here. */
+  backer?: BackerKey;
   bought?: boolean;
   frozen?: boolean;
   /** Once the earlier buyers have joined: what a backer needs to prove they're one of them. */
   list?: { entry: string; root: string; range: Range; identity: string };
 }
 
-/** Sends a promise from a new account, which then owns it. */
-export async function promiseFromNewAccount(client: BuybackClient, id: number): Promise<{ sent: Sent; secret: string }> {
-  const key = Keypair.random();
-  await client.fund(key.publicKey());
-  return { sent: await client.send(client.promise(id, key.publicKey()), keypairSigner(key)), secret: key.secret() };
+/** Sends a promise from a new account. `keep` gets its key first, in case the reply never arrives. */
+export async function promiseFromNewAccount(client: BuybackClient, id: number, keep: (key: BackerKey) => void): Promise<Sent> {
+  const key = newBacker();
+  keep(key);
+  await client.fund(key.account);
+  return client.send(client.promise(id, key.account), keypairSigner(Keypair.fromSecret(key.secret)));
+}
+
+/**
+ * Whether a buyer list in the Voices contract is what the coin's public trades say. Anyone can publish
+ * a list, so a proof means nothing until someone has checked this.
+ */
+export async function isRealBuyerList(voices: VoicesClient, coin: Asset, entry: string): Promise<boolean> {
+  const listed = await voices.summary(fromHex(entry));
+  if (!listed || listed.asset.code !== coin.code || listed.asset.issuer !== coin.issuer) return false;
+  const { trades } = await fetchTrades(coin, { horizon: voices.network.horizon, range: listed.range });
+  const { buyers } = tally(trades);
+  return buyers.length > 0 && toHex(buildBuyerTree(coin, listed.range, buyers).id) === entry;
 }
 
 /** After a sale, sends the coins to the backer who paid for them. */
@@ -52,10 +79,17 @@ export async function collectCoins(client: BuybackClient, id: number, backerSecr
 export class PracticeDeal {
   readonly #c: Clients;
   readonly saved: SavedDeal;
+  /** Called whenever `saved` changes, so it can be stored. */
+  onChange: () => void = () => {};
 
   constructor(clients: Clients, saved: SavedDeal) {
     this.#c = clients;
     this.saved = saved;
+  }
+
+  #save(changes: Partial<SavedDeal>) {
+    Object.assign(this.saved, changes);
+    this.onChange();
   }
 
   /**
@@ -66,13 +100,13 @@ export class PracticeDeal {
     const buyer = Keypair.random();
     const [coin] = await Promise.all([PracticeCoin.create(c.voices, report, c.files, { spend: EARLIER_BUYERS, code: q.code }), c.voices.fund(buyer.publicKey())]);
     const terms: Terms = { asset: coin.asset, coins: toStroops(q.spend), price: toStroops(q.price), ...TIMES };
-    const asked = await c.buyback.send(c.buyback.ask(buyer.publicKey(), terms), keypairSigner(buyer));
-    const id = Number(asked.value?.type === "scvU32" ? asked.value.u32 : NaN);
-    report({ text: `Asked question ${id}`, hash: asked.hash });
+    const id = crypto.getRandomValues(new Uint32Array(1))[0]! || 1;
+    const asked = await c.buyback.send(c.buyback.ask(id, buyer.publicKey(), terms), keypairSigner(buyer));
+    report({ text: "Asked the question", hash: asked.hash });
     const deal = new PracticeDeal(c, { id, code: q.code, spend: q.spend, issuer: coin.issuer.secret(), buyer: buyer.secret() });
     const joined = coin.publishAndJoin(report).then(() => {
       const backer = coin.buyers.find((b) => b.underTen)!;
-      deal.saved.list = { entry: toHex(coin.tree.id), root: toHex(coin.tree.root), range: coin.range, identity: backer.identity.export() };
+      deal.#save({ list: { entry: toHex(coin.tree.id), root: toHex(coin.tree.root), range: coin.range, identity: backer.identity.export() } });
     });
     return { deal, joined };
   }
@@ -81,7 +115,7 @@ export class PracticeDeal {
     return new SdkAsset(this.saved.code, Keypair.fromSecret(this.saved.issuer).publicKey());
   }
 
-  #asBuyer(step: "hand_over" | "sell" | "take_back"): Promise<Sent> {
+  #asBuyer(step: "hand_over" | "sell" | "take_back" | "collect" | "end"): Promise<Sent> {
     return this.#c.buyback.send(this.#c.buyback.move(step, this.saved.id), keypairSigner(Keypair.fromSecret(this.saved.buyer)));
   }
 
@@ -89,22 +123,17 @@ export class PracticeDeal {
   async promise(proven: boolean): Promise<Sent> {
     const { voices, buyback, files } = this.#c;
     const { id, list } = this.saved;
-    if (!proven) {
-      const { sent, secret } = await promiseFromNewAccount(buyback, id);
-      this.saved.backer = secret;
-      return sent;
-    }
+    if (!proven) return promiseFromNewAccount(buyback, id, (backer) => this.#save({ backer }));
     if (!list) throw new Error("The coin's earlier buyers haven't joined yet.");
     // A new account pays, so nothing on the ledger points to the buyer behind it.
-    const key = Keypair.random();
+    const backer = newBacker();
+    this.#save({ backer });
     const entry = fromHex(list.entry);
-    const [members] = await Promise.all([voices.members(entry, true), buyback.fund(key.publicKey())]);
-    const terms = { contract: buyback.contractId, ask: id, backer: key.publicKey(), entry };
+    const [members] = await Promise.all([voices.members(entry, true), buyback.fund(backer.account)]);
+    const terms = { contract: buyback.contractId, ask: id, backer: backer.account, entry };
     const proof = await provePromise(Identity.import(list.identity), members, terms, files);
-    const call = buyback.promise(id, key.publicKey(), { range: list.range, buyerRoot: fromHex(list.root), underTen: true, proof });
-    const sent = await buyback.send(call, keypairSigner(key));
-    this.saved.backer = key.secret();
-    return sent;
+    const call = buyback.promise(id, backer.account, { range: list.range, buyerRoot: fromHex(list.root), underTen: true, proof });
+    return buyback.send(call, keypairSigner(Keypair.fromSecret(backer.secret)));
   }
 
   /** The buyer spends their XLM on Stellar's own exchange, like anyone would. */
@@ -118,7 +147,7 @@ export class PracticeDeal {
       ],
       [key],
     );
-    this.saved.bought = true;
+    this.#save({ bought: true });
     return { hash };
   }
 
@@ -130,18 +159,19 @@ export class PracticeDeal {
     await buyback.sendClassic([Operation.setOptions({ setFlags: AuthRevocableFlag })], [key]);
     const holder = ask.delivered ? buyback.contractId : ask.buyer;
     const sent = await buyback.send(new Contract(ask.coin).call("set_authorized", address(holder), bool(false)), keypairSigner(key));
-    this.saved.frozen = true;
+    this.#save({ frozen: true });
     return sent;
   }
 
   handOver = () => this.#asBuyer("hand_over");
   sell = () => this.#asBuyer("sell");
   takeBack = () => this.#asBuyer("take_back");
-  collect = () => collectCoins(this.#c.buyback, this.saved.id, this.saved.backer!);
+  /** Brings the coins back to the buyer once the deal is off. */
+  collectAsBuyer = () => this.#asBuyer("collect");
+  collectAsBacker = () => collectCoins(this.#c.buyback, this.saved.id, this.saved.backer!.secret);
 
-  /** Tries to get the backer's money out while it's still promised. Always refused. */
-  leaveEarly(): Promise<Sent> {
-    const { buyback } = this.#c;
-    return buyback.send(buyback.move("end", this.saved.id), keypairSigner(Keypair.fromSecret(this.saved.backer!)));
+  /** Asks for the backer's money back. Anyone may, but it's refused while the buyer has time. */
+  end(): Promise<Sent> {
+    return this.#asBuyer("end");
   }
 }

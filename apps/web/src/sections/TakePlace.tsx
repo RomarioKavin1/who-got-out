@@ -21,7 +21,7 @@ export function TakePlace() {
       <div className="place-words stack stack-l">
         <h2 className="title">Pick who you’d have been</h2>
         <p className={you ? "" : "lead"}>
-          Each circle is someone who really bought {coin.code}. Bigger circles paid more.{" "}
+          Each circle is an account that really bought {coin.code}. Bigger circles paid more.{" "}
           {!you && <>Their money, in <strong className="back">blue</strong>, is still there. Tap one to be them.</>}
           {you && <>The <strong className="back">blue</strong> is the money they got back.</>}
         </p>

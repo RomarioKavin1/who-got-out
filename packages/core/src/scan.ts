@@ -25,8 +25,12 @@ const LABELS = /^(address|account|issuer|issued|asset|to|from|sender|receiver|re
 const SHORT_NAME = 6;
 const NONE: NameList = new Map();
 
-/** Every match in a piece of text, in order. A wrong checksum is not a match. */
-export function scanText(text: string, names: NameList = NONE): Match[] {
+/**
+ * Every match in a piece of text, in order. A wrong checksum is not a match. Set `asked` when someone
+ * pasted the text to find coins in it: then short names count when written exactly like the coin, and
+ * long ones in any case.
+ */
+export function scanText(text: string, names: NameList = NONE, asked = false): Match[] {
   const out: Match[] = [];
   // Cheap test first: this runs on every piece of text on every page.
   if (text.length >= 56 && text.includes("G")) {
@@ -41,12 +45,14 @@ export function scanText(text: string, names: NameList = NONE): Match[] {
   if (names.size) {
     for (const m of text.matchAll(WORD)) {
       const code = m[1]!;
-      const assets = names.get(code);
+      const short = code.length <= SHORT_NAME;
+      const listed = asked && !short ? [...names.keys()].find((n) => n.toLowerCase() === code.toLowerCase()) : code;
+      const assets = listed && names.get(listed);
       // Short names double as ordinary words and initials (HOPE, JFK), so those need the $.
-      if (code.length <= SHORT_NAME && !m[0].startsWith("$")) continue;
+      if (short && !asked && !m[0].startsWith("$")) continue;
       const end = m.index + m[0].length;
       if (!assets || out.some((o) => m.index < o.end && end > o.start)) continue;
-      out.push({ kind: "name", code, assets, start: m.index, end });
+      out.push({ kind: "name", code: listed, assets, start: m.index, end });
     }
     out.sort((a, b) => a.start - b.start);
   }

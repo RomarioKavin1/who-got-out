@@ -1,7 +1,7 @@
 import { formatXlm, MIN_PAID } from "@who-got-out/core";
 import { useEffect } from "react";
 import { useLocation } from "react-router";
-import { DATA, testnetContract } from "../data.ts";
+import { BUYBACK, DATA, testnetContract } from "../data.ts";
 
 export function How() {
   const { hash } = useLocation();
@@ -28,7 +28,7 @@ export function How() {
       <section className="stack">
         <h2>The voices</h2>
         <p>
-          We publish a fingerprint of each coin's buyer list in <a href={testnetContract}>a contract on Stellar</a>. The contract has no owner. Anyone can publish a
+          We publish a fingerprint of each coin's buyer list in <a href={testnetContract()}>a contract on Stellar</a>. The contract has no owner. Anyone can publish a
           list, and a list's id is calculated from its contents, so a wrong list can't pass for the right one.
         </p>
         <p>
@@ -41,8 +41,35 @@ export function How() {
         </p>
       </section>
 
+      <section className="stack" id="buyback">
+        <h2>“Would you buy it back?”</h2>
+        <p>
+          You set the terms: which coin, how many, and what they'd pay. They go into <a href={testnetContract(BUYBACK)}>a second contract</a>, so the question, the
+          time you asked and whether anyone answered are all public. Whoever says yes locks the XLM on exactly those terms. Your hour to buy starts when they answer, so
+          answering late can't leave you short of time.
+        </p>
+        <p>
+          You buy the coin and hand it to the contract. For the next 24 hours you can sell it to them at that price, or take it back and keep it. The payment never
+          moves the coin, so the issuer can't stop it by freezing or taking back what you handed over. If the issuer freezes the coins while you still have them, the contract sees that, and
+          having them is enough.
+        </p>
+        <p>
+          Someone who bought the coin before can prove it as they answer, without showing which buyer they are. The proof only counts for that question, coin and
+          account. It carries a code that is the same for every promise that member of the buyer list makes, so they can't pose as several people. Anyone can publish
+          a buyer list, so your browser rebuilds it from the coin's public trades before it says they bought.
+        </p>
+        <p>What it can't do:</p>
+        <ul className="stack">
+          <li>If the seller answers from another account, they keep the difference between what you paid and what they locked. You could still lose that much.</li>
+          <li>Nothing is promised until you've handed the coins over. A few issuers can take coins back from your account. If they do that before you hand the coins over, you'd have none to give.</li>
+          <li>Some coins can't be used: ones where the issuer approves every holder, or where the issuer's account is gone.</li>
+          <li>For the person answering: if the issuer freezes the coins, they still pay, and may never get the coins, even if they're unfrozen later. Someone could also ask about a worthless coin they issued themselves. Only say yes for a coin you know.</li>
+          <li>It runs on Stellar's test network with test money, and hasn't been audited. With real money, a promise like this can be a regulated financial product.</li>
+        </ul>
+      </section>
+
       <section className="stack">
-        <h2>What it can't do</h2>
+        <h2>What voices can't do</h2>
         <ul className="stack">
           <li>Joining is public. A coin's issuer can see who joined, just not who said what.</li>
           <li>If only a few have joined, a voice is easier to guess. If a whole group says the same thing, you know what each of them said. Joining and speaking minutes apart is a clue too.</li>

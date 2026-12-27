@@ -47,7 +47,7 @@ const panelFrame = (page: Page) => page.frames().find((f) => f.url().includes("p
 test("badges a coin with its figures and leaves the page's own text alone", async ({ show }) => {
   const page = await show(`<p id="p">Buy <b>now</b>: ${ID} is live</p>`);
   await expect(page.locator(BADGE)).toHaveCount(1);
-  expect(await badgeNames(page)).toEqual([expect.stringMatching(/GoogleSummit: \d+ buyers got [\d.]+% of their money back/)]);
+  expect(await badgeNames(page)).toEqual([expect.stringMatching(/GoogleSummit: \d+ buyers got [\d.]+% of their money back so far/)]);
   expect(await page.locator("#p").evaluate((p) => p.childNodes.length)).toBe(4); // three before, plus the badge
   expect(await page.locator("#p").evaluate((p) => p.childNodes[2]!.nodeValue)).toBe(`: ${ID} is live`);
 });

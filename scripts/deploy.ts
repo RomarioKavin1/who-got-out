@@ -1,7 +1,7 @@
 // npm run deploy: puts both contracts on testnet and records them in deployments/testnet.json. A new
 // test account pays, and nobody can change the contracts afterwards, including that account.
 // Run `npm run build:contract` first. Every buyer list then has to be published again:
-// `npm run entries -- --publish`.
+// `npm run entries -- --publish`. With `-- buyback`, only that contract is replaced.
 import { randomBytes } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { Address, Asset, Keypair, Operation, scValToNative, xdr } from "@stellar/stellar-sdk";
@@ -27,7 +27,8 @@ async function deploy(name: string, constructorArgs: xdr.ScVal[] = []) {
   return { contract, wasmHash: toHex(wasmHash), transaction: created.hash };
 }
 
-const voices = await deploy("voices");
+const file = new URL("../deployments/testnet.json", import.meta.url);
+const voices = process.argv.includes("buyback") ? JSON.parse(readFileSync(file, "utf8")).voices : await deploy("voices");
 const buyback = await deploy("buyback", [NATIVE, voices.contract].map((a) => new Address(a).toScVal()));
 const deployed = new Date().toISOString().slice(0, 10);
-writeFileSync(new URL("../deployments/testnet.json", import.meta.url), `${JSON.stringify({ network: "testnet", deployed, voices, buyback }, null, 2)}\n`);
+writeFileSync(file, `${JSON.stringify({ network: "testnet", deployed, voices, buyback }, null, 2)}\n`);

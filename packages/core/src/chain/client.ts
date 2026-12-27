@@ -55,6 +55,8 @@ export const REFUSALS = {
   105: ["TooEarly", "The buyer still has time, so the money stays locked."],
   106: ["NotEnoughCoins", "The buyer doesn't have all the coins."],
   107: ["NotProven", "The proof isn't from a buyer of this coin, for this promise."],
+  108: ["NumberTaken", "Somebody else's question has this number. Try again."],
+  109: ["CannotHoldCoin", "A contract can't hold this coin, because of its issuer's settings or because the issuer's account is gone."],
 } as const;
 
 export type RefusalCode = keyof typeof REFUSALS;

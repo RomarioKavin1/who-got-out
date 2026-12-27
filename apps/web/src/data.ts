@@ -21,7 +21,8 @@ export const EXAMPLE = {
 /** Different accounts across all the measured coins. Many bought several. */
 export const ACCOUNTS = totals.accounts;
 export const CONTRACT = deployment.voices.contract;
+export const BUYBACK = deployment.buyback.contract;
 export const PROVING_FILES = { wasm: "/proving/semaphore-12.wasm", zkey: "/proving/semaphore-12.zkey" };
 export const testnetTx = (hash: string) => `https://stellar.expert/explorer/testnet/tx/${hash}`;
-export const testnetContract = `https://stellar.expert/explorer/testnet/contract/${CONTRACT}`;
+export const testnetContract = (contract = CONTRACT) => `https://stellar.expert/explorer/testnet/contract/${contract}`;
 export const mainnetAccount = (account: string) => `https://stellar.expert/explorer/public/account/${account}`;

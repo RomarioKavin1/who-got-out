@@ -45,6 +45,10 @@ pub enum Error {
     NotEnoughCoins = 106,
     /// The proof isn't from a verified buyer of this coin, for this ask and this account.
     NotProven = 107,
+    /// Another ask already has this number.
+    NumberTaken = 108,
+    /// This contract can't hold the coin: its issuer decides who may, or no longer exists.
+    CannotHoldCoin = 109,
 }
 
 #[contracttype]
@@ -71,7 +75,8 @@ pub struct Proven {
     pub entry: BytesN<32>,
     /// True if they got back less than 10% of what they paid.
     pub under_ten: bool,
-    /// The same for every promise one buyer makes about one list, so one person can't pose as many.
+    /// The same for every promise one member of one list makes, so they can't pose as several people.
+    /// Anyone can publish a list, so rebuild it from public trades before trusting this.
     pub nullifier: BytesN<32>,
     /// Promises this same buyer made before this one.
     pub earlier: u32,
@@ -152,10 +157,11 @@ pub trait Voices {
 enum Key {
     Xlm,
     Voices,
-    Count,
     Ask(u32),
     /// How many promises one anonymous buyer made.
     Promises(BytesN<32>),
+    /// Coins (second address) a buyer (first) still has although they've been handed over or sold.
+    Owed(Address, Address),
 }
 
 #[contractevent]
@@ -224,19 +230,41 @@ fn coin_contract(env: &Env, code: &Bytes, issuer: &Address) -> Result<Address, E
     Ok(address)
 }
 
-/// Takes the coins from the buyer. Returns false if the issuer has frozen them: then they can't move,
-/// the buyer still has them, and the promise stands.
-fn deliver(env: &Env, ask: &Ask) -> Result<bool, Error> {
-    let (coin, here) = (TokenClient::new(env, &ask.coin), env.current_contract_address());
-    if coin.balance(&ask.buyer) < ask.coins {
-        return Err(Error::NotEnoughCoins);
+fn owed(env: &Env, ask: &Ask) -> i128 {
+    env.storage().persistent().get(&Key::Owed(ask.buyer.clone(), ask.coin.clone())).unwrap_or(0)
+}
+
+fn set_owed(env: &Env, ask: &Ask, amount: i128) {
+    let key = Key::Owed(ask.buyer.clone(), ask.coin.clone());
+    env.storage().persistent().set(&key, &amount);
+    env.storage().persistent().extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND_TO);
+}
+
+/// False if the issuer has to approve holders or has blocked this contract, and also if the issuer's
+/// account is gone: then no contract can hold the coin.
+fn can_hold(env: &Env, coin: &Address) -> bool {
+    let answer = StellarAssetClient::new(env, coin).try_authorized(&env.current_contract_address());
+    matches!(answer, Ok(Ok(true)))
+}
+
+/// Whether the coins can move from the buyer to this contract. False if the issuer froze either.
+fn can_move(env: &Env, ask: &Ask) -> bool {
+    let coin = StellarAssetClient::new(env, &ask.coin);
+    coin.authorized(&ask.buyer) && coin.authorized(&env.current_contract_address())
+}
+
+/// The deal is off: the backer gets their XLM, and the coins are the buyer's.
+fn refund(env: &Env, id: u32, mut ask: Ask) {
+    if ask.step == Step::Held && !ask.delivered {
+        set_owed(env, &ask, owed(env, &ask) - ask.coins);
     }
-    let issued = StellarAssetClient::new(env, &ask.coin);
-    let free = issued.authorized(&ask.buyer) && issued.authorized(&here);
-    if free {
-        coin.transfer(&ask.buyer, &here, &ask.coins);
-    }
-    Ok(free)
+    advance(env, id, &mut ask, Step::Ended, 0);
+    xlm(env).transfer(&env.current_contract_address(), &ask.backer.unwrap(), &ask.price);
+}
+
+fn take_coins(env: &Env, ask: &mut Ask) {
+    TokenClient::new(env, &ask.coin).transfer(&ask.buyer, &env.current_contract_address(), &ask.coins);
+    ask.delivered = true;
 }
 
 #[contract]
@@ -251,10 +279,14 @@ impl Buyback {
 
     /// The buyer asks: would you pay `price` (stroops) for `coins` of this coin? Times are in seconds,
     /// and each starts when the step before it ends, so nobody can answer late to leave the buyer
-    /// without time. Returns the ask's number, to send to whoever recommended the coin.
+    /// without time.
+    ///
+    /// `id` is a number the buyer picks at random. Counting up instead would make people who ask in
+    /// the same few seconds compete for the same number, and all but one of their transactions fail.
     #[allow(clippy::too_many_arguments)]
     pub fn ask(
         env: Env,
+        id: u32,
         buyer: Address,
         code: Bytes,
         issuer: Address,
@@ -263,7 +295,7 @@ impl Buyback {
         answer_time: u64,
         buy_time: u64,
         sell_time: u64,
-    ) -> Result<u32, Error> {
+    ) -> Result<(), Error> {
         buyer.require_auth();
         let good_time = |t: u64| (1..=MAX_STAGE).contains(&t);
         if coins <= 0
@@ -274,9 +306,13 @@ impl Buyback {
         {
             return Err(Error::BadTerms);
         }
+        if env.storage().persistent().has(&Key::Ask(id)) {
+            return Err(Error::NumberTaken);
+        }
         let coin = coin_contract(&env, &code, &issuer)?;
-        let id: u32 = env.storage().instance().get(&Key::Count).unwrap_or(0) + 1;
-        env.storage().instance().set(&Key::Count, &id);
+        if !can_hold(&env, &coin) {
+            return Err(Error::CannotHoldCoin);
+        }
         let now = env.ledger().timestamp();
         let ask = Ask {
             buyer,
@@ -297,7 +333,7 @@ impl Buyback {
         save(&env, id, &ask);
         let Ask { buyer, code, issuer, .. } = ask;
         Asked { id, issuer, buyer, code, coins, price }.publish(&env);
-        Ok(id)
+        Ok(())
     }
 
     /// Someone accepts the buyer's terms, exactly as asked, and their XLM is locked. With `bought`,
@@ -311,6 +347,10 @@ impl Buyback {
         if env.ledger().timestamp() > ask.deadline {
             return Err(Error::TooLate);
         }
+        // Checked again here, so whoever locks money knows the coins could reach them today.
+        if !can_hold(&env, &ask.coin) {
+            return Err(Error::CannotHoldCoin);
+        }
         if let Some(b) = bought {
             let proven = Self::proven(&env, id, &ask, &backer, b)?;
             ask.proven.push_back(proven);
@@ -323,7 +363,7 @@ impl Buyback {
     }
 
     /// The buyer hands the coins over. From now on they can sell. If the issuer has frozen the coins,
-    /// it's enough that the buyer has them.
+    /// it's enough that the buyer has them, and hasn't already used them for another ask.
     pub fn hand_over(env: Env, id: u32) -> Result<(), Error> {
         let mut ask = load(&env, id)?;
         ask.buyer.require_auth();
@@ -333,7 +373,15 @@ impl Buyback {
         if env.ledger().timestamp() > ask.deadline {
             return Err(Error::TooLate);
         }
-        ask.delivered = deliver(&env, &ask)?;
+        let owed = owed(&env, &ask);
+        if TokenClient::new(&env, &ask.coin).balance(&ask.buyer) < owed + ask.coins {
+            return Err(Error::NotEnoughCoins);
+        }
+        if can_move(&env, &ask) {
+            take_coins(&env, &mut ask);
+        } else {
+            set_owed(&env, &ask, owed + ask.coins);
+        }
         let sell_time = ask.sell_time;
         advance(&env, id, &mut ask, Step::Held, sell_time);
         Ok(())
@@ -341,6 +389,9 @@ impl Buyback {
 
     /// The buyer takes the locked XLM, and the coins become the backer's. Coins the contract already
     /// has aren't touched here, so nothing the issuer does to them can stop this.
+    ///
+    /// Coins frozen in the buyer's account stay there. If they're free by now, the buyer has to give
+    /// them up first. If they're unfrozen later, the backer can't claim them: that's the backer's risk.
     pub fn sell(env: Env, id: u32) -> Result<(), Error> {
         let mut ask = load(&env, id)?;
         ask.buyer.require_auth();
@@ -350,43 +401,43 @@ impl Buyback {
         if env.ledger().timestamp() > ask.deadline {
             return Err(Error::TooLate);
         }
-        if !ask.delivered {
-            // They were frozen before. If they aren't any more, the buyer can't keep them.
-            ask.delivered = deliver(&env, &ask)?;
+        // No balance check while they're frozen: the buyer can't have spent them, so if any are
+        // missing, the issuer took them.
+        if !ask.delivered && can_move(&env, &ask) {
+            let owed = owed(&env, &ask);
+            if TokenClient::new(&env, &ask.coin).balance(&ask.buyer) < owed {
+                return Err(Error::NotEnoughCoins);
+            }
+            take_coins(&env, &mut ask);
+            set_owed(&env, &ask, owed - ask.coins);
         }
         advance(&env, id, &mut ask, Step::Sold, 0);
         xlm(&env).transfer(&env.current_contract_address(), &ask.buyer, &ask.price);
         Ok(())
     }
 
-    /// The buyer changes their mind and keeps the coins. The backer gets their money back.
+    /// The buyer changes their mind and keeps the coins. The backer gets their money back. `collect`
+    /// then returns the coins, separately, so frozen coins can't hold up the backer's money.
     pub fn take_back(env: Env, id: u32) -> Result<(), Error> {
-        let mut ask = load(&env, id)?;
+        let ask = load(&env, id)?;
         ask.buyer.require_auth();
         if ask.step != Step::Held {
             return Err(Error::WrongStep);
         }
-        let delivered = core::mem::replace(&mut ask.delivered, false);
-        advance(&env, id, &mut ask, Step::Ended, 0);
-        let here = env.current_contract_address();
-        xlm(&env).transfer(&here, &ask.backer.unwrap(), &ask.price);
-        if delivered {
-            TokenClient::new(&env, &ask.coin).transfer(&here, &ask.buyer, &ask.coins);
-        }
+        refund(&env, id, ask);
         Ok(())
     }
 
     /// Once the buyer's time is up, sends the money back to the backer. Anyone may call this.
     pub fn end(env: Env, id: u32) -> Result<(), Error> {
-        let mut ask = load(&env, id)?;
+        let ask = load(&env, id)?;
         if ask.step != Step::Promised && ask.step != Step::Held {
             return Err(Error::WrongStep);
         }
         if env.ledger().timestamp() <= ask.deadline {
             return Err(Error::TooEarly);
         }
-        advance(&env, id, &mut ask, Step::Ended, 0);
-        xlm(&env).transfer(&env.current_contract_address(), &ask.backer.unwrap(), &ask.price);
+        refund(&env, id, ask);
         Ok(())
     }
 

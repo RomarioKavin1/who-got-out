@@ -9,8 +9,9 @@ use proofs::{Fixture, BACKER, CONTRACT, SOMEONE_ELSE};
 use soroban_sdk::{
     testutils::{Address as _, IssuerFlags, Ledger, StellarAssetContract},
     token::{StellarAssetClient, TokenClient},
-    Address, Bytes, BytesN, Env, Vec, U256,
+    xdr, Address, Bytes, BytesN, Env, Vec, U256,
 };
+use std::{rc::Rc, str::FromStr};
 
 use crate::{Bought, Buyback, BuybackClient, Error, Proof, Step, DAY, MAX_STAGE};
 
@@ -30,6 +31,29 @@ fn hex<const N: usize>(env: &Env, h: &str) -> BytesN<N> {
         *b = u8::from_str_radix(&h[2 * i..2 * i + 2], 16).unwrap();
     }
     BytesN::from_array(env, &o)
+}
+
+fn create_account(env: &Env, address: &str) {
+    let account_id = xdr::AccountId::from_str(address).unwrap();
+    let key = xdr::LedgerKey::Account(xdr::LedgerKeyAccount { account_id: account_id.clone() });
+    let account = xdr::AccountEntry {
+        account_id,
+        balance: 0,
+        seq_num: xdr::SequenceNumber(0),
+        num_sub_entries: 0,
+        inflation_dest: None,
+        flags: 0,
+        home_domain: Default::default(),
+        thresholds: xdr::Thresholds([1; 4]),
+        signers: Default::default(),
+        ext: xdr::AccountEntryExt::V0,
+    };
+    let entry = xdr::LedgerEntry {
+        last_modified_ledger_seq: 0,
+        data: xdr::LedgerEntryData::Account(account),
+        ext: xdr::LedgerEntryExt::V0,
+    };
+    env.host().add_ledger_entry(&Rc::new(key), &Rc::new(entry), None).unwrap();
 }
 
 /// A buyer with 100 coins and nothing else, and a backer with 1,000 XLM.
@@ -72,9 +96,14 @@ impl Test {
     }
 
     fn ask(&self) -> u32 {
+        self.ask_as(1)
+    }
+
+    fn ask_as(&self, id: u32) -> u32 {
         // The code the SDK gives its test coins.
         let code = Bytes::from_slice(&self.env, b"aaa");
-        self.contract.ask(&self.buyer, &code, &self.issuer(), &COINS, &PRICE, &DAY, &HOUR, &DAY)
+        self.contract.ask(&id, &self.buyer, &code, &self.issuer(), &COINS, &PRICE, &DAY, &HOUR, &DAY);
+        id
     }
 
     fn promised() -> (Self, u32) {
@@ -142,6 +171,7 @@ mod the_deal {
     fn the_buyer_can_keep_the_coins_instead() {
         let (t, id) = Test::held();
         t.contract.take_back(&id);
+        t.contract.collect(&id);
         assert_eq!(t.balances(), [(100, 0), (0, 1_000), (0, 0)]);
         assert_eq!(refusal(t.contract.try_sell(&id)), Error::WrongStep);
         assert_eq!(refusal(t.contract.try_collect(&id)), Error::WrongStep);
@@ -159,7 +189,7 @@ mod the_deal {
     #[test]
     fn asks_do_not_share_money() {
         let t = Test::new();
-        let (first, second) = (t.ask(), t.ask());
+        let (first, second) = (t.ask_as(7), t.ask_as(4_000_000_000));
         t.contract.promise(&first, &t.backer, &None);
         t.contract.promise(&second, &t.backer, &None);
         t.contract.hand_over(&first);
@@ -172,9 +202,9 @@ mod the_deal {
     #[test]
     fn works_for_a_coin_without_a_contract() {
         let t = Test::new();
-        for code in [&b"X"[..], b"FOUR", b"FIVES", b"TWELVELETTER"] {
+        for (id, code) in [(1, &b"X"[..]), (2, b"FOUR"), (3, b"FIVES"), (4, b"TWELVELETTER")] {
             let code = Bytes::from_slice(&t.env, code);
-            let id = t.contract.ask(&t.buyer, &code, &t.issuer(), &1, &1, &1, &1, &1);
+            t.contract.ask(&id, &t.buyer, &code, &t.issuer(), &1, &1, &1, &1, &1);
             assert_eq!(TokenClient::new(&t.env, &t.contract.get(&id).coin).decimals(), 7);
         }
     }
@@ -251,6 +281,81 @@ mod a_frozen_coin {
     }
 
     #[test]
+    fn frozen_coins_can_only_be_sold_once() {
+        let t = Test::new();
+        let (first, second) = (t.ask_as(1), t.ask_as(2));
+        t.contract.promise(&first, &t.backer, &None);
+        t.contract.promise(&second, &t.backer, &None);
+        t.freeze(&t.buyer);
+        t.contract.hand_over(&first);
+        assert_eq!(refusal(t.contract.try_hand_over(&second)), Error::NotEnoughCoins);
+        t.contract.sell(&first);
+        assert_eq!(refusal(t.contract.try_hand_over(&second)), Error::NotEnoughCoins);
+        t.unfreeze(&t.buyer);
+        assert_eq!(refusal(t.contract.try_hand_over(&second)), Error::NotEnoughCoins);
+        assert_eq!(t.xlm.balance(&t.buyer), PRICE);
+    }
+
+    #[test]
+    fn coins_from_a_deal_that_is_off_can_be_used_again() {
+        let t = Test::new();
+        let (first, second) = (t.ask_as(1), t.ask_as(2));
+        t.contract.promise(&first, &t.backer, &None);
+        t.contract.promise(&second, &t.backer, &None);
+        t.freeze(&t.buyer);
+        t.contract.hand_over(&first);
+        t.contract.take_back(&first);
+        t.contract.hand_over(&second);
+        t.contract.sell(&second);
+        assert_eq!(t.xlm.balance(&t.buyer), PRICE);
+    }
+
+    /// Where the issuer approves every holder, the buyer could be paid and keep coins that work.
+    #[test]
+    fn coins_this_contract_may_not_hold_are_refused_before_money_is_locked() {
+        let t = Test::new();
+        let id = t.ask();
+        t.freeze(&t.contract.address);
+        assert_eq!(refusal(t.contract.try_promise(&id, &t.backer, &None)), Error::CannotHoldCoin);
+
+        let t = Test::new();
+        t.asset.issuer().set_flag(IssuerFlags::RequiredFlag);
+        let code = Bytes::from_slice(&t.env, b"aaa");
+        let asked = t.contract.try_ask(&1, &t.buyer, &code, &t.issuer(), &1, &1, &1, &1, &1);
+        assert_eq!(refusal(asked), Error::CannotHoldCoin);
+    }
+
+    #[test]
+    fn taken_by_the_issuer_while_frozen_with_the_buyer_it_still_pays() {
+        let t = Test::new();
+        t.asset.issuer().set_flag(IssuerFlags::RevocableFlag);
+        t.asset.issuer().set_flag(IssuerFlags::ClawbackEnabledFlag);
+        // The flag only counts for accounts that first held the coin after it was set.
+        let buyer = Address::generate(&t.env);
+        let admin = StellarAssetClient::new(&t.env, &t.coin.address);
+        admin.mint(&buyer, &COINS);
+        let code = Bytes::from_slice(&t.env, b"aaa");
+        t.contract.ask(&1, &buyer, &code, &t.issuer(), &COINS, &PRICE, &DAY, &HOUR, &DAY);
+        t.contract.promise(&1, &t.backer, &None);
+        t.freeze(&buyer);
+        t.contract.hand_over(&1);
+        admin.clawback(&buyer, &COINS);
+        t.contract.sell(&1);
+        assert_eq!(t.xlm.balance(&buyer), PRICE);
+    }
+
+    #[test]
+    fn frozen_coins_do_not_hold_up_the_backers_refund() {
+        let (t, id) = Test::held();
+        t.freeze(&t.contract.address);
+        t.contract.take_back(&id);
+        assert_eq!(t.xlm.balance(&t.backer), 1_000);
+        t.unfreeze(&t.contract.address);
+        t.contract.collect(&id);
+        assert_eq!(t.coin.balance(&t.buyer), COINS);
+    }
+
+    #[test]
     fn a_buyer_who_kept_frozen_coins_can_still_change_their_mind() {
         let (t, id) = Test::promised();
         t.freeze(&t.buyer);
@@ -289,6 +394,15 @@ mod refusals {
         t.wait(MAX_STAGE);
         assert_eq!(refusal(c.try_end(&id)), Error::WrongStep);
         assert_eq!(t.balances(), [(0, 50), (100, 950), (0, 0)]);
+    }
+
+    #[test]
+    fn a_question_cannot_be_replaced() {
+        let (t, id) = Test::promised();
+        let (code, thief) = (Bytes::from_slice(&t.env, b"aaa"), Address::generate(&t.env));
+        let again = t.contract.try_ask(&id, &thief, &code, &t.issuer(), &1, &1, &1, &1, &1);
+        assert_eq!(refusal(again), Error::NumberTaken);
+        assert_eq!(t.contract.get(&id).buyer, t.buyer);
     }
 
     #[test]
@@ -339,7 +453,7 @@ mod refusals {
         let code = Bytes::from_slice(&t.env, b"aaa");
         let ask = |coins: i128, price: i128, times: [u64; 3], code: &Bytes, issuer: &Address| {
             let [a, b, s] = times;
-            refusal(t.contract.try_ask(&t.buyer, code, issuer, &coins, &price, &a, &b, &s))
+            refusal(t.contract.try_ask(&1, &t.buyer, code, issuer, &coins, &price, &a, &b, &s))
         };
         let (ok, long) = ([1, 1, 1], MAX_STAGE + 1);
         for error in [
@@ -371,7 +485,7 @@ mod refusals {
         assert_eq!(signers(&t), [t.buyer.clone()]);
         t.contract.take_back(&id);
         assert_eq!(signers(&t), [t.buyer.clone()]);
-        let id = t.ask();
+        let id = t.ask_as(2);
         assert_eq!(signers(&t), [t.buyer.clone()]);
         t.contract.promise(&id, &t.backer, &None);
         assert_eq!(signers(&t), [t.backer.clone()]);
@@ -401,6 +515,11 @@ mod a_backer_who_bought_it_too {
         });
         let voices = voices::VoicesClient::new(e, &voices);
         let (code, issuer) = (Bytes::from_slice(e, b"DEMO"), Address::from_str(e, voices_proofs::ISSUER));
+        assert_eq!(
+            refusal(t.contract.try_ask(&1, &t.buyer, &code, &issuer, &1, &1, &1, &1, &1)),
+            Error::CannotHoldCoin // nobody has this issuer's account yet
+        );
+        create_account(e, voices_proofs::ISSUER);
         let entry = voices.open(&code, &issuer, &10, &20, &hex(e, voices_proofs::BUYER_ROOT));
         for (member, (account, paid, back, path)) in voices_proofs::MEMBERS.iter().zip(voices_proofs::BUYERS)
         {
@@ -411,8 +530,8 @@ mod a_backer_who_bought_it_too {
             let id = U256::from_be_bytes(e, &hex::<32>(e, member).into());
             voices.join(&entry, &Address::from_str(e, account), &paid, &back, &path, &id);
         }
-        for _ in 0..2 {
-            t.contract.ask(&t.buyer, &code, &issuer, &COINS, &PRICE, &DAY, &HOUR, &DAY);
+        for id in [1, 2] {
+            t.contract.ask(&id, &t.buyer, &code, &issuer, &COINS, &PRICE, &DAY, &HOUR, &DAY);
         }
         let [backer, someone_else] = [BACKER, SOMEONE_ELSE].map(|a| Address::from_str(e, a));
         Buyers { t, backer, someone_else }

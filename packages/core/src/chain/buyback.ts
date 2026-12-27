@@ -55,9 +55,10 @@ const date = (seconds: bigint) => new Date(Number(seconds) * 1000);
 export class BuybackClient extends ContractClient {
   // Calls. Build one, then `send` it.
 
-  ask(buyer: string, t: Terms): xdr.Operation {
+  /** `id` is yours to pick; use a random one. */
+  ask(id: number, buyer: string, t: Terms): xdr.Operation {
     const code = bytes(new TextEncoder().encode(t.asset.code));
-    return this.contract.call("ask", address(buyer), code, address(t.asset.issuer), i128(t.coins), i128(t.price), u64(t.answerTime), u64(t.buyTime), u64(t.sellTime));
+    return this.contract.call("ask", u32(id), address(buyer), code, address(t.asset.issuer), i128(t.coins), i128(t.price), u64(t.answerTime), u64(t.buyTime), u64(t.sellTime));
   }
 
   promise(id: number, backer: string, bought?: Bought): xdr.Operation {
