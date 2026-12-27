@@ -26,7 +26,7 @@ npm install && npm start
 
 Then open <http://localhost:5173>. Good places to start:
 
-1. **[The front page](http://localhost:5173)**. A message tells you to buy a coin, and the extension's own scanner answers it. Paste any message of your own. Then pick a real buyer to be and see what you'd have got back, and try to work out which buyer is speaking.
+1. **[The front page](http://localhost:5173)**. A message tells you to buy a coin, and the extension's own scanner answers it. Pick a real buyer to be and see what you'd have got back, or paste any message of your own. Then try to work out which buyer is speaking.
 2. **[Would you buy it back?](http://localhost:5173/ask)** (about 2 minutes). Play both sides, or send the link to someone else's browser. Lock the money with a proof, buy the coin, hand it over, freeze it as the seller, and get paid anyway. Try to take the locked money out early.
 3. **[Be a buyer](http://localhost:5173/try)** (about 2 minutes). Your browser issues a new coin, eight buyers buy it, and you speak as one of them. Then try to cheat, four ways. Every step is a real testnet transaction with a link.
 4. **[GREENLIGHT](http://localhost:5173/coin/GREENLIGHT-GBYADV6UIZCFKRIY2WBNRYQXVPB77WDXW7N6L7ADKVYSPMA357VTGXLM)**, a real mainnet coin. "Check it myself" recounts its trades in your browser and compares the result with the contract.

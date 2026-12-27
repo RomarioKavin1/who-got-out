@@ -83,34 +83,47 @@ export function Try() {
   return (
     <>
       <title>Be a buyer · Who Got Out</title>
-      <h1 className="hero">Buy a coin that goes nowhere. Then say so.</h1>
-      <p className="reading">
-        This makes a new test coin just for you, with one seller and a small crowd of buyers. Every step is a real transaction on Stellar's test network, through{" "}
-        <a href={testnetContract()}>the same contract</a> the real coins use. Your browser plays every account, and it costs nothing.
-      </p>
 
       {!ready && (
-        <div className="stack reading">
-          <button type="button" className="button primary" onClick={start} disabled={!!busy}>
-            {busy ?? "Start (takes about a minute)"}
-          </button>
-          {!busy && !log.length && <p>Then you pick which buyer you are, say what happened, and try to cheat.</p>}
+        <div className="split hero">
+          <div className="stack stack-l words">
+            <h1 className="headline">Buy a coin that goes nowhere. Then say so.</h1>
+            <p className="lead">
+              We make a new test coin just for you, with one seller and a small crowd of buyers. It costs nothing, and your browser plays every account.
+            </p>
+            <button type="button" className="button primary" onClick={start} disabled={!!busy}>
+              {busy ?? "Start (takes about a minute)"}
+            </button>
+            <p className="small">
+              Every step is a real transaction on Stellar’s test network, through <a href={testnetContract()}>the same contract</a> the real coins use.
+            </p>
+          </div>
+          {log.length > 0 ? (
+            <div className="card">
+              <Log lines={log} />
+            </div>
+          ) : (
+            <ol className="steps">
+              <li>Pick which buyer you are, and see what you got back.</li>
+              <li>Say what happened. Everyone sees that a real buyer said it, and not which one.</li>
+              <li>Try to cheat: join without buying, lie, or speak twice.</li>
+            </ol>
+          )}
         </div>
       )}
-      {log.length > 0 && !ready && <Log lines={log} />}
 
       {ready && you && !spoken && (
-        <>
-          <h2 className="title">Which one are you?</h2>
-          <div className="voice-crowd crowd">
+        <div className="split">
+          <div className="crowd">
             <Crowd
               buyers={buyers}
               solid={new Set([you.account])}
               onPick={(b) => !busy && setBuyer(buyers.findIndex((x) => x.account === b.account))}
-              label={`${buyers.length} circles, one for each buyer of your test coin. Yours is solid.`}
+              label={`${buyers.length} dots, one for each buyer of your test coin. Yours is black.`}
             />
           </div>
-          <div className="left stack stack-l">
+          <div className="stack stack-l words">
+            <h1>Which one are you?</h1>
             <div className="stack">
               <p className="lead" role="status">
                 You paid {formatXlm(you.paid)} XLM and got {you.back ? `${formatXlm(you.back)} XLM` : "nothing"} back.
@@ -124,27 +137,19 @@ export function Try() {
               {busy ?? "Say it"}
             </button>
           </div>
-        </>
+        </div>
       )}
 
       {ready && spoken && (
         <>
-          <div className="left stack stack-l">
-            <h2 className="quote" ref={quote} tabIndex={-1}>“{STATEMENTS[statement].replace("'", "’")}”</h2>
+          <div className="split">
+          <div className="stack stack-l words">
+            <h1 className="bubble yours bubble-loud" ref={quote} tabIndex={-1}>{STATEMENTS[statement].replace("'", "’")}.</h1>
             <p className="lead">
               {group.length > 1
                 ? `You know that was you. To everyone else, it's one of ${group.length} buyers.`
                 : "You're the only buyer in your group, so anyone can tell it was you. Hiding takes a crowd."}
             </p>
-          </div>
-          <div className="voice-crowd crowd">
-            <Crowd
-              buyers={buyers}
-              solid={new Set(group.map((b) => b.account))}
-              label={`${buyers.length} circles, one for each buyer. ${group.length} are solid: any of them could have said it.`}
-            />
-          </div>
-          <div className="left stack">
             <p>
               The contract accepted it. <Tx hash={spoken.hash} />
             </p>
@@ -152,19 +157,30 @@ export function Try() {
               It came from <code>{shortAddress(spoken.from)}</code>, which never bought the coin. All it proves is that the speaker got back{" "}
               {you?.underTen ? "under 10%" : "10% or more"}. Making the proof took {(spoken.ms / 1000).toFixed(1)} seconds in your browser.
             </p>
+          </div>
+          <div className="card stack stack-l">
+            <div className="crowd">
+              <Crowd
+                buyers={buyers}
+                solid={new Set(group.map((b) => b.account))}
+                label={`${buyers.length} dots, one for each buyer. ${group.length} are black: any of them could have said it.`}
+              />
+            </div>
             {summary && <VoicesTable {...summary} />}
           </div>
+          </div>
 
-          <section className="section left stack">
+          <section className="section split">
+          <div className="stack words">
             <h2 className="title">Now try to cheat</h2>
             <p>Each of these sends a real transaction that breaks a rule. The contract's refusal is recorded on the test network.</p>
-          </section>
-          <ul className="section right stack stack-l">
+          </div>
+          <ul className="cheats">
             {(Object.keys(CHEAT_LABELS) as Cheat[]).map((kind) => {
               const result = cheats[kind];
               return (
                 <li key={kind} className="stack cheat">
-                  <button type="button" className="button primary" onClick={() => cheat(kind)} disabled={!!busy || !!result}>
+                  <button type="button" className="button" onClick={() => cheat(kind)} disabled={!!busy || !!result}>
                     {CHEAT_LABELS[kind]}
                   </button>
                   <p>{CHEAT_DETAILS[kind]}</p>
@@ -180,8 +196,9 @@ export function Try() {
               );
             })}
           </ul>
+          </section>
           {Object.keys(cheats).length === Object.keys(CHEAT_LABELS).length && (
-            <p className="right">
+            <p className="lead reading">
               That's everything: one voice counted, and nothing on the ledger says whose. Next, <Link to="/">look up a real coin</Link> or read <Link to="/how">how it works</Link>.
             </p>
           )}

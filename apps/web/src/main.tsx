@@ -14,11 +14,12 @@ import { Try } from "./pages/Try.tsx";
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
-      <header className="page bar">
+      <header className="bar">
         <Link to="/" className="brand">
+          <img src="/icon.svg" alt="" width="32" height="32" />
           Who Got Out
         </Link>
-        <nav className="row">
+        <nav>
           <NavLink to="/ask">Ask them</NavLink>
           <NavLink to="/try">Be a buyer</NavLink>
           <NavLink to="/coins">Coins</NavLink>
@@ -45,6 +46,10 @@ createRoot(document.getElementById("root")!).render(
           />
         </Routes>
       </main>
+      <footer className="foot">
+        <p>Money figures come from Stellar’s public trades. Voices and buybacks run on its test network, with test money.</p>
+        <p>None of this says a coin is good or bad, and it isn’t financial advice.</p>
+      </footer>
     </BrowserRouter>
   </StrictMode>,
 );

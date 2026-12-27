@@ -6,7 +6,7 @@ import { Link, useParams } from "react-router";
 import { loadChain } from "../chain.ts";
 import { clients, type LogLine, open, readDeal, saveDeal } from "../deals.ts";
 import { Log } from "../sections/Log.tsx";
-import { Stake } from "../sections/Stake.tsx";
+import { Money } from "../sections/Money.tsx";
 
 /** How often to look for the other person's answer. */
 const POLL_MS = 4000;
@@ -98,20 +98,24 @@ function DealPage({ id }: { id: number }) {
   const late = Date.now() > ask.deadline.getTime();
   const locked = (ask.step === "promised" || ask.step === "held") && !late;
   const step = { ask, late, price, busy, run };
+  const question = `Would you buy it back from me for ${price} XLM?`;
   return (
     <>
       <title>{`Would you buy it back for ${price} XLM? · Who Got Out`}</title>
-      <h1 className="quote">Would you buy it back from me for {price} XLM?</h1>
       {deal ? (
         <>
-          <p className="reading">
-            You’re asking about a test copy of {ask.asset.code}.{ask.step === "asked" && " Send the link to someone, or play both sides here."}
-          </p>
+          <div className="chat deal-chat">
+            <h1 className="bubble yours bubble-loud">{question}</h1>
+            <p className="small deal-about">
+              You’re asking about a test copy of {ask.asset.code}.{ask.step === "asked" && " Send the link to someone, or play both sides here."}
+            </p>
+            <Reply ask={ask} late={late} price={price} />
+          </div>
           <Side name="You" className="deal-you">
             <You {...step} deal={deal} spend={spend} />
           </Side>
-          <figure className="deal-money stack">
-            <Stake spend={spend} price={Number(ask.price) / 1e7} state={ask.step === "sold" ? "paid" : locked ? "locked" : "asked"} />
+          <figure className="deal-money">
+            <Money spend={spend} price={Number(ask.price) / 1e7} state={ask.step === "sold" ? "paid" : locked ? "locked" : "asked"} />
             <figcaption className="lead" role="status">
               {ask.step === "sold"
                 ? `You got ${price} of your ${spend} XLM back.`
@@ -129,9 +133,16 @@ function DealPage({ id }: { id: number }) {
           </Side>
         </>
       ) : (
-        <Side name="Someone is asking you" className="reading">
-          <Visitor {...step} backer={backer?.account === ask.backer ? backer : undefined} answer={answer} />
-        </Side>
+        <div className="split">
+          <div className="chat">
+            <h1 className="bubble bubble-loud">{question}</h1>
+            <p className="small">Someone is asking you. They sent it on {when(ask.askedAt)}.</p>
+            <Reply ask={ask} late={late} price={price} yours />
+          </div>
+          <div className="card stack">
+            <Visitor {...step} backer={backer?.account === ask.backer ? backer : undefined} answer={answer} />
+          </div>
+        </div>
       )}
       {error && (
         <div className="reading">
@@ -149,11 +160,27 @@ function DealPage({ id }: { id: number }) {
 }
 
 const Side = ({ name, className, children }: { name: string; className: string; children: ReactNode }) => (
-  <section className={`${className} stack`}>
-    <h2 className="title">{name}</h2>
+  <section className={`${className} card stack`}>
+    <h2>{name}</h2>
     {children}
   </section>
 );
+
+/** What the other person has said. Only an answer that the contract holds money for counts as one. */
+function Reply({ ask, late, price, yours }: { ask: Ask; late: boolean; price: string; yours?: boolean }) {
+  if (ask.step === "asked") {
+    if (yours || late) return null;
+    return (
+      <p className="bubble typing">
+        <span className="sr-only">No answer yet</span>
+        <i />
+        <i />
+        <i />
+      </p>
+    );
+  }
+  return <p className={yours ? "bubble yours" : "bubble"}>Yes, for {price} XLM.</p>;
+}
 
 interface StepProps {
   ask: Ask;

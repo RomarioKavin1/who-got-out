@@ -10,22 +10,25 @@ button {
   cursor: pointer;
   display: inline-block;
   max-width: min(100%, 60ch);
-  padding: 0 0.5em;
+  padding: 0 0.7em;
   border: 1.5px solid var(--ink);
+  border-radius: 0.95em;
   background: var(--ground);
   color: var(--ink);
-  font: 400 13px / 1.6 var(--text);
+  font: var(--bold) 13px / 1.7 var(--font);
   white-space: normal;
   text-align: start;
 }
 button:hover {
-  text-decoration: underline;
+  background: var(--ink);
+  color: var(--ground);
 }
 button:focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 3px solid var(--yours);
   outline-offset: 2px;
 }
 button.corner {
   font-size: 14px;
-  padding: 0.35em 0.75em;
+  padding: 0.4em 0.95em;
+  border-radius: 1.3em;
 }

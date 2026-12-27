@@ -12,18 +12,18 @@ export function Coins() {
   return (
     <>
       <title>The coins we counted · Who Got Out</title>
-      <h1 className="reading">
+      <h1>
         {ACCOUNTS.toLocaleString("en")} accounts paid {formatXlm(paid)} XLM for these {coins.length} coins, and got {formatShare(back, paid)} of it back
       </h1>
-      <div className="stack reading">
+      <div className="coins-intro">
         <p>
           Counted from Stellar's public trades up to {asOf}. Each coin was first sold since 24 November 2026, and one account took in at least 90% of the early money.{" "}
           <Link to="/how#coins">How we chose them</Link>
         </p>
         <p>Anyone can give a coin any name. A company's name on a coin doesn't mean the company has anything to do with it.</p>
       </div>
-      <section className="reading stack">
-        <h2>Look up any other coin</h2>
+      <section className="stack coins-search">
+        <h2>Look up any coin</h2>
         <Search />
       </section>
       <div className="table-scroll wide" tabIndex={0} role="region" aria-label="Coins">

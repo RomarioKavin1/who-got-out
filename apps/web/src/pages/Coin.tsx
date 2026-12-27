@@ -26,14 +26,17 @@ function CoinPage({ asset }: { asset: Asset }) {
   return (
     <>
       <title>{`${asset.code} · Who Got Out`}</title>
-      <div className="stack">
-        <h1>{asset.code}</h1>
+      <div className="stack coin-head">
+        <h1 className="headline">{asset.code}</h1>
         <p className="small">
           Issued by{" "}
           <a href={mainnetAccount(asset.issuer)} target="_blank" rel="noreferrer">
             <code>{asset.issuer}</code>
           </a>
         </p>
+        <Link to={`/ask?coin=${asset.code}-${asset.issuer}`} className="button primary">
+          Ask them to buy it back
+        </Link>
       </div>
       {report.state === "loading" && <p>Reading {asset.code}'s trades from Stellar's public data…</p>}
       {report.state === "failed" && <Problem message={report.message} retry={retry} />}

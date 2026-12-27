@@ -1,83 +1,404 @@
-/* Page layout for the website: twelve columns, drawn for a phone first. Colours and type come from the
-   shared theme. */
-.page,
-.page-grid {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: clamp(0.5rem, 1.6vw, 1.5rem);
-}
-.page {
+/* Page layout for the website, drawn for a phone first. Colours and type come from the shared theme. */
+.bar,
+main.page,
+.foot {
   padding-inline: var(--margin);
-}
-.page-grid {
-  row-gap: var(--gap);
-  align-items: start;
-}
-.page > *,
-.page-grid > *,
-.span {
-  grid-column: 1 / -1;
+  max-width: 100rem;
+  margin-inline: auto;
 }
 .bar {
-  row-gap: 0;
-  align-items: baseline;
-  padding-block: calc(var(--space) * 2);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.25rem 2rem;
+  padding-block: 1rem;
 }
 .brand {
-  font: var(--display-weight) var(--text-m) / 1.3 var(--display);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: var(--bold);
+  font-size: 1.1875rem;
+  letter-spacing: -0.02em;
   text-decoration: none;
-  padding-block: var(--space);
+}
+.bar nav {
+  display: flex;
+  margin-inline: -0.75rem;
 }
 .bar nav a {
-  padding-block: var(--space);
+  padding: 0.6rem 0.75rem;
+  border-radius: 999px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.bar nav a:hover {
+  background: var(--tint);
 }
 .bar nav a[aria-current] {
-  text-decoration: none;
+  font-weight: var(--bold);
 }
 main.page {
-  row-gap: var(--gap);
-  align-items: start;
-  padding-block: clamp(1.5rem, 1rem + 2vw, 3.5rem) var(--section);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
+  padding-block: clamp(1.5rem, 0.6rem + 3.5vw, 4rem) var(--section);
+}
+.foot {
+  display: grid;
+  gap: 0.5rem 3rem;
+  padding-block: 2rem 3rem;
+  font-size: var(--text-s);
+}
+.foot::before {
+  content: "";
+  height: 1px;
+  background: var(--rule);
+  grid-column: 1 / -1;
+  margin-bottom: 1.25rem;
 }
 .section {
   margin-top: calc(var(--section) - var(--gap));
 }
-/* On a phone, what's on the right comes straight after the words it belongs to. */
-@media (max-width: 55.99rem) {
-  .section.right {
-    margin-top: 0;
-  }
+
+/* Words beside the thing they're about. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--gap) * 1.4) clamp(3rem, 7vw, 8rem);
+}
+.headline {
+  font-size: var(--text-xxl);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
 }
 .title {
   font-size: var(--text-xl);
-  line-height: 1.02;
-  letter-spacing: -0.02em;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
 }
-.quote:focus {
+.headline span {
+  display: block;
+}
+.words .lead {
+  max-width: 34em;
+}
+.reading {
+  max-width: 44rem;
+}
+[id] {
+  scroll-margin-top: var(--gap);
+}
+[tabindex="-1"]:focus {
   outline: none;
 }
-.quote {
-  scroll-margin-top: var(--gap);
-  font: var(--display-weight) var(--text-xxl) / 0.98 var(--display);
-  letter-spacing: -0.025em;
+
+.chat {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  justify-items: start;
+  min-width: 0;
+}
+.chat > :is(.card, form, section) {
+  justify-self: stretch;
+}
+.bubble-loud {
+  font-size: clamp(1.6rem, 1.2rem + 1.7vw, 2.75rem);
+  font-weight: var(--bold);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  padding: 1.1rem 1.6rem 1.2rem;
   text-wrap: balance;
 }
-
-.crowd {
-  --crowd-height: clamp(23rem, 58vh, 34rem);
+/* The badge the extension puts beside a coin. */
+.badge {
+  display: inline;
+  border: 1.5px solid var(--ink);
+  border-radius: 0.8em;
+  background: var(--ground);
+  color: inherit;
+  font: var(--bold) 0.9375rem / 1.75 var(--font);
+  letter-spacing: 0;
+  text-align: start;
+  padding: 0.2em 0.65em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  cursor: pointer;
 }
-.crowd-notes {
+.badge:is(:hover, [aria-expanded="true"]) {
+  background: var(--ink);
+  color: var(--ground);
+}
+.answer {
   display: grid;
-  gap: calc(var(--space) * 1.5);
+  gap: 1.1rem;
+  --crowd-height: clamp(13rem, 32vh, 19rem);
 }
-.crowd-readout {
-  min-height: 6.75rem;
+.crowd-wait {
+  height: var(--crowd-height);
 }
-
-.search {
+.answer-foot {
   display: grid;
-  gap: 0 calc(var(--space) * 3);
+  gap: 0.75rem 1.5rem;
   justify-items: start;
+}
+.answer-foot p {
+  min-height: 3.1em;
+}
+.composer {
+  display: flex;
+  gap: 0.5rem;
+}
+.composer .button {
+  flex: none;
+}
+.chat > .small {
+  padding-inline: 1.25rem;
+}
+
+/* Asking someone to buy it back. */
+.ask-form {
+  display: grid;
+  gap: 1.5rem;
+  align-content: start;
+}
+.ask-form > .bubble {
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  font-weight: var(--bold);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  padding: 1.1rem 1.5rem 1.2rem;
+  text-wrap: balance;
+}
+.ask-form > .button {
+  justify-self: stretch;
+  padding-block: 1.05rem;
+}
+.ask-terms {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+.ask-terms > div {
+  display: grid;
+  gap: 0.5rem;
+  align-content: end;
+}
+.amount {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.5rem 1.1rem 0.55rem;
+  border: 1.5px solid var(--edge);
+  border-radius: 1.25rem;
+}
+.amount:hover {
+  border-color: var(--ink);
+}
+.amount:focus-within {
+  outline: 3px solid var(--yours);
+  outline-offset: 2px;
+}
+.ask-terms .amount input {
+  border: 0;
+  outline: 0;
+  border-radius: 0;
+  padding: 0;
+  font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+  font-weight: var(--bold);
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+.money {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.75rem 1rem;
+}
+.money-bar,
+.money input {
+  grid-column: 1 / -1;
+}
+.money-bar {
+  height: 2.75rem;
+  border-radius: 999px;
+  background: var(--tint);
+  overflow: hidden;
+}
+.money-bar div {
+  height: 100%;
+  background: var(--yours);
+}
+.money-asked .money-bar div {
+  background: none;
+  border: 2.5px dashed var(--yours);
+  border-radius: 999px;
+}
+.money-part strong {
+  color: var(--yours);
+}
+.money-rest {
+  text-align: end;
+}
+.money input {
+  --thumb: 2.75rem;
+  appearance: none;
+  width: 100%;
+  height: var(--thumb);
+  margin: 0;
+  border-radius: 999px;
+  cursor: grab;
+  /* Filled up to the middle of the handle. */
+  background: linear-gradient(var(--yours) 0 0) 0 / calc(var(--thumb) / 2 + var(--share) * (100% - var(--thumb))) 100% no-repeat var(--tint);
+}
+.money input:active {
+  cursor: grabbing;
+}
+.money input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  border-radius: 50%;
+  border: 5px solid var(--yours);
+  background: var(--ground);
+}
+.money input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--thumb);
+  height: var(--thumb);
+  border-radius: 50%;
+  border: 5px solid var(--yours);
+  background: var(--ground);
+}
+
+.steps {
+  display: grid;
+  align-content: start;
+  counter-reset: step;
+}
+.steps li {
+  counter-increment: step;
+  position: relative;
+  max-width: none;
+  padding: 1.1rem 0 1.1rem 3rem;
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--text-l);
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+.steps li:last-child {
+  border: 0;
+}
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  inset-inline-start: 0.25rem;
+  font-weight: var(--bold);
+  color: var(--yours);
+}
+
+/* One deal, as the conversation it is. */
+.deal-chat > .deal-about {
+  justify-self: end;
+  text-align: end;
+}
+.typing {
+  display: flex;
+  gap: 0.35rem;
+  padding: 1.15rem 1.25rem;
+}
+.typing i {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--dot);
+  animation: typing 1.4s infinite ease-in-out;
+}
+.typing i:nth-of-type(2) {
+  animation-delay: 0.18s;
+}
+.typing i:nth-of-type(3) {
+  animation-delay: 0.36s;
+}
+@keyframes typing {
+  0%,
+  60%,
+  100% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .typing i {
+    animation: none;
+  }
+}
+.deal-money {
+  display: grid;
+  gap: 1rem;
+  margin-block: 0.5rem;
+}
+.deal-money .lead {
+  font-size: var(--text-xl);
+  font-weight: var(--bold);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.log {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.choices {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+}
+/* What you could say, as the bubble it would be. */
+.choices label {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.8rem 1.25rem;
+  border-radius: var(--round);
+  background: var(--tint);
+  font-weight: 400;
+  cursor: pointer;
+}
+.choices label:has(:checked) {
+  background: var(--yours);
+  color: var(--ground);
+  accent-color: var(--ground);
+}
+.choices label:hover:not(:has(:checked)) {
+  background: var(--rule);
+}
+.cheats {
+  display: grid;
+}
+.cheats li {
+  max-width: none;
+  padding-block: 1.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+.cheats li:first-child {
+  padding-top: 0;
+}
+.cheats li:last-child {
+  border: 0;
+}
+
+/* The coins we counted. */
+.coins-intro {
+  display: grid;
+  gap: 1rem 4rem;
+}
+.coins-search {
+  margin-block: 1rem;
 }
 .table-scroll {
   overflow-x: auto;
@@ -85,18 +406,24 @@ main.page {
 .coins {
   width: 100%;
   border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
 }
 .coins th {
   text-align: start;
-  font-weight: inherit;
 }
 .coins thead th {
   font-size: var(--text-s);
+  font-weight: 400;
+}
+.coins tbody :is(th, td) {
+  font-size: var(--text-l);
+}
+.coins tbody th {
+  font-weight: var(--bold);
+  letter-spacing: -0.02em;
 }
 .coins :is(th, td) {
-  padding: var(--space) 0 var(--space) calc(var(--space) * 1.5);
-  border-bottom: var(--line) solid var(--ink);
+  padding: 0.85rem 0 0.85rem 1.25rem;
+  border-bottom: 1px solid var(--rule);
   white-space: nowrap;
 }
 .coins :is(th, td):first-child {
@@ -105,238 +432,179 @@ main.page {
 .coins :is(td, thead th:not(:first-child)) {
   text-align: end;
 }
-
-.log {
-  display: grid;
-  gap: var(--space);
+.coins td {
+  font-variant-numeric: tabular-nums;
 }
-.choices {
-  display: grid;
-  gap: calc(var(--space) * 1.25);
+.coins a {
+  text-decoration: none;
 }
-.choices label {
-  display: flex;
-  gap: calc(var(--space) * 1.25);
-  align-items: baseline;
-}
-
-/* The front page opens on a message, with the extension's answer inside it. */
-.message-from {
-  margin-bottom: calc(var(--gap) * -0.5);
-}
-.message {
-  font-size: var(--text-xxl);
-  line-height: 1.04;
-  letter-spacing: -0.025em;
-  text-wrap: pretty;
-  white-space: pre-line;
-}
-.message-long {
-  font-size: var(--text-l);
-  line-height: 1.35;
-  letter-spacing: 0;
-}
-.badge {
-  border: 2px solid var(--ink);
-  border-radius: 0;
-  background: var(--ink);
-  color: var(--ground);
-  font: 400 var(--text-l) / 1.3 var(--text);
-  letter-spacing: 0;
-  text-align: start;
-  padding: 0.2em 0.55em;
-  vertical-align: 0.18em;
-  cursor: pointer;
-}
-.message-long .badge {
-  font-size: var(--text-m);
-  vertical-align: baseline;
-}
-.badge:hover {
+.coins a:hover {
   text-decoration: underline;
 }
-.answer-wait {
-  visibility: hidden;
+.coins tbody tr:hover {
+  background: var(--tint);
 }
-.answer-in .badge {
-  animation: answer 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-}
-@keyframes answer {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .answer-in .badge {
-    animation: none;
-  }
-}
-.message-panel {
-  min-width: 0;
-  max-width: 26rem;
-  border: 2px solid var(--ink);
-  padding: calc(var(--space) * 2);
-}
-.place-answer {
-  min-height: 14rem;
-}
-/* Short enough on a phone that the answer shows under the circle you tapped. */
-@media (max-width: 55.99rem) {
-  .place-crowd {
-    --crowd-height: clamp(19rem, 46svh, 26rem);
-  }
-  .bar nav {
-    column-gap: 1.1rem;
-    font-size: var(--text-s);
-  }
-}
-.steps {
-  display: grid;
-  gap: calc(var(--space) * 2);
-  counter-reset: step;
-}
-.steps li {
-  counter-increment: step;
-  display: grid;
-  grid-template-columns: 2rem 1fr;
-  font: var(--display-weight) var(--text-l) / 1.25 var(--display);
-}
-.steps li::before {
-  content: counter(step);
-}
-[id="extension"]:focus {
-  outline: none;
-}
-
 @media (max-width: 34rem) {
   .coins .paid {
     display: none;
   }
+  .coins tbody :is(th, td) {
+    font-size: var(--text-m);
+  }
 }
 
-@media (min-width: 56rem) {
-  .bar .brand {
-    grid-column: 1 / span 4;
+/* One coin. */
+.coin-headline {
+  font-size: var(--text-xl);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+.panel .coin-headline {
+  font-size: var(--text-l);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+main > .crowd {
+  --crowd-height: clamp(20rem, 60vh, 36rem);
+}
+
+.how {
+  display: grid;
+  gap: var(--gap);
+}
+.how-nav {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+  align-content: start;
+}
+.how-nav h1 {
+  margin-bottom: 0.75rem;
+}
+.how-text {
+  display: grid;
+  gap: calc(var(--gap) * 2);
+  max-width: 44rem;
+}
+.how-text h2 {
+  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+  letter-spacing: -0.03em;
+}
+.list li {
+  position: relative;
+  padding-inline-start: 1.5rem;
+}
+.list li::before {
+  content: "";
+  position: absolute;
+  inset: 0.55em auto auto 0;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--dot);
+}
+
+@media (max-width: 40rem) {
+  .money p {
+    font-size: var(--text-s);
+  }
+  .ask-terms label {
+    font-size: var(--text-s);
   }
   .bar nav {
-    grid-column: 5 / -1;
-    justify-content: end;
+    font-size: var(--text-s);
+    justify-content: space-between;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    margin-inline: -0.4rem;
   }
-  .crowd-notes {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: clamp(0.5rem, 1.6vw, 1.5rem);
-  }
-  .crowd-key {
-    grid-column: 1 / span 5;
-  }
-  .crowd-readout {
-    grid-column: 7 / -1;
-  }
-  .search {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-  }
-
-  /* Words on the left, the thing they're about on the right. */
-  .left {
-    grid-column: 1 / span 5;
-  }
-  .right {
-    grid-column: 7 / -1;
-  }
-  .voice-crowd {
-    grid-column: 6 / -1;
-    grid-row: span 2;
-  }
-  .message-side {
-    grid-column: 1 / span 6;
-  }
-  .message-panel {
-    grid-column: 8 / -1;
-  }
-  .place-crowd {
-    grid-column: 1 / span 7;
-    grid-row: 1 / span 2;
-  }
-  .place-words,
-  .place-answer {
-    grid-column: 8 / -1;
-  }
-  .coin-money {
-    grid-column: 1 / span 6;
-  }
-  .coin-facts {
-    grid-column: 8 / -1;
-  }
-  .coin-voices,
-  .coin-check {
-    grid-column: 1 / span 6;
-  }
-  .coin-speak {
-    grid-column: 8 / -1;
-  }
-  .reading {
-    grid-column: 1 / span 8;
+  .bar nav a {
+    padding-inline: 0.4rem;
   }
 }
 
-/* "Would you buy it back?": what you'd spend, and the part you'd get back. */
-.stake {
-  display: block;
-  width: min(100%, 17rem);
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 1.5;
-}
-.stake-part {
-  stroke-width: 2.5;
-}
-.stake-asked .stake-part {
-  stroke-dasharray: 5 6;
-}
-.stake text {
-  fill: var(--ink);
-  stroke: none;
-  font: var(--display-weight) 2.25rem var(--display);
-  text-anchor: middle;
-}
-.stake-paid text {
-  fill: var(--ground);
-}
-.stake-paid .stake-part {
-  fill: var(--back);
-  stroke: none;
-}
-figure {
-  margin: 0;
-}
-.reply-from {
-  margin-bottom: calc(var(--gap) * -0.5);
-}
-@media (min-width: 56rem) {
-  /* Your side of the conversation. */
-  .reply,
-  .reply-from {
-    grid-column: 4 / -1;
+@media (min-width: 60rem) {
+  .split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .ask-form {
-    grid-row: span 2;
+  .hero {
+    column-gap: clamp(3rem, 5vw, 6rem);
   }
-  .ask-stake {
-    grid-column: 8 / -1;
+  .hero .words,
+  .section .words {
+    align-content: center;
   }
-  .deal-you {
-    grid-column: 1 / span 4;
+  .ask-side {
+    order: 1;
+  }
+  .foot,
+  .coins-intro {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .answer-foot {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  .coins-search {
+    max-width: 44rem;
+  }
+  .deal-chat {
+    grid-row: 1;
   }
   .deal-money {
-    grid-column: 5 / span 4;
-    justify-items: center;
-    text-align: center;
+    grid-row: 2;
   }
+  .deal-you,
   .deal-them {
+    grid-row: 3;
+  }
+  main.page:has(.deal-you) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  main.page:has(.deal-you) > :not(.deal-you, .deal-them) {
+    grid-column: 1 / -1;
+  }
+  .deal-money {
+    grid-template-columns: 1fr 1fr;
+    column-gap: clamp(3rem, 7vw, 8rem);
+    align-items: center;
+  }
+  main.page:has(> .coin-money) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 1.5rem;
+    align-items: start;
+  }
+  main > :is(.coin-head, .coin-headline) {
+    grid-column: 1 / -1;
+  }
+  main > .crowd {
+    grid-column: 1 / span 7;
+    grid-row: span 2;
+  }
+  main > :is(.coin-money, .coin-facts) {
     grid-column: 9 / -1;
+  }
+  main > :is(.coin-voices, .coin-check) {
+    grid-column: 1 / span 6;
+  }
+  main > .coin-speak {
+    grid-column: 8 / -1;
+    grid-row: span 2;
+  }
+  main > .coin-voices,
+  main > .coin-speak {
+    margin-top: calc(var(--gap) * 1.5);
+  }
+  main.page:has(> .coin-money) > .reading {
+    grid-column: 1 / span 8;
+  }
+  .how {
+    grid-template-columns: 1fr 2fr;
+    column-gap: clamp(3rem, 7vw, 8rem);
+  }
+  .how-nav {
+    position: sticky;
+    top: 2rem;
+    align-self: start;
   }
 }

@@ -25,7 +25,6 @@ test("the front page answers a message the way the extension does", async ({ pag
 test("the front page reads whatever you paste", async ({ page }) => {
   await page.goto("/");
   const say = async (text: string) => {
-    await page.getByRole("button", { name: "Try your own message" }).click();
     await page.getByLabel("Paste a message").fill(text);
     await page.getByRole("button", { name: "Read it" }).click();
   };
@@ -38,18 +37,15 @@ test("the front page reads whatever you paste", async ({ page }) => {
   await expect(page.getByText("No Stellar coin in that message", { exact: false })).toBeVisible();
 });
 
-test("you pick a buyer before you learn what they got back", async ({ page }) => {
+test("you can be any of the buyers, and see how it went for them", async ({ page }) => {
   await page.goto("/");
-  const crowd = page.getByRole("img", { name: /accounts? that bought GREENLIGHT/ });
-  await expect(crowd).toHaveAccessibleName(/All are full/);
-  await crowd.scrollIntoViewIfNeeded();
+  const crowd = page.getByRole("img", { name: /^337 dots, .* 5 got their money back/ });
   const box = (await crowd.boundingBox())!;
   await crowd.click({ position: { x: box.width / 2, y: box.height / 2 } });
-  await expect(page.getByText(/^You’d have paid [\d,.]+ XLM/)).toBeVisible();
-  await expect(page.getByText(/^You’d have got (nothing|[\d,.]+ XLM) back/)).toBeVisible();
+  await expect(page.getByText(/^You’d have paid [\d,.]+ XLM and got (nothing|[\d,.]+ XLM) back so far/)).toBeVisible();
   // The same without a mouse.
   await page.getByRole("button", { name: "Be someone else" }).press("Enter");
-  await expect(page.getByText(/^You’d have got (nothing|[\d,.]+ XLM) back/)).toBeVisible();
+  await expect(page.getByText(/^You’d have paid/)).toBeVisible();
 });
 
 test("the extension can be downloaded from the site", async ({ page }) => {
@@ -75,7 +71,7 @@ test("the coin list leads to a coin", async ({ page }) => {
   await page.getByRole("link", { name: small.code, exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(small.code);
   await expect(page.getByRole("heading", { level: 2 })).toContainText(`${small.buyers.toLocaleString("en")} accounts bought`);
-  await expect(page.getByRole("img", { name: new RegExp(`^${small.buyers} circles`) })).toBeVisible();
+  await expect(page.getByRole("img", { name: new RegExp(`^${small.buyers} dots`) })).toBeVisible();
   await expect(page.getByRole("heading", { name: "What verified buyers say" })).toBeVisible();
 });
 
@@ -161,10 +157,14 @@ test("a visitor can make a coin, speak as a buyer, and gets refused when cheatin
 test("two people make a deal, and it pays although the seller froze the coins", async ({ page, browser, baseURL }) => {
   test.setTimeout(240_000);
   await page.goto("/");
-  await page.locator("main").getByRole("link", { name: "Ask them" }).click();
-  await expect(page.getByText("Ask whoever told you to buy GREENLIGHT", { exact: false })).toBeVisible();
+  await page.getByRole("link", { name: "Ask them to buy it back" }).click();
+  const slider = page.getByRole("slider");
+  await slider.press("End");
+  await expect(page.getByLabel("They’d buy it back for")).toHaveValue("100");
   await page.getByLabel("They’d buy it back for").fill("80");
-  await expect(page.getByText("you could still lose 20 XLM", { exact: false })).toBeVisible();
+  await expect(slider).toHaveValue("80");
+  await expect(page.getByText("Would you buy GREENLIGHT back from me for 80 XLM?")).toBeVisible();
+  await expect(page.getByText("20 you could lose")).toBeVisible();
   await page.getByRole("button", { name: "Get a link to send them" }).click();
   const link = await page.getByLabel("Send them this link").inputValue({ timeout: 90_000 });
 

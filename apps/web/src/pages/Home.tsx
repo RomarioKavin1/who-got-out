@@ -2,11 +2,10 @@ import { useEffect } from "react";
 import { useLocation } from "react-router";
 import { GetExtension } from "../sections/GetExtension.tsx";
 import { Message } from "../sections/Message.tsx";
-import { Reply } from "../sections/Reply.tsx";
-import { TakePlace } from "../sections/TakePlace.tsx";
+import { ReplyTo } from "../sections/ReplyTo.tsx";
 import { WhoSaidIt } from "../sections/WhoSaidIt.tsx";
 
-/** One story: you're told to buy, you ask them to stand behind it, you find out how it went for others, one of them speaks. */
+/** One conversation: you're told to buy, you see how it went for others, you ask for a way out, one of the buyers speaks. */
 export function Home() {
   const { hash, key } = useLocation();
   useEffect(() => {
@@ -16,8 +15,7 @@ export function Home() {
     <>
       <title>Who Got Out</title>
       <Message />
-      <Reply />
-      <TakePlace />
+      <ReplyTo />
       <WhoSaidIt />
       <GetExtension />
     </>

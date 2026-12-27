@@ -2,7 +2,7 @@ import { Address, xdr } from "@stellar/stellar-sdk";
 import { describe, expect, it } from "vitest";
 import { addressBytes, formatShare, formatXlm, parseAsset, toStroops } from "../src/asset.ts";
 import { buildBuyerTree, toHex } from "../src/buyer-tree.ts";
-import { type Trade, tally } from "../src/figures.ts";
+import { gotOut, type Trade, tally } from "../src/figures.ts";
 import { listedCoins } from "../src/toml.ts";
 
 const trade = (seller: string | undefined, buyer: string | undefined, coin: number, xlm: number): Trade => ({
@@ -23,6 +23,10 @@ describe("tally", () => {
     ]);
     expect([f.paid, f.back, f.underTen, f.trades]).toEqual([180n, 30n, 1, 3]);
     expect(f.topSeller).toEqual({ account: "S", received: 150n });
+  });
+
+  it("counts a buyer as out once 99% came back", () => {
+    expect([98n, 99n, 100n, 300n].map((back) => gotOut({ paid: 100n, back }))).toEqual([false, true, true, true]);
   });
 
   it("doesn't treat a seller who buys a little as a buyer who got rich", () => {

@@ -1,11 +1,9 @@
-import { type Asset, assetKey, badgeText, findSnapshot, type Match, quickReport, scanText, scanUrl, snapshotReport } from "@who-got-out/core";
-import { CoinDetails, messageOf } from "@who-got-out/ui";
+import { type Asset, assetKey, badgeText, type Buyer, findSnapshot, formatXlm, gotOut, type Match, quickReport, scanText, scanUrl, type Snapshot, snapshotReport } from "@who-got-out/core";
+import { CoinDetails, Crowd, messageOf, Problem, useLoad } from "@who-got-out/ui";
 import { type FormEvent, Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { CONTRACT, DATA } from "../data.ts";
 
 const EXAMPLE = "You should buy GREENLIGHT. Everyone’s getting in.";
-/** Long enough to read the message first, as you would anywhere else. */
-const PAUSE_MS = 1100;
 
 const names = new Map<string, Asset[]>();
 for (const { code, issuer } of DATA.snapshots) names.set(code, [...(names.get(code) ?? []), { code, issuer }]);
@@ -55,90 +53,120 @@ function Badge({ asset, named, open, onOpen }: Mention & { open: boolean; onOpen
   );
 }
 
+/** Everyone who bought before you. Pick one and find out how it went for them. */
+function Answer({ coin }: { coin: Snapshot }) {
+  const [buyers, retry] = useLoad(() => DATA.buyers!(coin), [coin.entry]);
+  const [you, setYou] = useState<Buyer>();
+  if (buyers.state === "failed") return <Problem message={buyers.message} retry={retry} />;
+  const list = buyers.state === "ready" ? buyers.value : [];
+  const out = list.filter(gotOut).length;
+  return (
+    <div className="card answer">
+      <h2>
+        {coin.buyers.toLocaleString("en")} accounts bought {coin.code}. {buyers.state === "ready" && <span className="back">{out.toLocaleString("en")} got their money back so far.</span>}
+      </h2>
+      <div className="crowd">
+        {list.length ? (
+          <Crowd buyers={list} label={`${list.length} dots, one for each account that bought ${coin.code}. ${out} got their money back.`} picked={you?.account} onPick={setYou} drain="now" />
+        ) : (
+          <canvas aria-hidden className="crowd-wait" />
+        )}
+      </div>
+      <div className="answer-foot">
+        <p role="status">
+          {you
+            ? `You’d have paid ${formatXlm(you.paid)} XLM and got ${you.back ? `${formatXlm(you.back)} XLM` : "nothing"} back so far.`
+            : "Each dot is a real buyer. Tap one to see how it went for them."}
+        </p>
+        <button type="button" className="button" disabled={!list.length} onClick={() => setYou(list[Math.floor(Math.random() * list.length)])}>
+          {you ? "Be someone else" : "Pick one for me"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /** Someone tells you about a coin, and the extension answers. Any message works, not only ours. */
 export function Message() {
   const [text, setText] = useState(EXAMPLE);
-  const [editing, setEditing] = useState(false);
-  const [answered, setAnswered] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [open, setOpen] = useState<Mention>();
-  const badges = useRef<HTMLHeadingElement>(null);
+  const bubble = useRef<HTMLParagraphElement>(null);
   const found = useMemo(() => mentions(text), [text]);
-
-  useEffect(() => {
-    const t = setTimeout(() => setAnswered(true), PAUSE_MS);
-    return () => clearTimeout(t);
-  }, []);
+  const measured = found.map((m) => findSnapshot(m.asset, DATA)).find((s) => s);
 
   const read = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const next = String(new FormData(e.currentTarget).get("message")).trim();
-    setText(next || EXAMPLE);
-    setEditing(false);
+    if (!next) return;
+    setText(next);
     setOpen(undefined);
+    e.currentTarget.reset();
   };
   const close = () => {
     setOpen(undefined);
-    badges.current?.querySelector("button")?.focus();
+    bubble.current?.querySelector("button")?.focus();
   };
 
   let from = 0;
   return (
-    <>
-      <p className="message-from">{text === EXAMPLE ? "Say someone sends you this" : "Your message"}</p>
-      <h1 className={text.length > 90 || /\S{25}/.test(text) ? "message message-long" : "message"} ref={badges}>
-        {found.map((m) => {
-          const before = text.slice(from, m.end);
-          from = m.end;
-          return (
-            <Fragment key={assetKey(m.asset)}>
-              {before}{" "}
-              <span className={answered ? "answer-in" : "answer-wait"}>
-                <Badge {...m} open={open?.asset === m.asset} onOpen={() => (open?.asset === m.asset ? close() : setOpen(m))} />
-              </span>
-            </Fragment>
-          );
-        })}
-        {text.slice(from)}
-      </h1>
-
-      <div className="message-side stack stack-l">
-        <p className="lead" role="status">
-          {found.length
-            ? "Who Got Out is a browser extension. It spots Stellar coins in whatever you’re reading, and tells you what happened to the people who bought first."
-            : "No Stellar coin in that message. A name alone only works for coins we’ve counted, because anyone can reuse a name. Try a coin’s full id (CODE:ISSUER) or a link to it."}
-        </p>
-        {editing ? (
-          <form className="stack wide" onSubmit={read}>
-            <label htmlFor="message">Paste a message, a link or a coin’s id</label>
-            <textarea id="message" name="message" rows={4} defaultValue={text === EXAMPLE ? "" : text} autoFocus spellCheck={false} />
-            <button type="submit" className="button primary">
-              Read it
-            </button>
-          </form>
-        ) : (
-          <div className="row">
-            <a href="#extension" className="button primary">
-              Get the extension
-            </a>
-            <button type="button" className="button primary" onClick={() => setEditing(true)}>
-              Try your own message
-            </button>
-          </div>
-        )}
-        <p className="small">What you paste stays on this device. Only a coin’s public id is ever looked up.</p>
+    <section className="split hero">
+      <div className="stack stack-l words">
+        <h1 className="headline">
+          <span>Someone says buy. </span>
+          <span>See who got out.</span>
+        </h1>
+        <p className="lead">A browser extension that spots Stellar coins in whatever you’re reading, and shows you what happened to the people who bought first.</p>
+        <div className="row">
+          <a href="#extension" className="button primary">
+            Get the extension
+          </a>
+          <a href="#ask" className="button">
+            Ask them to buy it back
+          </a>
+        </div>
       </div>
 
-      {open && (
-        <section className="panel message-panel" aria-label={`Who Got Out: ${open.asset.code}`}>
-          <div className="panel-bar">
-            <span className="small">The extension’s panel</span>
-            <button type="button" className="button" onClick={close}>
-              Close
-            </button>
-          </div>
-          <CoinDetails key={assetKey(open.asset)} asset={open.asset} named={open.named} data={DATA} contract={CONTRACT} site="" heading="h2" />
-        </section>
-      )}
-    </>
+      <div className="chat">
+        <p className="bubble" ref={bubble}>
+          {found.map((m) => {
+            const before = text.slice(from, m.end);
+            from = m.end;
+            return (
+              <Fragment key={assetKey(m.asset)}>
+                {before} <Badge {...m} open={open?.asset === m.asset} onOpen={() => (open?.asset === m.asset ? close() : setOpen(m))} />
+              </Fragment>
+            );
+          })}
+          {text.slice(from)}
+        </p>
+
+        {open ? (
+          <section className="panel card" aria-label={`Who Got Out: ${open.asset.code}`}>
+            <div className="panel-bar">
+              <span className="small">The extension’s panel</span>
+              <button type="button" className="button" onClick={close}>
+                Close
+              </button>
+            </div>
+            <CoinDetails key={assetKey(open.asset)} asset={open.asset} named={open.named} data={DATA} contract={CONTRACT} site="" heading="h2" />
+          </section>
+        ) : (
+          measured && <Answer key={measured.entry} coin={measured} />
+        )}
+        <p role="status" className={found.length ? "sr-only" : "card"}>
+          {found.length
+            ? `${found.length} ${found.length === 1 ? "coin" : "coins"} found`
+            : "No Stellar coin in that message. A name alone only works for coins we’ve counted, because anyone can reuse a name. Try a coin’s full id (CODE:ISSUER) or a link to it."}
+        </p>
+
+        <form className="composer" onSubmit={read}>
+          <input name="message" aria-label="Paste a message you got" placeholder="Paste a message you got" autoComplete="off" spellCheck={false} />
+          <button type="submit" className="button primary">
+            Read it
+          </button>
+        </form>
+        <p className="small">What you paste stays on this device. Only a coin’s public id is ever looked up.</p>
+      </div>
+    </section>
   );
 }

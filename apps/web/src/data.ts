@@ -12,6 +12,8 @@ export const DATA: CoinData = {
   known: known as KnownCoin[],
   buyers: async (coin) => readBuyers(await files[`../../../data/buyers/${buyerFile(coin)}`]!()),
 };
+/** The coin the front page is about: real, and its crowd fits a phone. */
+export const GREENLIGHT = DATA.snapshots.find((s) => s.code === "GREENLIGHT") ?? DATA.snapshots[0]!;
 /** A test coin with 40 buyers, one of whom spoke. Made by scripts/example.ts. */
 export const EXAMPLE = {
   code: example.code,

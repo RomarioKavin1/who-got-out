@@ -8,26 +8,25 @@ const FIRST_PAGE = "https://stellar.expert/explorer/public/asset/GREENLIGHT-GBYA
 
 export function GetExtension() {
   return (
-    <section className="page-grid section">
-      <div className="left stack stack-l" id="extension" tabIndex={-1}>
-        <h2 className="title">Take it with you</h2>
-        <p className="lead">On every page you open, beside every Stellar coin, before you pay.</p>
+    <section className="section split">
+      <div className="stack stack-l words" id="extension" tabIndex={-1}>
+        <h2 className="title">Have it answer everywhere you read.</h2>
+        <p className="lead">It reads pages on your own device and never sends their text or address anywhere. You can switch it off for any website.</p>
         <a href="/who-got-out-extension.zip" download className="button primary">
           Download the extension
         </a>
         <p className="small">For Chrome, Brave or Edge on a computer. It isn’t in a browser store yet, so you add it by hand.</p>
       </div>
-      <div className="right stack stack-l">
-        <ol className="steps">
-          {STEPS.map((s) => (
-            <li key={s}>{s}</li>
-          ))}
-        </ol>
-        <p>
-          Then <a href={FIRST_PAGE} target="_blank" rel="noreferrer">open a page about GREENLIGHT</a> and look for the badge.
-        </p>
-        <p>It reads pages on your own device and never sends their text or address anywhere. You can switch it off for any website.</p>
-      </div>
+      <ol className="steps">
+        {STEPS.map((s) => (
+          <li key={s}>{s}</li>
+        ))}
+        <li>
+          <span>
+            <a href={FIRST_PAGE} target="_blank" rel="noreferrer">Open a page about GREENLIGHT</a> and look for the badge.
+          </span>
+        </li>
+      </ol>
     </section>
   );
 }

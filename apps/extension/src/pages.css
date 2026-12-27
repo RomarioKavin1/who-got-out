@@ -6,13 +6,20 @@
   max-height: 600px;
 }
 .frame {
-  padding: calc(var(--space) * 2);
+  padding: 1.25rem;
 }
 .frame-foot {
   margin-top: calc(var(--space) * 3);
 }
-.coin {
+/* A coin, and what happened to its buyers. */
+.button.coin {
   display: grid;
+  gap: 0.15rem;
   width: 100%;
+  padding: 0.75rem 1.1rem;
+  border-radius: 1.1rem;
   text-align: start;
+}
+.coin .small {
+  font-weight: 400;
 }

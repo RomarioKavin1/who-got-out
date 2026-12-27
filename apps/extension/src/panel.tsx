@@ -32,7 +32,7 @@ function Panel() {
   return (
     <div className="frame" ref={box}>
       <div className="panel-bar">
-        <span className="small">Who Got Out</span>
+        <strong>Who Got Out</strong>
         <button type="button" className="button" ref={closeButton} onClick={() => void tell({ type: "panel-close" })}>
           Close
         </button>

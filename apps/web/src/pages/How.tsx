@@ -1,7 +1,15 @@
 import { formatXlm, MIN_PAID } from "@who-got-out/core";
 import { useEffect } from "react";
-import { useLocation } from "react-router";
+import { Link, useLocation } from "react-router";
 import { BUYBACK, DATA, testnetContract } from "../data.ts";
+
+const SECTIONS = [
+  ["money", "The money figures"],
+  ["voices", "The voices"],
+  ["buyback", "“Would you buy it back?”"],
+  ["limits", "What voices can’t do"],
+  ["coins", "How we chose the coins"],
+] as const;
 
 export function How() {
   const { hash } = useLocation();
@@ -9,11 +17,19 @@ export function How() {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
   }, [hash]);
   return (
-    <div className="stack stack-l reading">
+    <div className="how">
       <title>How it works · Who Got Out</title>
-      <h1>How it works</h1>
+      <nav aria-label="On this page" className="how-nav">
+        <h1>How it works</h1>
+        {SECTIONS.map(([id, name]) => (
+          <Link key={id} to={`#${id}`}>
+            {name}
+          </Link>
+        ))}
+      </nav>
+      <div className="how-text">
 
-      <section className="stack">
+      <section className="stack" id="money">
         <h2>The money figures</h2>
         <p>
           Every trade on Stellar's exchange is public. For each account that bought a coin with XLM, we add up what it paid and what it got back by selling. If an
@@ -21,11 +37,11 @@ export function How() {
         </p>
         <p>
           Stellar's public data goes back about a year. The figures don't cover trades for anything other than XLM, private deals, or coins sent as gifts. A buyer who still holds the coin counts as not having got money
-          back yet. A seller can also buy their own coin, which makes the total paid look bigger than what other people lost.
+          back yet. We say an account got its money back once 99% or more of it came back. A seller can also buy their own coin, which makes the total paid look bigger than what other people lost.
         </p>
       </section>
 
-      <section className="stack">
+      <section className="stack" id="voices">
         <h2>The voices</h2>
         <p>
           We publish a fingerprint of each coin's buyer list in <a href={testnetContract()}>a contract on Stellar</a>. The contract has no owner. Anyone can publish a
@@ -59,7 +75,7 @@ export function How() {
           a buyer list, so your browser rebuilds it from the coin's public trades before it says they bought.
         </p>
         <p>What it can't do:</p>
-        <ul className="stack">
+        <ul className="stack list">
           <li>If the seller answers from another account, they keep the difference between what you paid and what they locked. You could still lose that much.</li>
           <li>Nothing is promised until you've handed the coins over. A few issuers can take coins back from your account. If they do that before you hand the coins over, you'd have none to give.</li>
           <li>Some coins can't be used: ones where the issuer approves every holder, or where the issuer's account is gone.</li>
@@ -68,9 +84,9 @@ export function How() {
         </ul>
       </section>
 
-      <section className="stack">
+      <section className="stack" id="limits">
         <h2>What voices can't do</h2>
-        <ul className="stack">
+        <ul className="stack list">
           <li>Joining is public. A coin's issuer can see who joined, just not who said what.</li>
           <li>If only a few have joined, a voice is easier to guess. If a whole group says the same thing, you know what each of them said. Joining and speaking minutes apart is a clue too.</li>
           <li>
@@ -93,6 +109,7 @@ export function How() {
         </p>
         <p>You can look up any other coin on Stellar. If it has up to 3,000 trades for XLM, your browser counts them on the spot.</p>
       </section>
+      </div>
     </div>
   );
 }

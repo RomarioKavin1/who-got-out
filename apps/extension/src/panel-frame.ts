@@ -27,7 +27,7 @@ export function openPanel(asset: Asset, anchor: HTMLElement, byName: boolean) {
   src.search = new URLSearchParams({ coin: `${asset.code}-${asset.issuer}`, ...(byName && { named: "1" }) }).toString();
   frame.src = src.href;
   frame.title = `Who Got Out: ${asset.code}`;
-  frame.style.cssText = "display: block; width: 100%; height: 100%; border: 0; outline: 2px solid #1b1030; color-scheme: normal;";
+  frame.style.cssText = "display: block; width: 100%; height: 100%; border: 1.5px solid #14131a; border-radius: 20px; box-sizing: border-box; background: #fff; color-scheme: normal;";
   root.append(frame);
   document.documentElement.append(host);
   host.showPopover();
@@ -49,7 +49,7 @@ export function openPanel(asset: Asset, anchor: HTMLElement, byName: boolean) {
   const onMessage = (m: PanelMessage) => {
     if (m.type === "panel-close") close?.();
     else if (m.type === "panel-height") {
-      height = m.height;
+      height = m.height + 3; // and its border
       position();
     }
   };

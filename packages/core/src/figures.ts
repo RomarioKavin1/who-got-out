@@ -31,6 +31,8 @@ export interface Figures {
 }
 
 export const isUnderTen = (b: Pick<Buyer, "paid" | "back">) => b.back * 10n < b.paid;
+/** Got their money back, give or take 1% lost to rounding and the exchange's spread. */
+export const gotOut = (b: Pick<Buyer, "paid" | "back">) => b.back * 100n >= b.paid * 99n;
 
 /**
  * Totals per account. Accounts that never bought are sellers, not buyers.
