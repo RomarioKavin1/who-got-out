@@ -14,7 +14,7 @@ export function Coin() {
       <div className="stack">
         <h1>That isn't a Stellar coin</h1>
         <p>A coin's address needs its code and its issuer, and the issuer's address here is incomplete or mistyped.</p>
-        <Link to="/">Look up another coin</Link>
+        <Link to="/coins">Look up another coin</Link>
       </div>
     );
   }

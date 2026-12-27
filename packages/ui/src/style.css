@@ -154,7 +154,8 @@ summary {
   cursor: default;
 }
 
-input:not([type="radio"], [type="checkbox"]) {
+input:not([type="radio"], [type="checkbox"]),
+textarea {
   width: 100%;
   min-width: 0;
   font: inherit;
@@ -205,7 +206,7 @@ input:is([type="radio"], [type="checkbox"]) {
   cursor: pointer;
   touch-action: manipulation;
 }
-.crowd-key .back {
+.back {
   color: var(--back);
 }
 
@@ -241,4 +242,33 @@ input:is([type="radio"], [type="checkbox"]) {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* The extension's panel and popup, and the same panel on the website's front page. */
+.panel {
+  --crowd-height: 15rem;
+  --text-m: 1rem;
+  --text-l: 1.25rem;
+  --text-xl: 1.75rem;
+  --gap: 1.5rem;
+  font-size: var(--text-m);
+}
+.panel .coin-name {
+  font-size: var(--text-xl);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+.panel .crowd-notes {
+  display: grid;
+  grid-template-columns: none;
+  gap: var(--space);
+}
+.panel :is(.stack, .crowd-notes) > * {
+  grid-column: auto;
+}
+.panel-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: calc(var(--space) * 1.5);
 }

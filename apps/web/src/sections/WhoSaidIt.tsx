@@ -11,12 +11,12 @@ const suspects = new Set(buyers.filter((b) => isUnderTen(b) === voice.underTen).
 export function WhoSaidIt() {
   const [guess, setGuess] = useState<Buyer>();
   return (
-    <>
-      <div className="section left stack stack-l">
+    <section className="page-grid section">
+      <div className="left stack stack-l">
         <h2 className="quote">“{STATEMENTS[voice.statement].replace("'", "’")}”</h2>
-        <p className="lead">One of these buyers said that. Tap the one you think it was.</p>
+        <p className="lead">One of these {buyers.length} buyers of a test coin said that. Tap the one you think it was.</p>
       </div>
-      <div className="section voice-crowd crowd">
+      <div className="voice-crowd crowd">
         <Crowd
           buyers={buyers}
           solid={suspects}
@@ -43,6 +43,6 @@ export function WhoSaidIt() {
         </Link>
         <p className="small">This crowd is a test: {buyers.length} accounts we made on Stellar's test network. The voice and its proof are real.</p>
       </div>
-    </>
+    </section>
   );
 }

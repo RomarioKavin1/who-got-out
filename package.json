@@ -10,7 +10,7 @@
     "apps/*"
   ],
   "scripts": {
-    "start": "npm run build -w @who-got-out/extension && npm run build -w @who-got-out/web && npm run preview -w @who-got-out/web -- --port 5173 --strictPort",
+    "start": "npm run build -w @who-got-out/web && npm run preview -w @who-got-out/web -- --port 5173 --strictPort",
     "dev": "npm run dev -w @who-got-out/web -- --port 5173 --strictPort",
     "demo": "tsx scripts/demo.ts",
     "typecheck": "tsc -b",

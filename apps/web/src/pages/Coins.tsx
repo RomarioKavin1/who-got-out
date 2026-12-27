@@ -1,6 +1,7 @@
 import { assetKey, formatShare, formatXlm, snapshotTotals } from "@who-got-out/core";
 import { Link } from "react-router";
 import { ACCOUNTS, DATA } from "../data.ts";
+import { Search } from "../sections/Search.tsx";
 
 const coins = DATA.snapshots.map((s) => ({ ...s, totals: snapshotTotals(s) }));
 const paid = coins.reduce((n, c) => n + c.totals.paid, 0n);
@@ -21,6 +22,10 @@ export function Coins() {
         </p>
         <p>Anyone can give a coin any name. A company's name on a coin doesn't mean the company has anything to do with it.</p>
       </div>
+      <section className="reading stack">
+        <h2>Look up any other coin</h2>
+        <Search />
+      </section>
       <div className="table-scroll wide" tabIndex={0} role="region" aria-label="Coins">
         <table className="coins">
           <thead>

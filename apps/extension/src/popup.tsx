@@ -1,9 +1,9 @@
 import { type Asset, assetKey, fetchIssued, shortAddress } from "@who-got-out/core";
-import { messageOf } from "@who-got-out/ui";
+import { CoinDetails, messageOf } from "@who-got-out/ui";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { CoinDetails } from "./CoinDetails.tsx";
 import { MEASURED, SITE } from "./config.ts";
+import { CONTRACT, DATA } from "./data.ts";
 import { type PageAnswer, type PageRequest, PAUSED, pausedHosts } from "./messages.ts";
 
 type PageState = { state: "asking" } | { state: "unreadable" } | { state: "ready"; page: PageAnswer };
@@ -27,12 +27,12 @@ function Popup() {
   if (open) {
     return (
       <div className="frame">
-        <div className="frame-bar">
+        <div className="panel-bar">
           <button type="button" className="button" onClick={() => setOpen(null)}>
             Back
           </button>
         </div>
-        <CoinDetails asset={open} />
+        <CoinDetails asset={open} data={DATA} contract={CONTRACT} site={SITE} />
       </div>
     );
   }

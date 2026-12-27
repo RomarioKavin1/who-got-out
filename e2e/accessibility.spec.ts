@@ -18,7 +18,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 }
 
 test("a coin can be looked up with the keyboard alone", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/coins");
   await page.getByLabel("Look up a coin").focus();
   await page.keyboard.type(`${coins[0]!.code}:${coins[0]!.issuer}`);
   await page.keyboard.press("Enter");

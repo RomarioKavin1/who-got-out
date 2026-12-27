@@ -1,7 +1,9 @@
 import { parseAsset } from "@who-got-out/core";
 import { useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
-import { CoinDetails } from "./CoinDetails.tsx";
+import { CoinDetails } from "@who-got-out/ui";
+import { SITE } from "./config.ts";
+import { CONTRACT, DATA } from "./data.ts";
 import type { PanelMessage } from "./messages.ts";
 
 const query = new URLSearchParams(location.search);
@@ -29,13 +31,13 @@ function Panel() {
   }, []);
   return (
     <div className="frame" ref={box}>
-      <div className="frame-bar">
+      <div className="panel-bar">
         <span className="small">Who Got Out</span>
         <button type="button" className="button" ref={closeButton} onClick={() => void tell({ type: "panel-close" })}>
           Close
         </button>
       </div>
-      {asset ? <CoinDetails asset={asset} named={query.has("named")} /> : <p>That isn't a Stellar coin.</p>}
+      {asset ? <CoinDetails asset={asset} named={query.has("named")} data={DATA} contract={CONTRACT} site={SITE} /> : <p>That isn't a Stellar coin.</p>}
     </div>
   );
 }

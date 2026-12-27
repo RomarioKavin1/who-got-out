@@ -4,7 +4,18 @@
   "private": true,
   "type": "module",
   "license": "MIT",
-  "scripts": { "build": "tsx build.ts" },
-  "dependencies": { "@who-got-out/core": "0.1.0", "@who-got-out/ui": "0.1.0", "react": "^19.3.1", "react-dom": "^19.3.1" },
-  "devDependencies": { "@types/chrome": "^0.1.0", "esbuild": "^0.28.2" }
+  "scripts": {
+    "build": "tsx build.ts"
+  },
+  "dependencies": {
+    "@who-got-out/core": "0.1.0",
+    "@who-got-out/ui": "0.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.0",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4"
+  }
 }

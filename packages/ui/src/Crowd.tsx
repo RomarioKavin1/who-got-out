@@ -10,8 +10,9 @@ interface CrowdProps {
   solid?: ReadonlySet<string>;
   picked?: string;
   onPick?: (b: Buyer) => void;
-  /** Start with everyone's money in place, then let it drain to what came back. */
-  drain?: boolean;
+  /** Start with everyone's money in place, then let it drain to what came back: "now", or "wait" for later. */
+  drain?: "now" | "wait";
+  onDrained?: () => void;
 }
 
 const DRAIN_MS = 2200;
@@ -19,11 +20,14 @@ const HOLD_MS = 500;
 const easeOut = (t: number) => 1 - (1 - t) ** 4;
 
 /** One circle per buyer. */
-export function Crowd({ buyers, label, solid, picked, onPick, drain }: CrowdProps) {
+export function Crowd({ buyers, label, solid, picked, onPick, drain, onDrained }: CrowdProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const spots = useMemo(() => (size.width ? arrange(buyers, size.width, size.height) : []), [buyers, size]);
-  const drained = useRef(!drain);
+  /** How far the money has drained, 0 to 1. Kept here so picking someone doesn't start it over. */
+  const progress = useRef(drain ? 0 : 1);
+  const done = useRef(onDrained);
+  done.current = onDrained;
 
   useEffect(() => {
     const watch = new ResizeObserver(([e]) => {
@@ -37,20 +41,18 @@ export function Crowd({ buyers, label, solid, picked, onPick, drain }: CrowdProp
   useEffect(() => {
     const el = canvas.current!;
     if (!spots.length) return;
-    const paint = (progress: number) => draw(el, size, spots, { solid, picked, progress });
-    if (drained.current || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      drained.current = true;
-      return paint(1);
-    }
-    paint(0);
+    const paint = () => draw(el, size, spots, { solid, picked, progress: progress.current });
+    paint();
+    if (drain === "wait" || progress.current === 1) return;
     let frame = 0;
     let start: number | undefined;
     const step = (now: number) => {
-      start ??= now + HOLD_MS;
-      const t = Math.min(1, Math.max(0, (now - start) / DRAIN_MS));
-      paint(t);
-      if (t < 1) frame = requestAnimationFrame(step);
-      else drained.current = true;
+      start ??= now - progress.current * DRAIN_MS + (progress.current ? 0 : HOLD_MS);
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      progress.current = still ? 1 : Math.min(1, Math.max(0, (now - start) / DRAIN_MS));
+      paint();
+      if (progress.current < 1) frame = requestAnimationFrame(step);
+      else done.current?.();
     };
     // Not until it's in view, or nobody sees it happen.
     const seen = new IntersectionObserver(([e]) => {
@@ -63,7 +65,7 @@ export function Crowd({ buyers, label, solid, picked, onPick, drain }: CrowdProp
       seen.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [spots, size, solid, picked]);
+  }, [spots, size, solid, picked, drain]);
 
   return (
     <canvas
@@ -133,7 +135,7 @@ export function BuyerCrowd({ buyers, code }: { buyers: readonly Buyer[]; code: s
   const next = () => setPicked(byPaid[(picked ? byPaid.indexOf(picked) + 1 : 0) % byPaid.length]);
   return (
     <div className="crowd">
-      <Crowd buyers={buyers} label={`${buyers.length} circles, one for each account that bought ${code}. ${buyers.filter(isUnderTen).length} of them are empty or nearly empty.`} picked={picked?.account} onPick={setPicked} drain />
+      <Crowd buyers={buyers} label={`${buyers.length} circles, one for each account that bought ${code}. ${buyers.filter(isUnderTen).length} of them are empty or nearly empty.`} picked={picked?.account} onPick={setPicked} drain="now" />
       <div className="crowd-notes">
         <p className="crowd-key">
           Each circle is one account that bought. Bigger circles paid more. The <strong className="back">blue</strong> is what they got back.

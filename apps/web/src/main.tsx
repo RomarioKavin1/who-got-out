@@ -17,6 +17,7 @@ createRoot(document.getElementById("root")!).render(
           Who Got Out
         </Link>
         <nav className="row">
+          <Link to="/#extension">Extension</Link>
           <NavLink to="/try">Be a buyer</NavLink>
           <NavLink to="/coins">Coins</NavLink>
           <NavLink to="/how">How it works</NavLink>

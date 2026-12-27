@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { unzipSync } from "fflate";
 import coins from "../data/coins.json" with { type: "json" };
 
 const small = [...coins].sort((a, b) => a.trades - b.trades)[0]!;
@@ -8,16 +10,52 @@ test.beforeEach(({ page }) => {
   page.on("pageerror", (e) => expect.soft(e.message, "error on the page").toBe(""));
 });
 
-test("home shows a real crowd, and what happened to each buyer", async ({ page }) => {
+test("the front page answers a message the way the extension does", async ({ page }) => {
+  await page.goto("/");
+  const badge = page.getByRole("button", { name: /^A coin named GREENLIGHT: 337 buyers got/ });
+  await badge.click();
+  const panel = page.getByRole("region", { name: "Who Got Out: GREENLIGHT" });
+  await expect(panel.getByRole("heading", { name: /337 accounts bought/ })).toBeVisible();
+  await expect(panel.getByRole("heading", { name: "What verified buyers say" })).toBeVisible();
+  await panel.getByRole("button", { name: "Close" }).click();
+  await expect(panel).toBeHidden();
+  await expect(badge).toBeFocused();
+});
+
+test("the front page reads whatever you paste", async ({ page }) => {
+  await page.goto("/");
+  const say = async (text: string) => {
+    await page.getByRole("button", { name: "Try your own message" }).click();
+    await page.getByLabel("Paste a message").fill(text);
+    await page.getByRole("button", { name: "Read it" }).click();
+  };
+  await say(`Look at https://stellar.expert/explorer/public/asset/${USDC}-1 and $${small.code} today`);
+  await expect(page.getByRole("button", { name: "USDC: Listed by circle.com" })).toBeVisible();
+  await expect(page.getByRole("button", { name: new RegExp(`${small.code}: ${small.buyers.toLocaleString("en")} buyers? got`) })).toBeVisible();
+  await say("Lunch at one?");
+  await expect(page.getByText("No Stellar coin in that message", { exact: false })).toBeVisible();
+});
+
+test("you pick a buyer before you learn what they got back", async ({ page }) => {
   await page.goto("/");
   const crowd = page.getByRole("img", { name: /accounts? that bought GREENLIGHT/ });
-  await expect(crowd).toBeVisible();
+  await expect(crowd).toHaveAccessibleName(/All are full/);
+  await crowd.scrollIntoViewIfNeeded();
   const box = (await crowd.boundingBox())!;
   await crowd.click({ position: { x: box.width / 2, y: box.height / 2 } });
-  await expect(page.getByRole("status").filter({ hasText: /paid [\d,.]+ XLM and got/ })).toBeVisible();
+  await expect(page.getByText(/^You’d have paid [\d,.]+ XLM/)).toBeVisible();
+  await expect(page.getByText(/^You’d have got (nothing|[\d,.]+ XLM) back/)).toBeVisible();
   // The same without a mouse.
-  await page.getByRole("button", { name: "Next buyer" }).press("Enter");
-  await expect(page.getByRole("status").filter({ hasText: /paid [\d,.]+ XLM and got/ })).toBeVisible();
+  await page.getByRole("button", { name: "Be someone else" }).press("Enter");
+  await expect(page.getByText(/^You’d have got (nothing|[\d,.]+ XLM) back/)).toBeVisible();
+});
+
+test("the extension can be downloaded from the site", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Get the extension" }).click();
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Download the extension" }).click()]);
+  const files = Object.keys(unzipSync(new Uint8Array(readFileSync(await download.path()))));
+  expect(files).toEqual(expect.arrayContaining(["who-got-out/manifest.json", "who-got-out/content.js", "who-got-out/panel.html"]));
 });
 
 test("nobody can work out who spoke", async ({ page }) => {
@@ -41,7 +79,7 @@ test("the coin list leads to a coin", async ({ page }) => {
 
 test("search understands ids, links and names, and explains itself otherwise", async ({ page }) => {
   const search = async (text: string) => {
-    await page.goto("/");
+    await page.goto("/coins");
     await page.getByLabel("Look up a coin").fill(text);
     await page.getByRole("button", { name: "Look up" }).click();
   };

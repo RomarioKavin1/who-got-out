@@ -1,6 +1,7 @@
 // Builds the extension into dist/, ready for "Load unpacked". SITE_URL is where its links lead.
-import { cpSync, mkdirSync, rmSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { build, type BuildOptions } from "esbuild";
+import { zipSync } from "fflate";
 import { badgeText, type KnownCoin, type Snapshot, snapshotReport } from "@who-got-out/core";
 import coins from "../../data/coins.json" with { type: "json" };
 import known from "../../data/known.json" with { type: "json" };
@@ -40,4 +41,9 @@ await Promise.all([
   build({ ...shared, entryPoints: ["src/background.ts", "src/panel.tsx", "src/popup.tsx"], format: "esm", splitting: true, jsx: "automatic" }),
   build({ ...shared, entryPoints: [{ in: "src/pages.css", out: "style" }], loader: { ".woff2": "file" }, assetNames: "[name]" }),
 ]);
+
+// The same folder as one file, for the website's download link.
+const files = readdirSync("dist", { recursive: true, withFileTypes: true }).filter((f) => f.isFile());
+const inZip = (f: (typeof files)[number]) => `who-got-out/${`${f.parentPath}/${f.name}`.replaceAll("\\", "/").replace(/^dist\//, "")}`;
+writeFileSync("../web/public/who-got-out-extension.zip", zipSync(Object.fromEntries(files.map((f) => [inZip(f), new Uint8Array(readFileSync(`${f.parentPath}/${f.name}`))]))));
 console.log(`Built apps/extension/dist, linking to ${site}`);
