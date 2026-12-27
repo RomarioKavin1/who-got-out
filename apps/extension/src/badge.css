@@ -9,7 +9,7 @@ button {
   all: unset;
   cursor: pointer;
   display: inline-block;
-  max-width: min(100%, 40ch);
+  max-width: min(100%, 60ch);
   padding: 0 0.5em;
   border: 1px solid var(--line);
   border-radius: var(--radius);

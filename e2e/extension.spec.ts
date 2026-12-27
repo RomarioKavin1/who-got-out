@@ -47,7 +47,7 @@ const panelFrame = (page: Page) => page.frames().find((f) => f.url().includes("p
 test("badges a coin with its figures and leaves the page's own text alone", async ({ show }) => {
   const page = await show(`<p id="p">Buy <b>now</b>: ${ID} is live</p>`);
   await expect(page.locator(BADGE)).toHaveCount(1);
-  expect(await badgeNames(page)).toEqual([expect.stringMatching(/GoogleSummit: \d+ bought, [\d.]+% back/)]);
+  expect(await badgeNames(page)).toEqual([expect.stringMatching(/GoogleSummit: \d+ buyers got [\d.]+% of their money back/)]);
   expect(await page.locator("#p").evaluate((p) => p.childNodes.length)).toBe(4); // three before, plus the badge
   expect(await page.locator("#p").evaluate((p) => p.childNodes[2]!.nodeValue)).toBe(`: ${ID} is live`);
 });
@@ -98,7 +98,7 @@ test("a click outside closes the details; a click on a badge inside a link doesn
 test("recognises a coin's own website", async ({ show }) => {
   const page = await show("<h1>The future of money</h1>", `https://www.${measured.profile.homeDomain}/`);
   await expect(page.locator("[data-who-got-out=corner]")).toBeVisible();
-  expect(await badgeNames(page)).toEqual([expect.stringMatching(/GoogleSummit: \d+ bought/)]);
+  expect(await badgeNames(page)).toEqual([expect.stringMatching(/GoogleSummit: \d+ buyers got/)]);
 });
 
 test("recognises a new coin's website from the coin list it publishes", async ({ context, show }) => {

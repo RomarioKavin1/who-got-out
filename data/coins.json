@@ -4,43 +4,43 @@
   "issuer": "GACOGM2AFHVX7FDLHB6VNU5TRRQENTOUTNW7NDOC3DGQ5CT73G43MUQG",
   "range": {
    "from": 66031781,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-16T19:43:42Z",
-  "until": "2026-12-26T20:15:00Z",
-  "buyers": 1295,
-  "underTen": 1229,
-  "trades": 2515,
-  "paid": "8242500865254",
-  "back": "103228186474",
-  "received": "8242500865254",
+  "until": "2026-12-26T21:53:26Z",
+  "buyers": 1307,
+  "underTen": 1240,
+  "trades": 2790,
+  "paid": "8275790614994",
+  "back": "112192727626",
+  "received": "8275790614994",
   "topSeller": {
    "account": "GDGPPV5XBGD7EAXZBZNVYB4PL4ZHHHRITS27SK4ES7TOKX6WF77W5XMK",
    "received": "8090172122683"
   },
   "profile": {
-   "holders": 1484,
+   "holders": 1488,
    "homeDomain": "gesara-nesara.org",
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "5d08f09240b7f654694b53c6c58417a923472bd748e06ac9816d453491b6d002"
+  "entry": "4ddf0cd3991a40ef54dda3036fd294c627762d2aeafb971b3f3d41e1b21a3bb2"
  },
  {
   "code": "XLM2000",
   "issuer": "GAB4CLTVSCNZA56LPMIL2CCU55BS6KCQIG6JWRIMHTTN3BREI6NQULW3",
   "range": {
    "from": 65892007,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-08T17:34:41Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 1279,
   "underTen": 1203,
-  "trades": 4221,
-  "paid": "4198248535336",
-  "back": "194323202660",
-  "received": "4198248535336",
+  "trades": 4257,
+  "paid": "4199169753777",
+  "back": "195242419870",
+  "received": "4199169753777",
   "topSeller": {
    "account": "GAO43GH7SHZLK4WT2VOM5BMO3G4LMV5UX7ZTJ4XRAUOYM5BS76SZJOA7",
    "received": "3822683239437"
@@ -51,23 +51,23 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": null,
-  "entry": "0d7f49b18bc0b1bed43426d2829241857650d3b07dd5adf1e980b17e5f06d2f8"
+  "entry": "326f52e0cbd73ad2414ed926990d12319660520e2c12462b9db6b8fb0f233346"
  },
  {
   "code": "XRP10000",
   "issuer": "GAB4CLTVSCNZA56LPMIL2CCU55BS6KCQIG6JWRIMHTTN3BREI6NQULW3",
   "range": {
    "from": 65891997,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-08T17:33:51Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 1269,
   "underTen": 1217,
-  "trades": 4236,
-  "paid": "4558914740938",
+  "trades": 4254,
+  "paid": "4559277491076",
   "back": "101361981765",
-  "received": "4558914740938",
+  "received": "4559277491076",
   "topSeller": {
    "account": "GAO43GH7SHZLK4WT2VOM5BMO3G4LMV5UX7ZTJ4XRAUOYM5BS76SZJOA7",
    "received": "4328718092700"
@@ -78,23 +78,23 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": null,
-  "entry": "dea40057f2699a552e339c13f8c6698a711a9213b09a51566f185ec7e4811afd"
+  "entry": "cecd330832faaa3016093bf503b8c9f50305de936035d63dc01126f1a285ad05"
  },
  {
   "code": "NEWQFS",
   "issuer": "GAILN7ZQOLC233QPXCDDMMEWWFKWSUF3TE3PEUM7BDQXKPCMYSVDD2RN",
   "range": {
    "from": 65806676,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-03T17:38:24Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 1255,
   "underTen": 1165,
-  "trades": 3444,
-  "paid": "8348073080758",
-  "back": "157365693944",
-  "received": "8348073080758",
+  "trades": 3446,
+  "paid": "8348200264499",
+  "back": "157262703844",
+  "received": "8348200264499",
   "topSeller": {
    "account": "GDPSR4CYYSI2IDX4WPXGBIUZAVTU3YSLZBRKXRR3Z6OETZTLDI3P7Q2G",
    "received": "8060275181333"
@@ -105,44 +105,44 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "2e49f46b6edf8321e560ca46916b74e8a080873a01a2d01eb87d3de14cdbf194"
+  "entry": "6fc3e25ab3dcbe29e7ef58f5b7bc721ecdf706ff523670da6d9cd31e14f458d7"
  },
  {
   "code": "SFORCE",
   "issuer": "GDOVSJFE2JNNEW5GLUCKNDQPP2WBTYHRULAFNAWDXQC4MBDYWBVK6EKA",
   "range": {
    "from": 65888473,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-08T12:40:09Z",
-  "until": "2026-12-26T20:15:00Z",
-  "buyers": 1086,
-  "underTen": 1037,
-  "trades": 2386,
-  "paid": "12400415812894",
-  "back": "182122195175",
-  "received": "12400415812894",
+  "until": "2026-12-26T21:53:26Z",
+  "buyers": 1089,
+  "underTen": 1040,
+  "trades": 2402,
+  "paid": "12444268624393",
+  "back": "182128521049",
+  "received": "12444268624393",
   "topSeller": {
    "account": "GASZK2HOMNP6RGHQ2FTJS3QR5YCDQI2Y4FU37WO4SUDNBZA6OLKDXBBD",
-   "received": "12218273617719"
+   "received": "12262120103344"
   },
   "profile": {
-   "holders": 1281,
+   "holders": 1283,
    "homeDomain": "sforcerail.com",
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "048e5cf6b1ce519a8a3bb156c5a611621a69008b7890c4eb9427cb1592e536c7"
+  "entry": "7b81f6c854afd53ddf0ffd9af35c33c3253b8dab7184b07976de2b99896de19c"
  },
  {
   "code": "GoogleSummit",
   "issuer": "GDGEWBPMPQTRAKMD4V4SOK3XZNIUGC5BYKFDKF73QSDAPPEMF72NCIP5",
   "range": {
    "from": 65961267,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-12T17:46:56Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 984,
   "underTen": 967,
   "trades": 1300,
@@ -159,17 +159,17 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "95d28e84d62f36332c4054e4482841a74a20f48910545b0d017ae855e03c64ca"
+  "entry": "4f573c12e2d91560c0a6c7c0fb409e0aa8e86911e50a90d39bf960786f8ae50c"
  },
  {
   "code": "GoogleRise",
   "issuer": "GBIF32OWADSPDN7O63RHYYVW5DMDZ4YWH5I2DPRLW5VAQMLMZWQJDCCE",
   "range": {
    "from": 66046981,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-17T16:50:33Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 931,
   "underTen": 916,
   "trades": 1182,
@@ -186,17 +186,17 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "7ee6613a52f3bc7c463ef87eb26078c50d69b56958218bdb3fc743dcd799b1f0"
+  "entry": "b06b93ae610311d7cd4945e7166fbcbacfe7a53180b0378c53642916a84a3f47"
  },
  {
   "code": "GoogleRemote",
   "issuer": "GA4MXYXQ7Q36ZEIG4CEH475XDSM3R4FIBOOULQ3FZMHQFQEFYTLZ433Z",
   "range": {
    "from": 65858930,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-06T18:18:27Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 928,
   "underTen": 908,
   "trades": 1276,
@@ -213,17 +213,17 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": null,
-  "entry": "95d4cd0ee31359268bd69e3d74921afa00507d2458b8406425ed29b61a97b18e"
+  "entry": "72155f6f790dfb9532bfbd7fe4348a3b6a296ddc86c4a4b5fa877dcbe7d9989a"
  },
  {
   "code": "GoogleBed",
   "issuer": "GA4EDDAMQNL52TJW4VOHZO2JD3DRYY4J343GPB3ER4IMFBKHHA7ZKGH2",
   "range": {
    "from": 65755407,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-11-30T18:25:40Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 926,
   "underTen": 897,
   "trades": 1327,
@@ -240,17 +240,17 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "82235a8b9e7838d819901f63637f45d220330e69a5de042a99ee71f8bdf3da42"
+  "entry": "2d0191e78f616685be74a8ae5442fb22c6707116147f9a124fa03c348a3116f5"
  },
  {
   "code": "GoogleBridge",
   "issuer": "GAK4MRTIR4WNVOG7NFLF3XQ2VV2JBT2GU22C5IBU662IDHQPKB2C6OTI",
   "range": {
    "from": 65910273,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-09T18:57:02Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 923,
   "underTen": 911,
   "trades": 1176,
@@ -267,17 +267,17 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": false,
-  "entry": "cd1060794c1e552356faaba104042a08ed3835d50707bcd117ba22aa74d9469d"
+  "entry": "a3d56e1e404f4d345924695d19b79fd27b30d5fbc7163cd6b6add617a7b760cb"
  },
  {
   "code": "GQuantum",
   "issuer": "GD25IRVH2QQOUKJPY6MYQH6ZNZDVPFJOR2CXEDL5F2676VHQHIG5A2PC",
   "range": {
    "from": 65806800,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-03T17:48:44Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 866,
   "underTen": 850,
   "trades": 1153,
@@ -294,17 +294,17 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": null,
-  "entry": "ff5e8f9569e611cac0b5b64d73bec9e5d77ea0d26a5d4526621871b4e8b8c6bb"
+  "entry": "c1e4019a60c8310bb91e834e43a9a9dcb4ae367d308fe9dac4df7648ca2dd076"
  },
  {
   "code": "GoogleFund",
   "issuer": "GA445XKMOHHVGJX75KJNTURXRYWW4NYRSJ3NBQOT3KILYEWRXVABXM2E",
   "range": {
    "from": 66102205,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-20T21:33:26Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 842,
   "underTen": 824,
   "trades": 1038,
@@ -321,44 +321,17 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "4e1651714ee2601fb2cd436d983edaf6e2f3cbab5295c0c99066d42641acfea6"
- },
- {
-  "code": "AlphabetQ",
-  "issuer": "GDAZDZUCL3R6JCBHQMTIOAFELQVBLR6ZYCN5IHRBD4DKVBBDAL3UKFG3",
-  "range": {
-   "from": 65565398,
-   "to": 66204927
-  },
-  "since": "2026-11-19T18:30:33Z",
-  "until": "2026-12-26T20:15:00Z",
-  "buyers": 826,
-  "underTen": 809,
-  "trades": 1162,
-  "paid": "4375335052371",
-  "back": "10164238717",
-  "received": "4375335052371",
-  "topSeller": {
-   "account": "GDGRFNUP7U6Z3CE45HWR2ASXBMD4KB5OUSIAUFLEWMXO67444RUKIGWS",
-   "received": "4352098750161"
-  },
-  "profile": {
-   "holders": 1328,
-   "homeDomain": "googlq.org",
-   "issuerPower": "could turn on freezing"
-  },
-  "domainConfirmed": null,
-  "entry": "7b5596ceffcd03211210f0c759b612dae5edcd63f36813636981e60c66f77642"
+  "entry": "98a530dafd3d90c0345cfe5da4f26803cb7215d3f59bd5c1c7009c57d9df4bbe"
  },
  {
   "code": "GoogleUltra",
   "issuer": "GCMKCLTY2ROGDQVYZ2CT4HRSURJYIQUQUHBMEV24HQ5P3Y3OGPFX3NS2",
   "range": {
    "from": 66153604,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-23T20:57:16Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 790,
   "underTen": 780,
   "trades": 1033,
@@ -375,17 +348,17 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "b4a22fd6a2466d25ef95ec6c61b4675f8181a63dfcb26e7fb0ef7375eed12d79"
+  "entry": "21e7a3de8883810f2bedfa31deec98dc30097f1924f5cf0ad1f49bf8d1d1845b"
  },
  {
   "code": "NEWFLIP",
   "issuer": "GCXNOUSWZJADFLTRZ5TVIOSPF72ZNMJSJFIZ3267CZA4XJY6XUYZFLIP",
   "range": {
    "from": 65738255,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-11-29T18:36:11Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 552,
   "underTen": 513,
   "trades": 956,
@@ -402,17 +375,17 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "34916f81874924e3caf9b8a783e636795046a51af57c8ad4f7b2c692f9629c24"
+  "entry": "f649b8a961655e387b10065973fe5698dcc57ec26d0dd849c5f59dff268980ac"
  },
  {
   "code": "HOPE",
   "issuer": "GDTBHEVEFTA4SNSN6DKMUE62VMRJWJAI2OJ2JAGXKVJSUP6OV5CQHOPE",
   "range": {
    "from": 65963581,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-12T20:59:46Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 518,
   "underTen": 471,
   "trades": 1100,
@@ -429,26 +402,26 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "791dacaf852bb04292d5ee3e7e4844ef8e784ff9a0e315173e8beecd4d72a9a0"
+  "entry": "dcd10bada3fa969604ddc9d1a02ba1ffd1c2afaebbe0ef6750d9467466cc02c9"
  },
  {
   "code": "NEWQXRP",
   "issuer": "GCTL7R3DGJUKIET6W7PU5JI7VECZ6ATYKMC3GNI4STRPHI5VUETCQXRP",
   "range": {
    "from": 65853338,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-06T10:27:25Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 492,
   "underTen": 461,
-  "trades": 819,
-  "paid": "1381849731213",
+  "trades": 820,
+  "paid": "1381849741213",
   "back": "93576045056",
-  "received": "1381849731213",
+  "received": "1381849741213",
   "topSeller": {
    "account": "GAUVNCUTKG52LTSUSTFB6HHXFFSI74TEVQ3IGSQKTMDDJEKYFHOTXY4G",
-   "received": "1266321288949"
+   "received": "1266321298949"
   },
   "profile": {
    "holders": 534,
@@ -456,17 +429,17 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "a730ee2c6663d1099ad54951f67fbd0ab2574380a172eaf08d9ab9aa5b9f9f48"
+  "entry": "550cad16e59b0f74da4219abbacf545bb26b2a44977d3e40c98befe2a1dfd121"
  },
  {
   "code": "NEWEURO",
   "issuer": "GARPG6VXDO35AI2GZ6B3H4GHEGS4TBJGG25RJSCH5ETEJAF3KJXEEURO",
   "range": {
    "from": 66050970,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-17T22:23:04Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 471,
   "underTen": 441,
   "trades": 808,
@@ -478,22 +451,22 @@
    "received": "1004743501110"
   },
   "profile": {
-   "holders": 572,
+   "holders": 573,
    "homeDomain": "new-euro.org",
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "aa9d9d0e49353ae7b702e3c9b2c83ef914114c4b8cb525a4fd436141cb40ddc0"
+  "entry": "95893da4d199a4ec897c10f4bd4919e3f5471b15917ba2413f0c0163f4989d31"
  },
  {
   "code": "ANWFI",
   "issuer": "GDL2SW75SO24Z6N2LJBNEB3BBV5MC6PD5P4K4A4XLKMFDS4JRHEJANWF",
   "range": {
    "from": 65841278,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-05T17:42:17Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 460,
   "underTen": 443,
   "trades": 663,
@@ -510,44 +483,44 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "62ae5f504350ae5863d97a52326c292dc7eb7b4045228e42ced415b75033d8d2"
+  "entry": "d846302c97c79ab5e6f24e6e10c2d3c9415e72ca4b0521975d103c8225f59f29"
  },
  {
   "code": "JFK",
   "issuer": "GCXHVYU4UPGR4G2CALB2F3B5RK6IVAPSJKALBAOEUJBSTI64NMOSYXMH",
   "range": {
    "from": 65893804,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-08T20:04:27Z",
-  "until": "2026-12-26T20:15:00Z",
-  "buyers": 442,
-  "underTen": 438,
-  "trades": 660,
-  "paid": "1965001078652",
+  "until": "2026-12-26T21:53:26Z",
+  "buyers": 443,
+  "underTen": 439,
+  "trades": 663,
+  "paid": "1966131078652",
   "back": "6335675287",
-  "received": "1965001078652",
+  "received": "1966131078652",
   "topSeller": {
    "account": "GBLNHTFO4FAWUTGEZQVCBN5GPVXHKERTNTSFVGRWQVLSD3UJQE5EUZ23",
-   "received": "1958665403365"
+   "received": "1959795403365"
   },
   "profile": {
-   "holders": 491,
+   "holders": 492,
    "homeDomain": "jfk-freedom.com",
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "3b1449770e541dfbe093b33d11e8d6daddbe8a78b4b90450baf7b211b22b4dde"
+  "entry": "102f8fa82c22ebaa8afae9a447435f45af45aec30cbe57cc445cb0183a404434"
  },
  {
   "code": "XMAS",
   "issuer": "GA6L2VXB5POIXM4DARBZ3TCQT6YZBADJLLQIQOKAFCWXZCDM5FHYXMAS",
   "range": {
    "from": 65993686,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-14T14:48:44Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 441,
   "underTen": 430,
   "trades": 639,
@@ -564,17 +537,17 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "0f65789a8638be7c2c9da6224de5f6c6693d0cac7a2cd239a35029713f462913"
+  "entry": "2e96b079b7c23edb3cd0896170115c05526c97d25f8fd3d41690d56a7a9db2e5"
  },
  {
   "code": "XLMREFUND",
   "issuer": "GDXECIWJY2KOOU5FABYZZK33FKW3PLGLCNQMDUF3XZOEEBCV4N5QM4IP",
   "range": {
    "from": 65688531,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-11-26T21:32:04Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 371,
   "underTen": 344,
   "trades": 847,
@@ -591,44 +564,44 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "6305378c7e5a21a98caa64bbd3ae162b5a4174c089ff4c5873a08c10274b4adf"
+  "entry": "2dbfaf43da979048e19d5771c020e92fcc694dee5386bfa200a1666d1b56c524"
  },
  {
   "code": "WLFIFLIP",
   "issuer": "GBEO43CAAGXV7NH5U2TL64XEG43BJERAYXZUHA2RCHT2I3DD7XSRFLIP",
   "range": {
    "from": 66147883,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-23T13:00:26Z",
-  "until": "2026-12-26T20:15:00Z",
-  "buyers": 355,
-  "underTen": 355,
-  "trades": 607,
-  "paid": "2113653723266",
+  "until": "2026-12-26T21:53:26Z",
+  "buyers": 356,
+  "underTen": 356,
+  "trades": 609,
+  "paid": "2114673723266",
   "back": "0",
-  "received": "2113653723266",
+  "received": "2114673723266",
   "topSeller": {
    "account": "GDAB7KUCXTDRTHFCPGYAEC5XG6YNYVTHQ35FSUGVAYQUMJY3GAC2FLIP",
-   "received": "2113653723266"
+   "received": "2114673723266"
   },
   "profile": {
-   "holders": 422,
+   "holders": 423,
    "homeDomain": "wlfi-flip.com",
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "7f2f8d2c73265e1623294643c5cfe9dc3d6268d95c6a74d310f034b0fc736860"
+  "entry": "9adf6b00e893604eefc765ec5b3b008c0f19b255a58ac11deddc20d8eaacfd8c"
  },
  {
   "code": "GREENLIGHT",
   "issuer": "GBYADV6UIZCFKRIY2WBNRYQXVPB77WDXW7N6L7ADKVYSPMA357VTGXLM",
   "range": {
    "from": 66139316,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-23T01:06:26Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 337,
   "underTen": 332,
   "trades": 455,
@@ -640,22 +613,22 @@
    "received": "1086506577726"
   },
   "profile": {
-   "holders": 376,
+   "holders": 377,
    "homeDomain": "stellar-green.org",
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "80b33393a3ce2f8077e030327cc915b5fdb3f11094834d2f63483ecbb49305ee"
+  "entry": "7b524de16293db96d77657776d0c756142785d0392775aaa1e16dc7c35699c7d"
  },
  {
   "code": "QUANTUMERA",
   "issuer": "GAPXFWAJGRQB4IFU2MYE63BSMDQYMYYJHYAABJQ762NYCOTBNP34XDI5",
   "range": {
    "from": 65943462,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-11T17:03:04Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 330,
   "underTen": 317,
   "trades": 557,
@@ -672,17 +645,17 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "1ed73d16c3a77cf1e9fce30788edaf5d0c0e75c0fdbbe5748a0476fa0e03fe42"
+  "entry": "3c11b80674d48b8ef3948f396d6b88cfde74073dc787062e386118280e080940"
  },
  {
   "code": "NEWZERO",
   "issuer": "GB4SHJ6NFSV6XFNKZDOJPTM75IXYPM5JV7M4YKBGYJNPEXSWD4ZVZERO",
   "range": {
    "from": 65894204,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-08T20:37:48Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 319,
   "underTen": 305,
   "trades": 552,
@@ -699,23 +672,23 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "14998ad19aa56e24e1455560a078d7154bddcc5bca0bdb0f7abfa6c51e4ef7fd"
+  "entry": "1c8c53d6a3e75bec111995f38d218501640d838a652383c402a8aabfc94467de"
  },
  {
   "code": "RIPPLEBONDS",
   "issuer": "GD2HNUNDWLFXA55TSTYA2VDHZSE4AY5OBQ6XCP6WIRCTICJVMEUMPEWJ",
   "range": {
    "from": 65904676,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-09T11:10:34Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 316,
-  "underTen": 295,
-  "trades": 659,
-  "paid": "1961528548312",
-  "back": "12378379426",
-  "received": "1961528548312",
+  "underTen": 293,
+  "trades": 662,
+  "paid": "1961819343723",
+  "back": "12632205063",
+  "received": "1961819343723",
   "topSeller": {
    "account": "GDOSPR6UDLRF2JUIUH75LFLFWQUWTILWQZLXVMYMDF2MYGXT55AKGGPQ",
    "received": "1929093232881"
@@ -726,17 +699,17 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "e45ab1c868f1a93b8bc8c59a6c6c45143068b75bd9ef9f0d1caaf794df87b1ff"
+  "entry": "38b8f065889715b52e45f7aa8b988e81d22a17227635d050066816a1052a7525"
  },
  {
   "code": "XRPLEND",
   "issuer": "GCLBBERMEF44WAPDEEU4XU6F6GT5QCW6U53M2BHQ4WCFNCMFJSLSDXRP",
   "range": {
    "from": 66016583,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-15T22:36:59Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 304,
   "underTen": 301,
   "trades": 466,
@@ -748,82 +721,82 @@
    "received": "2000000000000"
   },
   "profile": {
-   "holders": 365,
+   "holders": 366,
    "homeDomain": "xrplend.org",
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "f9d72f93d5fe7eab0962555ffd1e87eb65a2ecdd4a21e8189097cd8b6ac191c3"
+  "entry": "e30115a10231ff20e7a84805d6107315908c04f8d1fd1a396603819f9d8a6f4f"
  },
  {
   "code": "MJSTELLAR",
   "issuer": "GAY5FWI5KGVOK2I5V4NWFU4PIA7W3YXMZ77A4FNSVPJ3TQYCPX6HUHDL",
   "range": {
    "from": 65843172,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-05T20:20:09Z",
-  "until": "2026-12-26T20:15:00Z",
-  "buyers": 287,
+  "until": "2026-12-26T21:53:26Z",
+  "buyers": 288,
   "underTen": 267,
-  "trades": 1013,
-  "paid": "5526355662744",
-  "back": "49871690616",
-  "received": "5526355662744",
+  "trades": 1024,
+  "paid": "5529632888613",
+  "back": "53148916485",
+  "received": "5529632888613",
   "topSeller": {
    "account": "GBEFNGM5LACSFDGL7GJORZM5QPCRI4CFZQDL3LLTIN7Z47UB3W6YDEQJ",
    "received": "5476442122400"
   },
   "profile": {
-   "holders": 329,
+   "holders": 330,
    "homeDomain": "mjstellar.org",
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "71597c56b672d4f6d71e7f2ddface9be180020afed1d738d5d881797000dae56"
+  "entry": "67164a380fbfa72ae52defa8755a394f3221d76d4c8f6cc3da13c61d68715cc5"
  },
  {
   "code": "QFSVAULT",
   "issuer": "GAUSZACPZETLLBU23F33VBSVUVOKUJK6T36XIOA5KEEIAUMKKWGRXQFS",
   "range": {
    "from": 65895207,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-08T22:01:25Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 285,
-  "underTen": 256,
-  "trades": 630,
-  "paid": "3706045886547",
-  "back": "99582916595",
-  "received": "3706045886547",
+  "underTen": 255,
+  "trades": 638,
+  "paid": "3717437561747",
+  "back": "110974591795",
+  "received": "3717437561747",
   "topSeller": {
    "account": "GDNVKLJBPJ6W3UKIZN3NUEJRYJUBUEMACX6OU5X2DE4QLT2JKTKABXWJ",
    "received": "3606462969952"
   },
   "profile": {
-   "holders": 410,
+   "holders": 409,
    "homeDomain": "qfsvaults.org",
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "4c29cb98039677f41ca8ec9740a2d7c7807009d71902ea8261b38b2c4c592aa7"
+  "entry": "65e6123911f6cdd8cb50d728e60df1765a7cbaf5f36ff1bd3dad53e29a87e143"
  },
  {
   "code": "WLFIGIFT",
   "issuer": "GBPHZO4YCZNLGZCWVBXGTJLTRMABCRGRMW74PBGSAMOMIIQP7ZVDGIFT",
   "range": {
    "from": 65964281,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-12T21:58:08Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 281,
   "underTen": 260,
-  "trades": 601,
-  "paid": "1976839313685",
+  "trades": 603,
+  "paid": "1977071304624",
   "back": "33763111704",
-  "received": "1976839313685",
+  "received": "1977071304624",
   "topSeller": {
    "account": "GAU44L42TP34XMGOCSTA5N47CXFDM6G6IJNVDTYQDG5VINV7FT3EGIFT",
    "received": "1938546372651"
@@ -834,17 +807,17 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "67af5c3bba925a079b0aef8cc42bb82ee53d9c26a918176121edc32d252e0c22"
+  "entry": "75b3588d729cb22e38e98680226ecbb3084a0bbc6eb2598f44bfcd92482277c9"
  },
  {
   "code": "FINALE",
   "issuer": "GCSHV2G6MWHIYW2TYMGVVDV63GECYH36GU4JJCCXHY7XP5I24BNHEMQZ",
   "range": {
    "from": 65875793,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-07T18:13:48Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 278,
   "underTen": 249,
   "trades": 648,
@@ -861,17 +834,17 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "c6f5c995d2811118feceff3e36bef0d2ef73ca4a161623c6073376587f8a4735"
+  "entry": "d7677fe47e7dc80070f93be063190ac7cb7a22daa52b733e44c0d685e342efd1"
  },
  {
   "code": "BRICSPAY",
   "issuer": "GA3THRQMNW3US7C2TRGVZTFC2BGL6DXOC2CO7IXAIRBQY5Y3VOOABPAY",
   "range": {
    "from": 65777741,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-02T01:26:57Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 268,
   "underTen": 225,
   "trades": 525,
@@ -888,26 +861,26 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "1852f226044806c732f9e64b4e6e10472912c2b0616311b749807afdb4f87b7c"
+  "entry": "f234d8d381d8deb2c8a00a97fdcf9419397b562d419d04fbe9d160f9f0c28518"
  },
  {
   "code": "MINIQVAULT",
   "issuer": "GB75KOWASMERH6AGJYJ62KY4ZXKUIMW2D4HJXYO2E6VTXINIBWOLXMQV",
   "range": {
    "from": 66154900,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-23T22:45:17Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 259,
   "underTen": 259,
-  "trades": 337,
-  "paid": "655820592560",
+  "trades": 338,
+  "paid": "656320592560",
   "back": "0",
-  "received": "655820592560",
+  "received": "656320592560",
   "topSeller": {
    "account": "GA5CPAH445T6MVQW5R7ASFDRWX53DPOPYDQYYJWAPF6X5O4UBLEBZVV6",
-   "received": "655820592560"
+   "received": "656320592560"
   },
   "profile": {
    "holders": 320,
@@ -915,44 +888,44 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "ff03b0ef981478986afd0e09c60e6f0cbfb5c9040d20185212ced1063b93b5e4"
+  "entry": "59439d1327439aa91f328dd5bf5ef25583f95e947ff2662b57ecb77088d0a350"
  },
  {
   "code": "QSBFLIP",
   "issuer": "GCWOSXJAUY4TC4QWO5K4IYTLUKNIXOMJYUGIFALW56H77NU2PCFUFLIP",
   "range": {
    "from": 66009021,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-15T12:06:45Z",
-  "until": "2026-12-26T20:15:00Z",
-  "buyers": 234,
-  "underTen": 225,
-  "trades": 475,
-  "paid": "3647688013799",
+  "until": "2026-12-26T21:53:26Z",
+  "buyers": 235,
+  "underTen": 226,
+  "trades": 476,
+  "paid": "3648688013799",
   "back": "12289696320",
-  "received": "3647688013799",
+  "received": "3648688013799",
   "topSeller": {
    "account": "GDTO344GXNN6U5Q75KIKM3R3GAD7R5LAQEZWJBWSRI7CCPEJRHCZYNIQ",
-   "received": "3635398317479"
+   "received": "3636398317479"
   },
   "profile": {
-   "holders": 291,
+   "holders": 292,
    "homeDomain": "qsbflip.com",
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "dcdb90bd6aed361567a8f7ff279fc75436b90ad56cc5d2c183d3a3239970588b"
+  "entry": "0f38c64679584ed42cc172487214af2a673b7f829a265b2fbfa3120493d1eca5"
  },
  {
   "code": "XXFLIP",
   "issuer": "GBNO44YXTNHSPMCY7TZBFBY3MB5RZ5QBAJFD2IGPHQCJCC7RC6XJSXLM",
   "range": {
    "from": 65992574,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-14T13:16:04Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 234,
   "underTen": 230,
   "trades": 365,
@@ -964,22 +937,22 @@
    "received": "8137338700000"
   },
   "profile": {
-   "holders": 268,
+   "holders": 269,
    "homeDomain": "xxflip.org",
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "5035696012728f7b4e3afe8528863a0ec51495460163254de9f8734f488bfe3f"
+  "entry": "ee3a6afab321707b883e06600d36490e1bf1e2f49270bd8f7a6b1a0ea7b93376"
  },
  {
   "code": "ODINSTELLAR",
   "issuer": "GDCNQ7ZXYD3BLG7BMOVTXA7QXON3CXNGDON2KIOPCHNWH5GGVIAAYVCK",
   "range": {
    "from": 65739987,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-11-29T21:00:32Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 229,
   "underTen": 228,
   "trades": 591,
@@ -996,44 +969,44 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "89b34db22886aff3a9346e68cc8b042182861ca8971111a528aa593f5c5c41de"
+  "entry": "d21c3489b5522fc8333af8f41eb406709f1a611e6ac78b098c595e7c9593c31b"
  },
  {
   "code": "APSTORM",
   "issuer": "GDCKEW7TPLVQFGCU3PJ7YSLU6RG62OZFGSW3WSFH6BHYZQQMCGPA4APS",
   "range": {
    "from": 66151382,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-23T17:52:05Z",
-  "until": "2026-12-26T20:15:00Z",
-  "buyers": 220,
-  "underTen": 220,
-  "trades": 299,
-  "paid": "417552400313",
+  "until": "2026-12-26T21:53:26Z",
+  "buyers": 222,
+  "underTen": 222,
+  "trades": 303,
+  "paid": "421322400313",
   "back": "0",
-  "received": "417552400313",
+  "received": "421322400313",
   "topSeller": {
    "account": "GD65KWDA76ORM7BRW7WC3GTVBO3QQDPZA7MN2MVLTC6Y6B5CBZSSZCTA",
-   "received": "417552400313"
+   "received": "421322400313"
   },
   "profile": {
-   "holders": 257,
+   "holders": 261,
    "homeDomain": "ap-storm.com",
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "521768bf49b7a0a4a8d357fdfa06227c23da03516137fcf01b14319800c6db51"
+  "entry": "31ab9b2fceab0cb3d5ffae2a991e36d750db633580dc43a64ef081c74d846e62"
  },
  {
   "code": "ATMTECH",
   "issuer": "GDGWLZFWBPT7BCSSSIHBOPSA6NMC3XTHVBHQD2B65NPG22KK5L5TTECH",
   "range": {
    "from": 65760220,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-01T01:06:46Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 189,
   "underTen": 187,
   "trades": 610,
@@ -1050,17 +1023,17 @@
    "issuerPower": "can freeze and take back"
   },
   "domainConfirmed": true,
-  "entry": "a1684801e17c702f8a05ce24d1b91003fe77e08f6a4a0627d8080eb9d0eec6b2"
+  "entry": "c0eec9d948bd43f6dacdcd1efb3a6b74fd07bb1659656082bc40d48324b23ed4"
  },
  {
   "code": "QUANTUMERA2",
   "issuer": "GDGND3JFZTMBRP2GGSDFZHZLG6MACRD2ZI2KTSUUVN5FCOMS2NPZX2PB",
   "range": {
    "from": 66048315,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-17T18:41:44Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 176,
   "underTen": 169,
   "trades": 300,
@@ -1077,17 +1050,17 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "0b234104580a5a9771bc44f29a06b20ef79e18c1faa684b6b8eb9e29c43aeab5"
+  "entry": "cc720ed4577ff2273e42c09d483359920e69c036a4327fc29f72638fe985750c"
  },
  {
   "code": "TMETALS",
   "issuer": "GAOE7F6N5NVOWJ7SKZ5WHAAK252AGL6JZMFO4CHLW5YLNHAEBMT45FHM",
   "range": {
    "from": 65840904,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-05T17:11:07Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 160,
   "underTen": 144,
   "trades": 401,
@@ -1104,44 +1077,44 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "2fd730495afa007cd715b0a96ac68e78cdc0ecabca0d8a276b0a0250f201ff83"
+  "entry": "25b1006672be09e0c82d373aa6287f6565c18c611adb8e8f544795b3bde6c226"
  },
  {
   "code": "ODINWIN",
   "issuer": "GATQXMZOYZ4MISDTEAPEW4WCCNZBGU6JM4XZFY5OAOBHZQMWRWKEGXTP",
   "range": {
    "from": 65944302,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-11T18:13:05Z",
-  "until": "2026-12-26T20:15:00Z",
-  "buyers": 144,
-  "underTen": 143,
-  "trades": 341,
-  "paid": "1674906856240",
+  "until": "2026-12-26T21:53:26Z",
+  "buyers": 145,
+  "underTen": 144,
+  "trades": 344,
+  "paid": "1722915356240",
   "back": "22345540",
-  "received": "1674906856240",
+  "received": "1722915356240",
   "topSeller": {
    "account": "GB6E2SGSA6BNYS7B4UYYCCCZNBUTD7CLEW6T3YYEF463N2EYTMB3YON5",
-   "received": "1674884510700"
+   "received": "1722893010700"
   },
   "profile": {
-   "holders": 174,
+   "holders": 175,
    "homeDomain": "odin-win.com",
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "4340e3fa0723c1a21eac87fd76c9d2cac24fe1940a6d289812dbb9b92df9658e"
+  "entry": "d863e78fcbb22787d80628e18f442a30596590769b1c7351413f3ee5a1081f80"
  },
  {
   "code": "SANTA",
   "issuer": "GCBE5AEAEU4VMG3S35V4FU56T55KD4YTNSLMRBJ44ZHWUOPHWIYK2L33",
   "range": {
    "from": 66153984,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-23T21:28:57Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 136,
   "underTen": 136,
   "trades": 186,
@@ -1153,22 +1126,22 @@
    "received": "507265329150"
   },
   "profile": {
-   "holders": 153,
+   "holders": 154,
    "homeDomain": "santa-operation.com",
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "80d882cc3525494f8af29f5b5e1575e5abcece74a190bb858d6b85c2853e1fb0"
+  "entry": "3bbc8c725f957c05becbbe11e961b79eb2b6d3bb37a50f426e2fad00b80ec84a"
  },
  {
   "code": "STELLARONE",
   "issuer": "GCSVTNV3JGFOXXYYUXF3NN7ZWKVPQMTDAEUMRE7ZTNBPL3CIIKUBWONE",
   "range": {
    "from": 66136922,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-22T21:46:52Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 125,
   "underTen": 125,
   "trades": 136,
@@ -1185,17 +1158,17 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "e6395f64e402c96e7d572f0d127da5d0489fe6d215f2b13aba23d8ea6813601a"
+  "entry": "dd0da128320e99ad2a6ab340f142becb58c41d6d3bb86e5888757b3ad81280b3"
  },
  {
   "code": "QWORLD",
   "issuer": "GD2BSZZBM4Z565JZ6IS3POATBPU5RDGO5AYANECHU6W2ENPZRZ7XZK2G",
   "range": {
    "from": 65980576,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-13T20:36:09Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 109,
   "underTen": 109,
   "trades": 201,
@@ -1212,17 +1185,17 @@
    "issuerPower": "can freeze and take back"
   },
   "domainConfirmed": true,
-  "entry": "a85c1f28ede36884a98c9a13d8babf7e1ca5ddf689e637e95e4ca5503012aca7"
+  "entry": "6ed71ba37ad240bcefc8f7785a57f5028ecddd4c2cc548c5558c52ebc8890ddd"
  },
  {
   "code": "WOLVIE",
   "issuer": "GBDA672C6C5AILCFICKL5HH2EXV4PAJA4FODEZN4MUTNSJPOV3DF4GFJ",
   "range": {
    "from": 65842745,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-05T19:44:33Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 108,
   "underTen": 97,
   "trades": 247,
@@ -1239,17 +1212,17 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "f00b4e9c1c111527315535250cffb0a4162b7b5076e7013a89c5d26d9d054487"
+  "entry": "396c217dc809d20b86e24ae788e2d1dbcd0c5da3bcd78d66109ede4487805342"
  },
  {
   "code": "ELVISPAY",
   "issuer": "GDF7NML5OJEQK7H4UDIZSBFJ42BLP7IFKUSLTJHRTPIIALTJ4KUVEQ27",
   "range": {
    "from": 66013498,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-15T18:19:53Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 88,
   "underTen": 86,
   "trades": 244,
@@ -1266,17 +1239,17 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "0d162d68279e83f58e88cd06fa8c9440874786d79ad07af54588138073e09f8c"
+  "entry": "62820632b9507d8dd9ab60c14f2988428a663e759900250b4bf2e199e5f4e43c"
  },
  {
   "code": "BPAY",
   "issuer": "GDXCBP23XSI5BACL5BZGTVTNLTGFDL25PQVQSLMXLARSPQYPWMZMPU5L",
   "range": {
    "from": 65774439,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-01T20:51:46Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 72,
   "underTen": 68,
   "trades": 184,
@@ -1293,17 +1266,17 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "46270d69135f19a56f92d88be8e83f62cbe1c91c46dfb1b2b87f4f810abbcf1e"
+  "entry": "a4f772329027d116b8f017a9f0b66aff7af5f62a1b044a72af3c8274e5bea622"
  },
  {
   "code": "AMIN",
   "issuer": "GC3VLIJ2P36WDCIS6EX3MZXANRO7V5LCLUAH3ZPUCTSUXWUFKHE4GAWK",
   "range": {
    "from": 66080319,
-   "to": 66204927
+   "to": 66206108
   },
   "since": "2026-12-19T15:09:21Z",
-  "until": "2026-12-26T20:15:00Z",
+  "until": "2026-12-26T21:53:26Z",
   "buyers": 53,
   "underTen": 51,
   "trades": 82,
@@ -1320,6 +1293,6 @@
    "issuerPower": "could turn on freezing"
   },
   "domainConfirmed": true,
-  "entry": "c847dfe6356043034ffc39b20f9f0cc5bed0e6f00a824495a1b730be9e927f1d"
+  "entry": "1f362e1c79decc793d63387888ff972218db3a5151270b4a74f63870972eed03"
  }
 ]

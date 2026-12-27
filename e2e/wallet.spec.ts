@@ -61,17 +61,17 @@ test("a buyer joins with a wallet, moves to another browser, and speaks", async 
   await page.getByRole("button", { name: "Join with my wallet" }).click();
   await expect(page.getByText("You're the only one in your group so far", { exact: false })).toBeVisible({ timeout: 60_000 });
   await expect(page.getByText("people could guess it was you", { exact: false })).toBeVisible();
-  await page.getByText("Keep a copy of your secret key").click();
+  await page.getByText("Keep a copy of your speaking key").click();
   const key = await page.locator("details code").innerText();
 
   const other = await (await browser.newContext({ baseURL })).newPage(); // no wallet, nothing saved
   await swap(other);
   await other.goto(url);
   await other.getByText("I joined in another browser").click();
-  await other.getByLabel("Your secret key").fill("not a key");
+  await other.getByLabel("Your speaking key").fill("not a key");
   await other.getByRole("button", { name: "Use it" }).click();
   await expect(other.getByRole("alert")).toContainText("isn't a key from this website");
-  await other.getByLabel("Your secret key").fill(key);
+  await other.getByLabel("Your speaking key").fill(key);
   await other.getByRole("button", { name: "Use it" }).click();
   await other.getByRole("button", { name: "Speak", exact: true }).click();
   await expect(other.getByText("You've spoken.", { exact: false })).toBeVisible({ timeout: 90_000 });

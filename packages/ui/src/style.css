@@ -165,3 +165,8 @@ code,
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* The one sentence to remember. */
+.key {
+  font-weight: 600;
+}

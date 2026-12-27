@@ -22,10 +22,10 @@ const texts = (r: CoinReport) => facts(r).map((f) => f.text).join("\n");
 
 describe("the badge", () => {
   it("leads with money, then a borrowed name, then who lists it", () => {
-    expect(badgeText(snapshotReport(data.snapshots[0]!, data))).toMatch(/^[\d,]+ bought, (under )?[\d.]+% back$/);
+    expect(badgeText(snapshotReport(data.snapshots[0]!, data))).toMatch(/^[\d,]+ buyers got (under )?[\d.]+% of their money back$/);
     expect(badgeText(report({ namesake: usdc }))).toBe("Not the USDC most people hold");
     expect(badgeText(report())).toBe("Listed by test.example");
-    expect(badgeText(report({ domainConfirmed: false }))).toBe("1 hold it");
+    expect(badgeText(report({ domainConfirmed: false }))).toBe("no sales for XLM in the past year");
   });
 });
 

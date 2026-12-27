@@ -1,6 +1,6 @@
 // npm run entries: rebuilds every buyer list in data/coins.json from raw mainnet trades and checks it
-// against the testnet contract. With --publish, lists that aren't there yet are published, paid by the
-// account in STELLAR_SECRET.
+// against the testnet contract. With --publish, lists that aren't there yet are published. Anyone can do
+// that, so a new test account pays, unless STELLAR_SECRET names one.
 import { Keypair } from "@stellar/stellar-sdk";
 import { buildBuyerTree, fetchTrades, type Snapshot, tally, toHex } from "../packages/core/src/index.ts";
 import { keypairSigner, VoicesClient } from "../packages/core/src/chain/index.ts";
@@ -8,9 +8,11 @@ import coins from "../data/coins.json" with { type: "json" };
 import deployment from "../deployments/testnet.json" with { type: "json" };
 
 const publish = process.argv.includes("--publish");
-if (publish && !process.env.STELLAR_SECRET) throw new Error("Set STELLAR_SECRET to a funded testnet account to publish");
-const signer = publish ? keypairSigner(Keypair.fromSecret(process.env.STELLAR_SECRET!)) : null;
 const client = new VoicesClient(deployment.contract);
+const secret = process.env.STELLAR_SECRET;
+const payer = secret ? Keypair.fromSecret(secret) : Keypair.random();
+if (publish && !secret) await client.fund(payer.publicKey());
+const signer = publish ? keypairSigner(payer) : null;
 
 const count = { matches: 0, published: 0, missing: 0, wrong: 0 };
 let sending: Promise<unknown> = Promise.resolve(); // one paying account, so one transaction at a time

@@ -2,14 +2,18 @@
 
 **See what happened to everyone who bought a Stellar coin before you, and what verified buyers say about it.**
 
-Anyone can issue a coin on Stellar and call it anything. We measured 49 recent ones where a single account took in nearly all the money: 5,732 accounts paid 16.25 million XLM, and 1.2% of it came back. That's all public, but nobody shows it at the moment someone is deciding to buy.
+Anyone can issue a coin on Stellar and call it anything. We measured 48 recent ones where, early on, a single account took in at least 90% of the money. **5,680 different accounts paid 15.8 million XLM for them, and got 1.2% of it back.** It's all public. An explorer may put a warning label on a coin, but we found nothing that shows what its buyers got back at the moment someone is deciding to buy.
 
 Who Got Out does, in two places:
 
-- **A browser extension** that finds Stellar coins on any page you visit and puts the answer beside them: `GoogleBridge: 923 bought, 0.2% back`.
+- **A browser extension** that finds Stellar coins on any page you visit and puts the answer beside them: `GREENLIGHT: 337 buyers got 0.2% of their money back`.
 - **A website** where you can look up any coin, check our figures yourself, and speak if you were a buyer.
 
-The buyers' side is the part that didn't exist. A Soroban contract lets someone **prove they really bought a coin and say what happened, without showing which buyer they are.** Someone who never bought can't join, and a real buyer doesn't have to put their account's name to a complaint.
+The buyers' side is the new part. A Soroban contract lets someone **prove they really bought a coin and say what happened, without showing which buyer they are.** It's only possible because of the BN254 and Poseidon functions Stellar added in 2026 (Protocol 25): they let the contract itself check the zero-knowledge proof.
+
+**What already exists:** Blockaid (inside LOBSTR and Varial) and StellarExpert put warning labels on coins, and other projects score them. We found none that shows what a coin's buyers paid and got back, or lets those buyers speak.
+
+**Who could use it:** a wallet or explorer can show the same line where people add a coin, and read what buyers said with [one free call](contracts/voices/README.md).
 
 ## How to run
 
@@ -22,9 +26,9 @@ npm install && npm start
 Then open <http://localhost:5173>. Good places to start:
 
 1. **[Try it on testnet](http://localhost:5173/try)** (about 2 minutes). Your browser issues a new coin, five buyers buy it, and you speak as one of them. Then try to cheat, four ways. Every step is a real testnet transaction with a link.
-2. **[GoogleBridge](http://localhost:5173/coin/GoogleBridge-GAK4MRTIR4WNVOG7NFLF3XQ2VV2JBT2GU22C5IBU662IDHQPKB2C6OTI)**, a real mainnet coin. "Check it myself" recounts its trades in your browser and compares the result with the contract.
+2. **[GREENLIGHT](http://localhost:5173/coin/GREENLIGHT-GBYADV6UIZCFKRIY2WBNRYQXVPB77WDXW7N6L7ADKVYSPMA357VTGXLM)**, a real mainnet coin. "Check it myself" recounts its trades in your browser and compares the result with the contract.
 
-**The extension:** `npm start` also builds it. In Chrome, Brave or Edge, open `chrome://extensions`, turn on Developer mode, choose *Load unpacked* and pick `apps/extension/dist`. Then visit [a coin's page on StellarExpert](https://stellar.expert/explorer/public/asset/GoogleBridge-GAK4MRTIR4WNVOG7NFLF3XQ2VV2JBT2GU22C5IBU662IDHQPKB2C6OTI).
+**The extension:** `npm start` also builds it. In Chrome, Brave or Edge, open `chrome://extensions`, turn on Developer mode, choose *Load unpacked* and pick `apps/extension/dist`. Then visit [a coin's page on StellarExpert](https://stellar.expert/explorer/public/asset/GREENLIGHT-GBYADV6UIZCFKRIY2WBNRYQXVPB77WDXW7N6L7ADKVYSPMA357VTGXLM).
 
 **In the terminal:** `npm run demo` runs the whole story on testnet in about 75 seconds and prints every transaction.
 
@@ -51,7 +55,7 @@ throwaway account ── post: Semaphore zero-knowledge proof ─────┘
 | `packages/ui` | The coin report and voices components, and the theme |
 | `apps/web`, `apps/extension` | The website and the extension |
 | `scripts` | The demo, and the scripts that measured the coins and published their lists |
-| `data` | The measured figures and widely held coins, as the scripts wrote them |
+| `data` | The measured figures and widely held coins, as the scripts wrote them. `watched.json` lists the candidates, which came from a one-off look at recent trades |
 
 ### The contract
 
@@ -89,7 +93,7 @@ It reads pages on your device. For a badge it looks up only the coin's public id
 npm test                 # shared library
 npm run test:contract    # contract, with real Semaphore proofs (needs Rust)
 npx playwright install chromium && npm run test:e2e   # website and extension in a real browser, on live networks
-npm run entries          # rebuilds all 49 buyer lists from raw trades and checks them against the contract
+npm run entries          # rebuilds all 48 buyer lists from raw trades and checks them against the contract
 ```
 
 ## What isn't finished, and what it can't do
@@ -97,10 +101,12 @@ npm run entries          # rebuilds all 49 buyer lists from raw trades and check
 - **Voices are on testnet.** The contract hasn't been audited. The money figures come from mainnet.
 - **No buyer of a real coin has spoken yet.** The voices you'll see are from test coins, and the site says so.
 - **A seller can buy their own coin from many accounts and speak as "buyers".** The money comes straight back to them, so the 40 XLM minimum doesn't stop it. It does stop anyone else from speaking for free.
+- **The total paid can include a seller's own purchases.** From public trades alone, we can't tell which accounts are theirs.
+- **A buyer list covers a fixed period.** Later buyers need a new list, and a real buyer has to sign on the test network.
 - **Privacy depends on the crowd.** Joining is public. If only a few have joined, a voice can be guessed, and the site warns about that below 10 members. The proof hides a buyer on the public ledger, not from the servers their browser talks to.
 - **Horizon keeps about a year of trades.** Older ones aren't counted, and a buyer list can't be rebuilt from Horizon once its trades are older than that.
 - **Only trades for XLM on Stellar's own exchange count.** Coins sold for USDC, privately or on Soroban exchanges aren't included. Someone still holding a coin counts as not having got money back.
-- **The 49 coins are ones that fit a rule**, listed in [How it works](http://localhost:5173/how#coins). They aren't all such coins, and an honest project could fit the rule too. Other coins are counted live if they have up to 3,000 trades.
+- **The 48 coins are ones that fit a rule**, listed in [How it works](http://localhost:5173/how#coins). They aren't all such coins, and an honest project could fit the rule too. Other coins are counted live if they have up to 3,000 trades.
 - **The extension isn't in a store**, so you load it from the folder.
 
 Who Got Out shows what happened. It doesn't say whether a coin is good, and none of this is financial advice.

@@ -29,6 +29,33 @@ The entry ids of the coins we measured are in [`data/coins.json`](../../data/coi
 
 `buildBuyerTree(asset, range, buyers)` in [`buyer-tree.ts`](../../packages/core/src/buyer-tree.ts) builds the tree, and `open` publishes its root. [`scripts/entries.ts`](../../scripts/entries.ts) is a complete example. The contract can't check trades itself, so before you trust an entry, rebuild its list and compare the id.
 
+## Let a buyer join and speak
+
+The simplest way is this repo's client. [`practice.ts`](../../packages/core/src/chain/practice.ts) shows the whole flow. In your own code:
+
+**Join.** The buyer signs `join` with the account they bought with. `path` is their path in the buyer tree, and `commitment` is a new [Semaphore v4](https://docs.semaphore.pse.dev) identity's. Keep the identity in the buyer's browser: it's their voice.
+
+**Post.** Read the group with `members` (about 100 at a time) and prove membership with Semaphore's depth-12 circuit:
+
+| | |
+|---|---|
+| Group tree | Poseidon, always 12 levels, zeros in the empty places. **Semaphore's own `Group` leaves those out, so its root gets `UnknownRoot`.** Use [`memberPath`](../../packages/core/src/chain/proof.ts) |
+| Message | `under_ten × 256 + statement` |
+| Scope | The entry id, as a number |
+| Proof | `a` and `c` are `x ‖ y`; `b` is `x1 ‖ x0 ‖ y1 ‖ y0`. 32 bytes each, big-endian |
+
+Send it from an account that has nothing to do with the buyer.
+
+## What to know before relying on it
+
+- **A voice proves a purchase, not honesty.** A seller can buy their own coin from many accounts, join with them and speak. With 4,096 accounts they could also fill a group and lock others out of that entry.
+- **A buyer can give their voice away** by joining with someone else's identity. It's still one voice.
+- **An entry covers fixed ledgers.** Later buyers need a new entry, which starts with empty groups.
+- **Storage is archived when unused.** What a call writes or needs lives 15 to 30 more days. A member's own record isn't extended by other people's posts. Archived records aren't lost and can't be recreated or reused, but someone has to pay to restore them.
+- **A proof with points that aren't on the curve** makes the call fail outright rather than return `BadProof`.
+
+Cost, measured in the test environment against the network's limit of 400 million instructions: `post` 31 million, `join` 18 million (36 million for the first in a group).
+
 ## Tree format
 
 All SHA-256, with a tag byte first so one kind of hash can't pass as another. `‖` joins bytes; numbers are big-endian.

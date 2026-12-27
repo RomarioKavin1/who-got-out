@@ -3,6 +3,7 @@ import type { Cheat, PracticeCoin, Summary, VoicesClient } from "@who-got-out/co
 import { messageOf, Problem, VoicesTable } from "@who-got-out/ui";
 import { loadChain } from "../chain.ts";
 import { useRef, useState } from "react";
+import { Link } from "react-router";
 import { CONTRACT, PROVING_FILES, testnetContract, testnetTx } from "../data.ts";
 import { StatementPicker } from "../sections/Statement.tsx";
 
@@ -16,6 +17,14 @@ const Tx = ({ hash }: { hash: string }) => (
     see it<span className="sr-only"> on the test network's explorer</span>
   </a>
 );
+
+/** What each cheat really does, since the contract's answer can be the same for two of them. */
+const CHEAT_DETAILS: Record<Cheat, string> = {
+  stranger: "An account that never bought the coin tries to join.",
+  lie: "A real buyer claims a different result from the one in the buyer list.",
+  altered: "Someone takes a buyer's proof and attaches another statement to it.",
+  twice: "The buyer who just spoke tries again, from another account.",
+};
 
 const CHEAT_LABELS: Record<Cheat, string> = {
   stranger: "Join without having bought",
@@ -108,6 +117,18 @@ export function Try() {
         )}
       </section>
 
+      {!ready && (
+        <section className="stack soft">
+          <h2>2. One buyer speaks</h2>
+          <p>You pick a buyer and what they say. The contract checks that a real buyer said it, and can't tell which.</p>
+        </section>
+      )}
+      {!ready && (
+        <section className="stack soft">
+          <h2>3. Now try to cheat</h2>
+          <p>Four ways to break the rules, and the contract's answer to each.</p>
+        </section>
+      )}
       {ready && (
         <section className="stack">
           <h2>2. One buyer speaks</h2>
@@ -152,7 +173,8 @@ export function Try() {
             {(Object.keys(CHEAT_LABELS) as Cheat[]).map((kind) => {
               const result = cheats[kind];
               return (
-                <li key={kind} className="row">
+                <li key={kind} className="stack">
+                  <p>{CHEAT_DETAILS[kind]}</p>
                   <button type="button" className="button" onClick={() => cheat(kind)} disabled={!!busy || !!result}>
                     {CHEAT_LABELS[kind]}
                   </button>
@@ -168,6 +190,12 @@ export function Try() {
               );
             })}
           </ul>
+          {Object.keys(cheats).length === Object.keys(CHEAT_LABELS).length && (
+            <p>
+              That's everything: one voice counted, and nobody can tell from the ledger whose it was. Next, <Link to="/">look up a real coin</Link> or read{" "}
+              <Link to="/how">how it works</Link>.
+            </p>
+          )}
         </section>
       )}
       {error && <Problem message={error} />}

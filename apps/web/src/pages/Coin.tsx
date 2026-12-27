@@ -2,7 +2,7 @@ import { type Asset, type CoinReport, parseAsset, type Snapshot } from "@who-got
 import { MoneyAndFacts, Problem, useCoinReport, Voices } from "@who-got-out/ui";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
-import { CONTRACT, DATA } from "../data.ts";
+import { CONTRACT, DATA, mainnetAccount } from "../data.ts";
 import { CheckOurselves } from "../sections/CheckOurselves.tsx";
 import { Speak } from "../sections/Speak.tsx";
 
@@ -29,7 +29,10 @@ function CoinPage({ asset }: { asset: Asset }) {
       <div className="stack">
         <h1>{asset.code}</h1>
         <p className="soft small">
-          Issued by <code>{asset.issuer}</code>
+          Issued by{" "}
+          <a href={mainnetAccount(asset.issuer)} target="_blank" rel="noreferrer">
+            <code>{asset.issuer}</code>
+          </a>
         </p>
       </div>
       {report.state === "loading" && <p className="soft">Reading {asset.code}'s trades from Stellar's public data…</p>}
@@ -61,7 +64,7 @@ function Measured({ snapshot }: { snapshot: Snapshot }) {
   return (
     <>
       <Voices key={spoken} contract={CONTRACT} entry={snapshot.entry}>
-        <p className="soft small">Voices are on Stellar's test network for now. The money figures are from the real one.</p>
+        <p className="soft small">Voices are on Stellar's test network for now. The money figures are from the real one. <Link to="/try">See how speaking works with a test coin</Link></p>
       </Voices>
       <Speak snapshot={snapshot} onSpoken={() => setSpoken((n) => n + 1)} />
       <CheckOurselves snapshot={snapshot} />

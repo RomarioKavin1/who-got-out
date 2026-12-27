@@ -21,7 +21,7 @@ export function How() {
         </p>
         <p>
           Stellar's public data goes back about a year. The figures don't cover trades for anything other than XLM, private deals, or coins sent as gifts. A buyer who still holds the coin counts as not having got money
-          back yet.
+          back yet. A seller can also buy their own coin, which makes the total paid look bigger than what other people lost.
         </p>
       </section>
 
@@ -37,7 +37,7 @@ export function How() {
         </p>
         <p>
           To speak, their browser makes a zero-knowledge proof: a proof that <em>someone in this group</em> says this, without revealing which one. The contract
-          checks it, and lets each buyer speak once per list.
+          checks it, and lets each buyer speak once per list. A list covers a fixed period, so later buyers need a new one.
         </p>
       </section>
 
@@ -51,6 +51,7 @@ export function How() {
             different connection for each if that matters to you.
           </li>
           <li>A seller can buy their own coin from many accounts and speak as “buyers”. The money comes straight back to them, so the {formatXlm(MIN_PAID)} XLM minimum doesn't stop it. Strangers can't do that without paying the seller.</li>
+          <li>A seller with thousands of accounts could also fill a group, which holds 4,096. And a buyer can hand their voice to someone else.</li>
           <li>Voices run on Stellar's test network, because the contract hasn't been audited. The money figures come from the real one.</li>
           <li>None of this says a coin is good or bad, and it isn't financial advice.</li>
         </ul>
@@ -60,7 +61,7 @@ export function How() {
         <h2>How we chose the coins on the front page</h2>
         <p>
           In December 2026 we looked for coins first sold on or after 24 November that had taken in at least 20,000 XLM. We kept the ones where, by the time 20
-          accounts had bought, one seller had received at least 90% of the money and at most one buyer had resold. That left these {DATA.snapshots.length}. There are surely others we missed. The rule describes how a
+          accounts had bought, one seller had received at least 90% of the money and at most one buyer had resold. That left these {DATA.snapshots.length}. The candidates came from a one-off look at recent trades, so there are surely others we missed. The rule describes how a
           coin was sold. An honest project selling its own coin can fit it too.
         </p>
         <p>You can look up any other coin on Stellar. If it has up to 3,000 trades for XLM, your browser counts them on the spot.</p>

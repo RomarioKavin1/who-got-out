@@ -2,7 +2,7 @@ import { assetKey, fetchIssued, formatShare, formatXlm, isAccount, type Asset, s
 import { messageOf } from "@who-got-out/ui";
 import { type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { DATA } from "../data.ts";
+import { ACCOUNTS, DATA } from "../data.ts";
 
 const coins = DATA.snapshots.map((s) => ({ ...s, totals: snapshotTotals(s) }));
 const paid = coins.reduce((n, c) => n + c.totals.paid, 0n);
@@ -27,12 +27,12 @@ function Search() {
     e.preventDefault();
     setMessage("");
     setSeveral([]);
-    if (!text.trim()) return;
+    if (!text.trim()) return setMessage("Type or paste a coin first.");
     try {
       const assets = await lookUp(text.trim());
       if (assets.length === 1) navigate(`/coin/${assets[0]!.code}-${assets[0]!.issuer}`);
       else if (assets.length) setSeveral(assets);
-      else setMessage("No coin found. Paste the coin's full id (CODE:ISSUER), its issuer's address, or an explorer link. Many coins share a name, so a name alone isn't enough.");
+      else setMessage("No coin found. Paste the coin's full id (CODE:ISSUER), its issuer's address, or an explorer link. Names alone only work for coins we know, because many coins share one.");
     } catch (e) {
       setMessage(messageOf(e));
     }
@@ -41,7 +41,7 @@ function Search() {
     <form className="stack wide" onSubmit={submit}>
       <label htmlFor="coin">Look up a coin</label>
       <div className="search wide">
-        <input id="coin" value={text} onChange={(e) => setText(e.target.value)} placeholder="CODE:ISSUER, or an explorer link" autoComplete="off" spellCheck={false} />
+        <input id="coin" value={text} onChange={(e) => setText(e.target.value)} placeholder="A name, an explorer link or CODE:ISSUER" autoComplete="off" spellCheck={false} />
         <button type="submit" className="button primary">
           Look up
         </button>
@@ -69,17 +69,19 @@ export function Home() {
       <title>Who Got Out</title>
       <div className="stack">
         <h1>See what happened to everyone who bought before you</h1>
-        <p>Look up a Stellar coin to see what its buyers paid and how much they got back. For the coins below, verified buyers can also say what happened.</p>
+        <p>
+          We counted {coins.length} recent Stellar coins. {ACCOUNTS.toLocaleString("en")} different accounts paid {formatXlm(paid)} XLM for them, and got{" "}
+          <strong>{formatShare(back, paid)}</strong> of it back.
+        </p>
       </div>
       <Search />
       <section className="stack wide">
-        <h2>
-          Buyers paid {formatXlm(paid)} XLM for these {coins.length} coins. {formatShare(back, paid)} came back.
-        </h2>
+        <h2>The {coins.length} coins</h2>
         <p className="soft">
-          Counted from Stellar's public trades up to {asOf}. These are coins first sold since 24 November 2026 where a single account took in nearly all the
-          money. <Link to="/how#coins">How we chose them</Link>
+          Counted from Stellar's public trades up to {asOf}. Each was first sold since 24 November 2026, and one account took in at least 90% of the early money.{" "}
+          <Link to="/how#coins">How we chose them</Link>
         </p>
+        <p className="soft">Anyone can give a coin any name. A company's name on a coin doesn't mean the company has anything to do with it.</p>
         <div className="table-scroll wide" tabIndex={0} role="region" aria-label="Coins">
           <table className="coins">
             <thead>
@@ -87,7 +89,7 @@ export function Home() {
                 <th scope="col">Coin</th>
                 <th scope="col">Buyers</th>
                 <th scope="col">XLM paid</th>
-                <th scope="col">Came back</th>
+                <th scope="col">Buyers got back</th>
               </tr>
             </thead>
             <tbody>

@@ -29,6 +29,8 @@ test("search understands ids, links and names, and explains itself otherwise", a
   await expect(page).toHaveURL(new RegExp(USDC));
   await search(`${small.code}:${small.issuer}`);
   await expect(page).toHaveURL(new RegExp(small.issuer));
+  await search("");
+  await expect(page.getByRole("status")).toContainText("Type or paste a coin first");
   await search("nothing like a coin");
   await expect(page.getByRole("status")).toContainText("No coin found");
 });
@@ -73,7 +75,7 @@ test("the visitor's browser can rebuild the buyer list and match the contract", 
 test("a visitor can make a coin, speak as a buyer, and gets refused when cheating", async ({ page }) => {
   await page.goto("/try");
   await page.getByRole("button", { name: /^Start/ }).click();
-  await expect(page.getByRole("heading", { name: "2. One buyer speaks" })).toBeVisible({ timeout: 150_000 });
+  await expect(page.getByText("Counted from those trades", { exact: false })).toBeVisible({ timeout: 150_000 });
   await page.getByLabel(/^Buyer 2/).check();
   await page.getByLabel("It wasn't what it claimed to be").check();
   await page.getByRole("button", { name: "Speak", exact: true }).click();
@@ -87,4 +89,5 @@ test("a visitor can make a coin, speak as a buyer, and gets refused when cheatin
     await page.getByRole("button", { name }).click();
     await expect(page.getByRole("listitem").filter({ hasText: name })).toContainText(reason, { timeout: 60_000 });
   }
+  await expect(page.getByRole("link", { name: "look up a real coin" })).toBeVisible();
 });

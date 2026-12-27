@@ -32,7 +32,7 @@ export function CheckOurselves({ snapshot: s }: { snapshot: Snapshot }) {
     <section className="stack">
       <h3>Don't take our word for it</h3>
       <p>
-        Your browser can count {s.code}'s {s.trades.toLocaleString("en")} trades itself, straight from Stellar's public data, and compare the result with the buyer
+        Your browser can count {s.code}'s {s.trades.toLocaleString("en")} trades for XLM itself, straight from Stellar's public data, and compare the result with the buyer
         list in <a href={testnetContract}>the contract</a>. It takes a few seconds.
       </p>
       {check.state !== "failed" && (

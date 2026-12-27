@@ -48,12 +48,12 @@ export function MoneyAndFacts({ report }: { report: CoinReport }) {
     <>
       <section className="stack" aria-label="What happened to buyers' money">
         <h2>{moneyHeadline(report)}</h2>
+        {/* First, because it's about the reader. If today's prices can't be read, leave it out. */}
+        {left.state === "loading" && <p className="soft">Checking what you'd get back today…</p>}
+        {left.state === "ready" && <p className="key">{roundTripText(report.asset.code, SPEND, left.value)}</p>}
         {moneyDetails(report).map((line) => (
           <p key={line}>{line}</p>
         ))}
-        {/* Extra, not essential: if today's prices can't be read, leave the line out. */}
-        {left.state === "loading" && <p className="soft">Checking what you'd get back today…</p>}
-        {left.state === "ready" && <p>{roundTripText(report.asset.code, SPEND, left.value)}</p>}
       </section>
       <section className="stack">
         <h3>About this coin</h3>
@@ -124,7 +124,7 @@ export function Voices({ contract, entry, children }: { contract: string; entry:
         (voices.value && total(voices.value) > 0 ? (
           <VoicesTable {...voices.value} />
         ) : (
-          <p>No buyer has spoken yet.</p>
+          <p>Nobody has spoken yet. This part is still being tried out on Stellar's test network, so silence here says nothing good or bad about the coin.</p>
         ))}
       {children}
     </section>

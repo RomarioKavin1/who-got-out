@@ -10,18 +10,19 @@ const date = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "
 export function badgeText(r: CoinReport): string {
   if (r.money.state === "counted") {
     const { buyers, paid, back } = r.money.totals;
-    return `${count(buyers)} bought, ${formatShare(back, paid)} back`;
+    return `${count(buyers)} ${buyers === 1 ? "buyer" : "buyers"} got ${formatShare(back, paid)} of their money back`;
   }
   if (r.namesake) return `Not the ${r.namesake.code} most people hold`;
   if (r.domainConfirmed && r.profile.homeDomain) return `Listed by ${r.profile.homeDomain}`;
-  return `${count(r.profile.holders)} hold it`;
+  // Not the number of holders: beside a coin, that would read as a recommendation.
+  return r.money.state === "no-trades" ? "no sales for XLM in the past year" : "too many trades to count";
 }
 
 export function moneyHeadline(r: CoinReport): string {
   if (r.money.state === "no-trades") return `Nobody has bought ${r.asset.code} with XLM in the past year.`;
   if (r.money.state === "too-many") return `${r.asset.code} has too many trades to add up here.`;
   const { buyers, paid, back } = r.money.totals;
-  return `${count(buyers)} ${buyers === 1 ? "account" : "accounts"} bought. ${formatShare(back, paid)} of the money came back.`;
+  return `${count(buyers)} ${buyers === 1 ? "account" : "accounts"} bought. They got ${formatShare(back, paid)} of their money back.`;
 }
 
 export function moneyDetails(r: CoinReport): string[] {

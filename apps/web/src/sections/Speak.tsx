@@ -80,7 +80,7 @@ export function Speak({ snapshot: s, onSpoken }: { snapshot: Snapshot; onSpoken:
         await client.send(client.join(entry, buyer, path, identity.commitment), await walletSigner(buyer.account, client.network.passphrase));
       } catch (e) {
         if (e instanceof Refusal && e.reason === "AlreadyJoined") {
-          throw new Error("This account has already joined from another browser. To speak here, use the secret key you kept from there.");
+          throw new Error("This account has already joined from another browser. To speak here, use the speaking key you kept from there.");
         }
         throw e;
       }
@@ -129,6 +129,9 @@ export function Speak({ snapshot: s, onSpoken }: { snapshot: Snapshot; onSpoken:
               ? "This browser remembers you for this coin. Carry on where you left off."
               : "You can say what happened. Everyone will see it came from a real buyer, and nothing on the public ledger will show which one."}
           </p>
+          {!stored?.joined && (
+            <p className="soft small">You'll be asked to sign one transaction on Stellar's test network. It's free, and it can't touch your real XLM or coins.</p>
+          )}
           <button type="button" className="button" onClick={start} disabled={!!busy}>
             {busy ?? (stored?.joined ? "Continue" : "Connect my wallet")}
           </button>
@@ -185,10 +188,10 @@ export function Speak({ snapshot: s, onSpoken }: { snapshot: Snapshot; onSpoken:
             {busy ?? "Speak"}
           </button>
           <details>
-            <summary>Keep a copy of your secret key</summary>
+            <summary>Keep a copy of your speaking key</summary>
             <div className="stack">
               <p>
-                It's the only way to speak from another browser, or after clearing this one. Anyone who has it can speak in your place, and can tell that it was you.
+                It's the only way to speak from another browser, or after clearing this one. Anyone who has it can speak in your place, and can tell that it was you. It has nothing to do with your wallet's secret key.
               </p>
               <code>{toBackup(step.id)}</code>
             </div>
@@ -220,9 +223,10 @@ function Restore({ onRestore, disabled }: { onRestore: (text: string) => void; d
           onRestore(text);
         }}
       >
-        <label htmlFor="secret-key">Your secret key</label>
+        <label htmlFor="speaking-key">Your speaking key</label>
+        <p className="soft small">It starts with “under10:” or “10plus:”. Never enter your wallet's secret key or recovery phrase here, or on any website.</p>
         <div className="search">
-          <input id="secret-key" value={text} onChange={(e) => setText(e.target.value)} autoComplete="off" spellCheck={false} />
+          <input id="speaking-key" value={text} onChange={(e) => setText(e.target.value)} autoComplete="off" spellCheck={false} />
           <button type="submit" className="button" disabled={disabled}>
             Use it
           </button>

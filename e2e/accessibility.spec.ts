@@ -9,7 +9,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     test(`${path.split("-")[0]} has no accessibility problems in ${colorScheme} mode`, async ({ browser, baseURL }) => {
       const page = await (await browser.newContext({ colorScheme, baseURL, viewport: { width: 375, height: 800 } })).newPage();
       await page.goto(path);
-      if (path === coin) await expect(page.getByText("No buyer has spoken yet.")).toBeVisible();
+      if (path === coin) await expect(page.getByText("Nobody has spoken yet.", { exact: false })).toBeVisible();
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`)).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "fits a phone").toBe(true);
