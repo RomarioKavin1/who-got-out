@@ -26,6 +26,8 @@ export function Speak({ snapshot: s, onSpoken }: { snapshot: Snapshot; onSpoken:
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [statement, setStatement] = useState<Statement>(1);
+  /** They know they could be recognised, and want to speak anyway. */
+  const [exposed, setExposed] = useState(false);
   const entry = fromHex(s.entry);
 
   const run = (label: string, work: () => Promise<Step>) => async () => {
@@ -105,7 +107,7 @@ export function Speak({ snapshot: s, onSpoken }: { snapshot: Snapshot; onSpoken:
       const members = await client.members(entry, id.underTen);
       const proof = await proveVoice(Identity.import(id.secret), members, { entry, underTen: id.underTen, statement }, PROVING_FILES);
       setBusy("Sending it from a new account…");
-      // A brand-new account pays, so nothing on the ledger connects this to the buyer.
+      // A brand-new account pays, so the transaction itself doesn't name the buyer.
       const courier = Keypair.random();
       await client.fund(courier.publicKey());
       let hash: string | undefined;
@@ -128,7 +130,7 @@ export function Speak({ snapshot: s, onSpoken }: { snapshot: Snapshot; onSpoken:
           <p>
             {stored?.joined
               ? "This browser remembers you for this coin. Carry on where you left off."
-              : "You can say what happened. Everyone will see it came from a real buyer, and the public ledger won’t show which one. How well that hides you depends on how many others join."}
+              : "You can say what happened. Everyone will see it came from a real buyer, and the public ledger won’t show which one. How well that hides you depends on how many others join before you speak."}
           </p>
           {!stored?.joined && (
             <p className="small">You'll be asked to sign one transaction on Stellar's test network. It's free, and it can't touch your real XLM or coins.</p>
@@ -175,7 +177,7 @@ export function Speak({ snapshot: s, onSpoken }: { snapshot: Snapshot; onSpoken:
               {step.possible === 1 ? `You’re the only ${s.code} buyer who can be in that group. If you speak, everyone will know it was you.` : `Only ${step.possible} of ${s.code}’s buyers can ever be in that group. If you speak, people could guess it was you.`}
             </p>
           )}
-          <p>Joining is public: anyone can see that this account joined. Nothing on the public ledger will connect it to what you say later. It costs nothing, on Stellar's test network.</p>
+          <p>Joining is public: anyone can see that this account joined. What you say later won't name you, but a small group, or speaking soon after joining, can still give you away. It costs nothing, on Stellar's test network.</p>
           <button type="button" className="button primary" onClick={join(step.buyer, step.path)} disabled={!!busy}>
             {busy ?? "Join with my wallet"}
           </button>
@@ -185,12 +187,21 @@ export function Speak({ snapshot: s, onSpoken }: { snapshot: Snapshot; onSpoken:
       {step.at === "joined" && (
         <>
           <p>
-            {step.members === 1 ? "You're the only one in your group so far." : `${step.members} buyers are in your group, including you.`}{" "}
-            {step.members < ENOUGH_TO_HIDE &&
-              `If you speak now, people could guess it was you. It's safer to come back once ${ENOUGH_TO_HIDE} have joined. This browser will remember you.`}
+            {step.members === 1 ? "You're the only one in your group so far. If you speak now, everyone will know it was you." : `${step.members} buyers are in your group, including you.`}{" "}
+            {step.members > 1 && step.members < ENOUGH_TO_HIDE && "If you speak now, people could guess it was you."}
+          </p>
+          <p className="small">
+            Only buyers who joined before you speak hide you. Anyone who joins later doesn't, and accounts the seller controls don't hide you from the seller.
+            {step.members < ENOUGH_TO_HIDE && ` You'd be harder to pick out once ${ENOUGH_TO_HIDE} have joined. This browser will remember you.`}
           </p>
           <StatementPicker value={statement} onChange={setStatement} disabled={!!busy} />
-          <button type="button" className="button primary" onClick={speak(step.id)} disabled={!!busy}>
+          {step.members < ENOUGH_TO_HIDE && (
+            <label className="agree">
+              <input type="checkbox" checked={exposed} onChange={(e) => setExposed(e.target.checked)} disabled={!!busy} />
+              Speak anyway. I don’t mind if people work out it was me.
+            </label>
+          )}
+          <button type="button" className="button primary" onClick={speak(step.id)} disabled={!!busy || (step.members < ENOUGH_TO_HIDE && !exposed)}>
             {busy ?? "Speak"}
           </button>
           <details>

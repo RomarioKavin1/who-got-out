@@ -59,15 +59,20 @@ export async function promiseFromNewAccount(client: BuybackClient, id: number, k
 }
 
 /**
- * Whether a buyer list in the Voices contract is what the coin's public trades say. Anyone can publish
- * a list, so a proof means nothing until someone has checked this.
+ * Whether a buyer list in the Voices contract is what the coin's public trades say, for all of them up to
+ * `until`. Anyone can publish a list, so a proof means nothing until someone has checked this. A list that
+ * stops early could hide that its buyer sold at a profit afterwards.
  */
-export async function isRealBuyerList(voices: VoicesClient, coin: Asset, entry: string): Promise<boolean> {
+export async function isRealBuyerList(voices: VoicesClient, coin: Asset, entry: string, until: Date): Promise<boolean> {
   const listed = await voices.summary(fromHex(entry));
   if (!listed || listed.asset.code !== coin.code || listed.asset.issuer !== coin.issuer) return false;
-  const { trades } = await fetchTrades(coin, { horizon: voices.network.horizon, range: listed.range });
-  const { buyers } = tally(trades);
-  return buyers.length > 0 && toHex(buildBuyerTree(coin, listed.range, buyers).id) === entry;
+  const { range } = listed;
+  const { trades, complete } = await fetchTrades(coin, { horizon: voices.network.horizon, maxPages: 25 });
+  if (!complete) throw new Error("The coin has too many trades to check here.");
+  const inside = trades.filter((t) => t.ledger >= range.from && t.ledger < range.to);
+  if (trades.some((t) => !inside.includes(t) && new Date(t.time) < until)) return false;
+  const { buyers } = tally(inside);
+  return buyers.length > 0 && toHex(buildBuyerTree(coin, range, buyers).id) === entry;
 }
 
 /** After a sale, sends the coins to the backer who paid for them. */
@@ -134,7 +139,9 @@ export class PracticeDeal {
       const { hash } = await voices.send(voices.join(tree.id, b.line, tree.path(b.line.account)!, b.identity.commitment), keypairSigner(b.key));
       report({ text: `Buyer ${i + 1} joined the “${b.underTen ? "under 10%" : "10% or more"} back” group`, hash });
     }
-    const backer = buyers.find((b) => b.underTen)!;
+    const possible = buyers.filter((b) => b.underTen);
+    // Chosen at random, or anyone who read this would know which buyer it is.
+    const backer = possible[crypto.getRandomValues(new Uint32Array(1))[0]! % possible.length]!;
     this.#save({ joining: undefined, list: { entry: toHex(tree.id), root: toHex(tree.root), range: joining.range, identity: backer.identity.export() } });
   }
 

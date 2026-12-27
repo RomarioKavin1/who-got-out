@@ -35,7 +35,7 @@ The simplest way is this repo's client. [`practice.ts`](../../packages/core/src/
 
 **Join.** The buyer signs `join` with the account they bought with. `path` is their path in the buyer tree, and `commitment` is a new [Semaphore v4](https://docs.semaphore.pse.dev) identity's. Keep the identity in the buyer's browser: it's their voice.
 
-**Post.** Read the group with `members` (about 100 at a time) and prove membership with Semaphore's depth-12 circuit:
+**Post.** Read the group with `members` (up to about 100 at a time) and prove membership with Semaphore's depth-12 circuit:
 
 | | |
 |---|---|
@@ -60,7 +60,7 @@ Send it from an account that has nothing to do with the buyer.
 - **Storage is archived when unused.** What a call writes or needs lives 15 to 30 more days. A member's own record isn't extended by other people's posts. Archived records aren't lost and can't be recreated or reused, but someone has to pay to restore them.
 - **A proof with points that aren't on the curve** makes the call fail outright rather than return `BadProof`.
 
-Cost, measured in the test environment against the network's limit of 400 million instructions: `post` 31 million, `join` 18 million (36 million for the first in a group).
+Cost when we measured it in the test environment, against the network's limit of 400 million instructions: `post` 31 million, `join` 18 million (36 million for the first in a group).
 
 ## Tree format
 

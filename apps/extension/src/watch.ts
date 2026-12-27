@@ -1,6 +1,6 @@
 // Coins someone asked to keep an eye on. The background worker checks them every hour and is the only
 // one that writes the list, so the panel and the popup can't overwrite each other.
-import { type Asset, assetKey, type Reading, readCoin, whatChanged } from "@who-got-out/core";
+import { type Asset, assetKey, parseAsset, type Reading, readCoin, whatChanged } from "@who-got-out/core";
 import type { WatchAnswer, WatchRequest } from "./messages.ts";
 
 export interface Watched {
@@ -13,7 +13,7 @@ export interface Watched {
 export const WATCHED = "watched";
 const ALARM = "watch";
 const EVERY_MINUTES = 60;
-/** Each check is four requests, and Horizon limits how many a visitor gets. */
+/** Each check is five requests, and Horizon limits how many a visitor gets. */
 const MOST = 20;
 
 export const watchedCoins = async () => ((await chrome.storage.local.get(WATCHED))[WATCHED] as Watched[] | undefined) ?? [];
@@ -39,9 +39,12 @@ async function showCount(list: Watched[]): Promise<void> {
 }
 
 async function start(asset: Asset): Promise<void> {
-  if ((await watchedCoins()).length >= MOST) throw new Error(`You can keep an eye on ${MOST} coins at once. Stop one first.`);
   const now = await readCoin(asset);
-  await update((list) => (list.some((w) => assetKey(w.asset) === assetKey(asset)) ? list : [...list, { asset, then: now, now }]));
+  await update((list) => {
+    if (list.some((w) => assetKey(w.asset) === assetKey(asset))) return list;
+    if (list.length >= MOST) throw new Error(`You can keep an eye on ${MOST} coins at once. Stop one first.`);
+    return [...list, { asset, then: now, now }];
+  });
 }
 
 /** One after another. A coin that can't be read keeps its last reading, and the first problem is reported. */
@@ -59,14 +62,18 @@ async function check(): Promise<void> {
 }
 
 export function keepWatch(): void {
-  // Browsers can drop alarms and the icon's number when they restart.
+  // Browsers can drop alarms and the icon's number, so put them back whenever this worker starts.
+  // Listening for these two is what makes it start with the browser.
   const restore = () => void update((list) => list);
   chrome.runtime.onStartup.addListener(restore);
   chrome.runtime.onInstalled.addListener(restore);
+  restore();
   // Offline is normal here. The popup shows how old each reading is.
   chrome.alarms.onAlarm.addListener((a) => (a.name === ALARM ? check().catch(() => {}) : undefined));
 
-  chrome.runtime.onMessage.addListener((m: WatchRequest, _sender, answer: (a: WatchAnswer) => void) => {
+  chrome.runtime.onMessage.addListener((m: WatchRequest, sender, answer: (a: WatchAnswer) => void) => {
+    // Only the panel and the popup ask for this, never our script on a website.
+    if (/^https?:/.test(sender.url ?? "") || ("asset" in m && !parseAsset(assetKey(m.asset)))) return;
     const same = (w: Watched) => m.type !== "watch-check" && assetKey(w.asset) === assetKey(m.asset);
     let work: Promise<void>;
     if (m.type === "watch-start") work = start(m.asset);

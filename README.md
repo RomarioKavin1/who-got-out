@@ -2,17 +2,15 @@
 
 **Someone tells you to buy a Stellar coin. See what happened to everyone who bought it before you, then ask them: "Would you buy it back from me at half price?"**
 
-Anyone can issue a coin on Stellar and call it anything. We measured 48 recent ones where, early on, a single account took in at least 90% of the money. **5,680 different accounts paid 15.8 million XLM for them, and got 1.2% of it back so far.** Buyers who still hold count as having got nothing back yet, and we picked coins where few early buyers had resold, so this isn't what happens to every coin. It's all public. An explorer may put a warning label on a coin, but we found nothing that shows what its buyers got back at the moment someone is deciding to buy.
+Anyone can issue a coin on Stellar and call it anything. We measured 48 recent ones where, early on, a single account took in at least 90% of the money. **5,680 different accounts paid 15.8 million XLM for them, and got 1.2% of it back so far.** Most of those buyers haven't sold, which counts as nothing back. If you had bought one of these coins on 27 December 2026 and sold it straight back, the middle one would have returned about 25 XLM of every 100. We picked coins where few early buyers had resold, so this isn't what happens to every coin.
 
-Who Got Out does three things about that:
+**1. See who got out.** Paste the message, or let the browser extension read the page. It finds the coin and puts the answer beside it: `XMAS: 7 of 441 buyers got their money back so far`. Open it to see every buyer as a dot, and what you'd have left if you bought right now and sold straight back.
 
-1. **It tells you.** A browser extension finds Stellar coins on any page and puts the answer beside them: `GREENLIGHT: 337 buyers got 0.2% of their money back so far`. Click it and it asks Stellar's exchange what you'd have left if you spent 10, 100 or 500 XLM right now and sold straight back. You can also see what any earlier buyer, or your own account, could still get out, and copy a dated reply to paste back into the chat. On 27 December 2026, the middle one of these 48 would have returned about 25 XLM out of 100.
-2. **It lets you ask whoever recommended it to stand behind it.** They lock their own XLM in a Soroban contract, on your terms, or they don't. If they do, you can sell them the coin at that price until the time is up. You don't need their permission, and the seller can't stop it by freezing the coin you handed over. If they don't, the unanswered question is public.
-3. **It lets people who already bought speak up.** They prove they really bought, without showing which buyer they are.
+**2. Ask them to buy it back.** Whoever told you to buy locks their own XLM in a Soroban contract, on your terms, or they don't. If they do, you can sell them the coin at that price until the time is up. The issuer can't stop the payment by freezing the coin you handed over.
 
-The last two share one mechanism. The Voices contract checks a zero-knowledge proof that someone is a verified buyer, using the BN254 and Poseidon functions Stellar added in 2026 (Protocol 25). The Buyback contract calls it, so whoever locks money can prove in the same transaction that they bought the coin too. Any other contract can make the same call.
+**What makes that believable is a proof.** The person answering can show that they bought the coin too, and earlier buyers can say what happened to them, without revealing which buyer they are. The contract checks a zero-knowledge proof using the BN254 and Poseidon functions Stellar added in 2026 (Protocol 25). Without those, some server would have to vouch for each buyer, and it would know who said what. The Buyback contract asks the Voices contract to check the proof, and any other contract can make the same call.
 
-**What already exists:** Blockaid (inside LOBSTR and Varial) and StellarExpert put warning labels on coins, and other projects score them. We found none that shows what a coin's buyers paid and got back, lets those buyers speak, or holds the person recommending a coin to a price.
+**What already exists:** Blockaid (inside LOBSTR and Varial) and StellarExpert put warning labels on coins, and tools on other chains, such as Solana, show profit per wallet. On Stellar, we found nothing that shows what a coin's buyers paid and got back, lets those buyers speak, or holds the person recommending a coin to a price.
 
 **Who could use it:** a wallet or explorer can show the same line where people add a coin, and read what buyers said with [one free call](contracts/voices/README.md).
 
@@ -24,12 +22,13 @@ You need [Node](https://nodejs.org) 22.12 or newer and an internet connection. (
 npm install && npm start
 ```
 
-Then open <http://localhost:5173>. If that port is taken, run `npm run preview -w @who-got-out/web -- --port 5197` instead and open that one. 
-**In two minutes:** open [Ask](http://localhost:5173/ask) and press *Get a link to send them*. Wait for the proof button, press it, then buy, hand over, *Freeze the coins* and sell. The last transaction in the list pays you 50 test XLM although the coin is frozen, and it's yours to open in an explorer.
+Then open <http://localhost:5173>. If that port is taken, run `npm run preview -w @who-got-out/web -- --port 5197` instead, and use 5197 in the links below too.
+
+**In two minutes:** open [Buyback](http://localhost:5173/ask) and press *Get a link to send them*. Wait up to a minute for *Lock 50 XLM, and prove they bought it too*, and press it. Then buy, hand over, *Freeze the coins* and sell. You're paid 50 test XLM although the coin is frozen, and every transaction is listed for you to open in an explorer.
 
 Where else to look:
 
-1. **[The front page](http://localhost:5173)**. A message tells you to buy a coin, and the extension's own scanner answers it. Pick a real buyer to be and see what you'd have got back, or paste any message of your own. Tap a dot to see what that buyer still holds and what selling it all would bring right now. *Copy a reply* gives you something to paste back.
+1. **[The front page](http://localhost:5173)**. A message tells you to buy a coin, and the extension's own scanner answers it. Paste any message of your own, or tap a dot to see what that buyer paid, got back and still holds. *Copy a reply* gives you something to paste back.
 2. **[Would you buy it back?](http://localhost:5173/ask)** (about 2 minutes). Play both sides, or send the link to someone else's browser. Lock the money with a proof, buy the coin, hand it over, freeze it as the seller, and get paid anyway. Try to take the locked money out early.
 3. **[Be a buyer](http://localhost:5173/try)** (about 2 minutes). Your browser issues a new coin, eight buyers buy it, and you speak as one of them. Before you start, try to work out which buyer said “I couldn't sell”. Then try to cheat, four ways. Every step is a real testnet transaction with a link.
 4. **[GREENLIGHT](http://localhost:5173/coin/GREENLIGHT-GBYADV6UIZCFKRIY2WBNRYQXVPB77WDXW7N6L7ADKVYSPMA357VTGXLM)**, a real mainnet coin. "Check it myself" recounts its trades in your browser and compares the result with the contract.
@@ -67,7 +66,7 @@ you ── sell: you get the XLM, whatever happened to the coin
 
 - **Your terms, not theirs.** They can only accept what you asked. Each time limit starts when the step before it ends, so answering at the last minute can't leave you without time to buy.
 - **A freeze doesn't stop the payment.** Paying you moves only XLM. The coins go to the other person in a separate call. If the issuer freezes the coins before you hand them over, the contract sees that you hold them and can't move them, and that's enough, once. If they're unfrozen before you sell, you have to hand them over. If the issuer blocks the contract instead, or deletes its own account, you're still paid, and the coins are destroyed so that you can't keep both.
-- **The proof is for one promise only.** Its message is a hash of the contract, the question and the account. Its scope is the buyer list, so every promise one member makes carries the same code, and they can't pose as several people. Anyone can publish a list, so the website rebuilds it from public trades before it says someone bought. That scope is deliberately different from the one voices use. Otherwise a promise would show what that buyer had said anonymously.
+- **The proof is for one promise only.** Its message is a hash of the contract, the question and the account. Its scope is the buyer list, so every promise one member makes from that list carries the same code. Anyone can publish a list, so the website rebuilds it from public trades before it says someone bought, and only accepts one that covers every trade up to the question. Otherwise a list could stop just before its buyer sold at a profit. One buyer can still publish several full lists and use each once, so separate promises aren't proof of separate people. That scope is deliberately different from the one voices use. Otherwise a promise would show what that buyer had said anonymously.
 
 | Folder | What's in it |
 |---|---|
@@ -122,7 +121,7 @@ Some real transactions:
 
 ### The extension and your privacy
 
-It reads pages on your device. For a badge it looks up only the coin's public id, from Stellar's public data. If you open the details, it also asks the website the coin's issuer names whether it lists the coin. On pages about Stellar it also reads that same website's public `stellar.toml`. For coins you ask it to keep an eye on, it reads their public prices and issuer settings every hour. If you tap a buyer or paste your own account address to see what it could get out, that address goes to Stellar's public data server. It never sends a page's text or web address anywhere, and you can switch its badges off per website.
+It reads pages on your device, and sends only the coin ids and issuer addresses it finds. For a badge it looks those up in Stellar's public data. If you open the details, it also asks Stellar's exchange for today's price, reads the voices from the test network, and asks the website the coin's issuer names whether it lists the coin. The issuer chooses that website, and it can see that someone asked. On pages about Stellar it also reads that same website's public `stellar.toml`. For coins you ask it to keep an eye on, it reads their public prices and issuer settings every hour. If you tap a buyer or paste your own account address to see what it could get out, that address goes to Stellar's public data server. It never sends the rest of a page's text or its web address, and you can switch its badges off per website.
 
 ## Tests
 
@@ -147,6 +146,9 @@ npm run entries          # rebuilds all 48 buyer lists from raw trades and check
 - **The total paid can include a seller's own purchases.** From public trades alone, we can't tell which accounts are theirs.
 - **A buyer list covers a fixed period.** Later buyers need a new list, and a real buyer has to sign on the test network.
 - **Privacy depends on the crowd.** Joining is public. If only a few have joined, a voice can be guessed. On 32 of the 48 coins, fewer than 10 buyers could ever join the group that got 10% or more back. The site says so before you join. The proof hides a buyer on the public ledger, not from the servers their browser talks to.
+- **What you'd get back can be too low for coins sold through several pools in a row.** We count selling back into one pool, or through Stellar's order book.
+- **If the person answering deletes their account**, the coins can't be sent back to a buyer who didn't sell in time until that account exists again.
+- **A website can tell that the extension is there**, hide its badges or draw fake ones. The popup, from the browser's toolbar, is out of a website's reach.
 - **The count ignores order and route.** Money from selling a coin before buying it can count towards the later purchase, and a payment that passes through a coin on its way to another counts as buying it.
 - **What someone could get out assumes they sell alone, all at once.** If others sold first, they'd get less, so don't add buyers up. Coins in a pool or already sent elsewhere aren't counted.
 - **An issuer can set off or dodge the hourly check** by pulling its offers and putting them back. The check runs only while the browser is open.

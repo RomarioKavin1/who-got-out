@@ -60,7 +60,8 @@ test("a buyer joins with a wallet, moves to another browser, and speaks", async 
   await expect(page.getByText("You paid 300 XLM and got 0 XLM back", { exact: false })).toBeVisible({ timeout: 30_000 });
   await page.getByRole("button", { name: "Join with my wallet" }).click();
   await expect(page.getByText("You're the only one in your group so far", { exact: false })).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByText("people could guess it was you", { exact: false })).toBeVisible();
+  await expect(page.getByText("everyone will know it was you", { exact: false })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Speak", exact: true })).toBeDisabled();
   await page.getByText("Keep a copy of your speaking key").click();
   const key = await page.locator("details code").innerText();
 
@@ -73,11 +74,13 @@ test("a buyer joins with a wallet, moves to another browser, and speaks", async 
   await expect(other.getByRole("alert")).toContainText("isn't a key from this website");
   await other.getByLabel("Your speaking key").fill(key);
   await other.getByRole("button", { name: "Use it" }).click();
+  await other.getByLabel(/^Speak anyway/).check();
   await other.getByRole("button", { name: "Speak", exact: true }).click();
   await expect(other.getByText("You've spoken.", { exact: false })).toBeVisible({ timeout: 90_000 });
   await expect(other.getByRole("row", { name: /I couldn't sell/ })).toContainText("1");
 
   // The first browser doesn't know yet. Trying again must end well, not in an error.
+  await page.getByLabel(/^Speak anyway/).check();
   await page.getByRole("button", { name: "Speak", exact: true }).click();
   await expect(page.getByText("You've spoken.", { exact: false })).toBeVisible({ timeout: 60_000 });
 

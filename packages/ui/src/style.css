@@ -259,6 +259,7 @@ input:is([type="radio"], [type="checkbox"]) {
   }
 }
 .trip-sizes .button {
+  min-height: 2.75rem;
   padding: 0.5rem 0.95rem;
 }
 .trip-sizes [aria-pressed="true"],

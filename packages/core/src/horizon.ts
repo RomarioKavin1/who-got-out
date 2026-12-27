@@ -157,8 +157,9 @@ export async function fetchIssued(account: string, horizon = HORIZON, signal?: A
  * never answers, or never stops.
  */
 export async function confirmDomain(asset: Asset, domain: string, signal?: AbortSignal): Promise<boolean | null> {
-  // Real domains end in letters. This leaves out IP addresses, such as a router on the visitor's network.
-  if (!/^([a-z0-9-]+\.)+[a-z][a-z0-9-]+$/i.test(domain)) return null;
+  // Real domains end in letters. This leaves out IP addresses and names
+  // that only mean something on the visitor's own network, such as their router's.
+  if (!/^([a-z0-9-]+\.)+[a-z][a-z0-9-]+$/i.test(domain) || /\.(local|localhost|internal|lan|home|test)$/i.test(domain)) return null;
   try {
     const res = await fetch(`https://${domain}/.well-known/stellar.toml`, { signal: within(5_000, signal), credentials: "omit" });
     if (!res.ok || !res.body) return null;

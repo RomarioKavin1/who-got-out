@@ -1,4 +1,5 @@
-// Builds the extension into dist/, ready for "Load unpacked". SITE_URL is where its links lead.
+// Builds the extension into dist/, ready for "Load unpacked". Its links lead to SITE_URL, or on Vercel to
+// the website being built.
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { build, type BuildOptions } from "esbuild";
 import { zipSync } from "fflate";
@@ -7,7 +8,8 @@ import coins from "../../data/coins.json" with { type: "json" };
 import known from "../../data/known.json" with { type: "json" };
 
 process.chdir(import.meta.dirname);
-const site = (process.env.SITE_URL ?? "http://localhost:5173").replace(/\/$/, "");
+const { SITE_URL, VERCEL_PROJECT_PRODUCTION_URL: hosted } = process.env;
+const site = (SITE_URL ?? (hosted ? `https://${hosted}` : "http://localhost:5173")).replace(/\/$/, "");
 const data = { snapshots: coins as Snapshot[], known: known as KnownCoin[] };
 
 // The script on every page gets only the few words it shows, not the whole data set.

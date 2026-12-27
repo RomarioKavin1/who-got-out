@@ -12,7 +12,7 @@ interface Props {
   site: string;
   /** The website already has a main heading. */
   heading?: "h1" | "h2";
-  /** Goes under the name, once the coin is known to exist. */
+  /** Goes under the way to ask them, once the coin is known to exist. */
   children?: ReactNode;
 }
 
@@ -35,11 +35,12 @@ export function CoinDetails({ asset, named, data, contract, site, heading: Headi
       {report.state === "ready" && !report.value && <p>This coin doesn't exist on Stellar. The page may have mistyped it, or it's made up.</p>}
       {report.state === "ready" && report.value && (
         <>
-          {children}
-          <MoneyAndFacts report={report.value} data={data} site={site} />
-          <a className="button primary" href={`${site}/ask?coin=${assetKey(asset).replace(":", "-")}`} target="_blank" rel="noreferrer">
-            Ask them to buy it back
-          </a>
+          <MoneyAndFacts report={report.value} data={data} site={site}>
+            <a className="button primary" href={`${site}/ask?coin=${assetKey(asset).replace(":", "-")}`} target="_blank" rel="noreferrer">
+              Ask them to buy it back
+            </a>
+            {children}
+          </MoneyAndFacts>
           {snapshot && <Voices contract={contract} entry={snapshot.entry} />}
           <p>
             <a href={`${site}/coin/${assetKey(asset).replace(":", "-")}`} target="_blank" rel="noreferrer">

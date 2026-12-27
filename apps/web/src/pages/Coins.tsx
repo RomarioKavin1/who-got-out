@@ -12,20 +12,13 @@ export function Coins() {
   return (
     <>
       <title>The coins we counted · Who Got Out</title>
-      <h1>
-        {ACCOUNTS.toLocaleString("en")} accounts paid {formatXlm(paid)} XLM for these {coins.length} coins, and got {formatShare(back, paid)} of it back
-      </h1>
-      <div className="coins-intro">
-        <p>
-          Counted from Stellar's public trades up to {asOf}. Each coin was first sold since 24 November 2026, one account took in at least 90% of the early money, and at most one early buyer had resold. Most coins aren’t like this. A buyer who still holds counts as getting nothing back yet. {REPEAT_ACCOUNTS.toLocaleString("en")} of the accounts bought five or more of these coins, so some may be bots, or belong to sellers.{" "}
-          <Link to="/how#coins">How we chose them</Link>
-        </p>
-        <p>Anyone can give a coin any name. A company's name on a coin doesn't mean the company has anything to do with it.</p>
-      </div>
       <section className="stack coins-search">
-        <h2>Look up any coin</h2>
+        <h1>Look up any coin</h1>
         <Search />
       </section>
+      <h2 className="title coins-title">
+        {ACCOUNTS.toLocaleString("en")} accounts paid {formatXlm(paid)} XLM for these {coins.length} coins, and got {formatShare(back, paid)} of it back
+      </h2>
       <div className="table-scroll wide" tabIndex={0} role="region" aria-label="Coins">
         <table className="coins">
           <thead>
@@ -33,7 +26,7 @@ export function Coins() {
               <th scope="col">Coin</th>
               <th scope="col">Buyers</th>
               <th scope="col" className="paid">XLM paid</th>
-              <th scope="col">Buyers got back</th>
+              <th scope="col">Got their money back</th>
             </tr>
           </thead>
           <tbody>
@@ -44,11 +37,18 @@ export function Coins() {
                 </th>
                 <td>{c.buyers.toLocaleString("en")}</td>
                 <td className="paid">{formatXlm(c.totals.paid)}</td>
-                <td>{formatShare(c.totals.back, c.totals.paid)}</td>
+                <td>{c.out.toLocaleString("en")}</td>
               </tr>
             ))}
           </tbody>
         </table>
+      </div>
+      <div className="coins-intro">
+        <p>
+          Counted from Stellar's public trades up to {asOf}. Each coin was first sold since 24 November 2026, one account took in at least 90% of the early money, and at most one early buyer had resold. Most coins aren’t like this. A buyer who still holds counts as getting nothing back yet. {REPEAT_ACCOUNTS.toLocaleString("en")} of the accounts bought five or more of these coins, so some may be bots, or belong to sellers.{" "}
+          <Link to="/how#coins">How we chose them</Link>
+        </p>
+        <p>Anyone can give a coin any name. A company's name on a coin doesn't mean the company has anything to do with it.</p>
       </div>
     </>
   );

@@ -1,5 +1,5 @@
 // What a coin would fetch right now, and what changed since you last looked. Nothing here buys or sells.
-import { type Asset, assetKey } from "./asset.ts";
+import { type Asset, assetKey, toStroops } from "./asset.ts";
 import { type CoinProfile, fetchProfile, getJson, HORIZON } from "./horizon.ts";
 
 /** The most one amount turns into on Stellar's exchange, or null if there's no way to trade all of it. */
@@ -13,13 +13,39 @@ async function quote(from: Asset | null, amount: string, to: Asset | null, signa
   return amounts.sort((a, b) => Number(b) - Number(a))[0] ?? null;
 }
 
+const FEE_UNITS = 10_000n;
+/** What a pool pays out for `paid`, by Stellar's own formula. All in stroops. */
+const poolPays = (paid: bigint, from: bigint, to: bigint, fee: bigint) => {
+  const net = paid * (FEE_UNITS - fee);
+  return (to * net) / (from * FEE_UNITS + net);
+};
+
+/**
+ * What a pool pays for coins just bought from it. Buying raises its price, which a quote for selling
+ * can't know about. Null if the coins didn't come straight from the pool.
+ */
+async function poolBuysBack(asset: Asset, xlm: string, bought: string, signal?: AbortSignal): Promise<string | null> {
+  type Pool = { fee_bp: number; reserves: { asset: string; amount: string }[] };
+  const query = new URLSearchParams({ reserves: `native,${assetKey(asset)}` });
+  const page = await getJson<{ _embedded: { records: Pool[] } }>(`${HORIZON}/liquidity_pools?${query}`, signal);
+  const pool = page?._embedded.records[0];
+  if (!pool) return null;
+  const [spent, got, fee] = [toStroops(xlm), toStroops(bought), BigInt(pool.fee_bp)];
+  const reserve = (isXlm: boolean) => toStroops(pool.reserves.find((r) => (r.asset === "native") === isXlm)!.amount);
+  const [xlmIn, coinsIn] = [reserve(true), reserve(false)];
+  if (!xlmIn || !coinsIn || poolPays(spent, xlmIn, coinsIn, fee) !== got) return null;
+  return `${Number(poolPays(got, coinsIn - got, xlmIn + spent, fee)) / 1e7}`;
+}
+
 /**
  * What you'd have left if you bought with this much XLM and sold straight back, at today's prices on
  * Stellar's exchange. Null if this much can't be spent on it there; zero if it all can't be sold again.
  */
 export async function roundTrip(asset: Asset, xlm: string, signal?: AbortSignal): Promise<string | null> {
   const bought = await quote(null, xlm, asset, signal);
-  return bought && ((await quote(asset, bought, null, signal)) ?? "0");
+  if (!bought) return null;
+  const [sold, pool] = await Promise.all([quote(asset, bought, null, signal), poolBuysBack(asset, xlm, bought, signal)]);
+  return Number(pool) > Number(sold) ? pool : (sold ?? "0");
 }
 
 export type Exit =

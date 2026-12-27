@@ -21,7 +21,7 @@ export function Ask() {
             <strong>You get an hour to buy.</strong> Hand the coins to the contract, and the promise is yours.
           </li>
           <li>
-            <strong>You get a day to change your mind.</strong> Sell to them at that price, or keep the coins. They can’t stop you either way.
+            <strong>You get a day to change your mind.</strong> Sell to them at that price, or keep the coins. They can’t stop you by refusing, or by freezing the coin.
           </li>
         </ol>
         <Link to="/how#buyback">What can still go wrong</Link>

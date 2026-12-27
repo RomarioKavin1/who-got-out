@@ -34,9 +34,6 @@ function CoinPage({ asset }: { asset: Asset }) {
             <code>{asset.issuer}</code>
           </a>
         </p>
-        <Link to={`/ask?coin=${asset.code}-${asset.issuer}`} className="button primary">
-          Ask them to buy it back
-        </Link>
       </div>
       {report.state === "loading" && <p>Reading {asset.code}'s trades from Stellar's public data…</p>}
       {report.state === "failed" && <Problem message={report.message} retry={retry} />}
@@ -49,7 +46,11 @@ function CoinPage({ asset }: { asset: Asset }) {
 function Report({ report }: { report: CoinReport }) {
   return (
     <>
-      <MoneyAndFacts report={report} data={DATA} />
+      <MoneyAndFacts report={report} data={DATA}>
+        <Link to={`/ask?coin=${report.asset.code}-${report.asset.issuer}`} className="button primary coin-ask">
+          Ask them to buy it back
+        </Link>
+      </MoneyAndFacts>
       {report.snapshot ? (
         <Measured snapshot={report.snapshot} />
       ) : (

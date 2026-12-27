@@ -26,7 +26,7 @@ export class Badge {
       // The badge often sits inside a link or a clickable row.
       e.preventDefault();
       e.stopPropagation();
-      open(this.host);
+      if (looksNormal(this.host)) open(this.host);
     });
     root.append(style, this.#button);
     this.say(asset.code, "…");
@@ -39,6 +39,25 @@ export class Badge {
   }
 }
 
+/** Clears the corner of the screen, in case the badges there cover something. */
+export function hideButton(onClick: () => void): HTMLElement {
+  const host = document.createElement("span");
+  host.dataset.whoGotOut = "hide";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "corner hide";
+  button.textContent = "Hide";
+  button.setAttribute("aria-label", "Hide Who Got Out’s badges in this corner");
+  button.addEventListener("click", onClick);
+  const style = document.createElement("style");
+  style.textContent = themeCss + css;
+  host.attachShadow({ mode: "closed" }).append(style, button);
+  return host;
+}
+
+/** A site could stretch a badge over its own buttons, or make it invisible, to have people click it unawares. */
+const looksNormal = (host: HTMLElement) => host.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && host.getBoundingClientRect().height < 120;
+
 const CONTROLS = "a,button,summary,label,[role=button],[role=link],option";
 const MENUS = "nav,[role=navigation],[role=menu],[role=menubar],[role=tablist]";
 
@@ -49,6 +68,7 @@ const MENUS = "nav,[role=navigation],[role=menu],[role=menubar],[role=tablist]";
 export function place(badge: HTMLElement, node: Text | HTMLAnchorElement): "placed" | "no-room" | "skip" {
   const start = node instanceof Text ? node.parentElement : node;
   // Never in something being written: the badge would end up in the person's text.
+  if (start?.closest("pre")) return "no-room"; // code, where a badge would be an extra line
   if (!start?.isConnected || start.isContentEditable || document.designMode === "on" || start.closest(MENUS) || !node.textContent?.trim()) return "skip";
   // Never inside a link or button: a button can't contain another one.
   let after: ChildNode = start.closest<HTMLElement>(CONTROLS) ?? node;
@@ -72,9 +92,15 @@ export function place(badge: HTMLElement, node: Text | HTMLAnchorElement): "plac
   return "placed";
 }
 
+/** A badge this tall has wrapped, in a space too narrow for it. */
+const TWO_LINES = 44;
+
 function isCutOff(badge: HTMLElement): boolean {
-  const { right, bottom, width } = badge.getBoundingClientRect();
+  const { right, bottom, width, height } = badge.getBoundingClientRect();
   if (!width) return false; // in a part of the page that isn't shown yet
+  if (height > TWO_LINES) return true;
+  // Rows with a fixed height don't grow, so the badge would lie across the next one.
+  if (bottom > badge.parentElement!.getBoundingClientRect().bottom + 4) return true;
   if (right > document.documentElement.clientWidth) return true;
   for (let box = badge.parentElement; box && box !== document.body; box = box.parentElement) {
     const s = getComputedStyle(box);

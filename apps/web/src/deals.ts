@@ -61,17 +61,23 @@ export async function ask(q: { code: string; spend: string; price: string }, onL
   return id;
 }
 
-/** If the earlier buyers can't join, the question still works: nobody can prove they bought the coin, and the page says so. */
+/** If the earlier buyers can't join, the question still works: nobody can prove they bought the coin, and the page offers another try. */
 const settle = (entry: { preparing: boolean }, joined: Promise<void>) =>
   void joined.catch(() => {}).then(() => {
     entry.preparing = false;
   });
 
-/** Carries on after the page was closed while the coin's earlier buyers were still joining. */
-export function resume(deal: PracticeDeal): void {
-  const { id, joining } = deal.saved;
-  if (!joining || open.has(id)) return;
-  const entry = { deal, log: readDeal(id).log, preparing: true };
+/**
+ * Carries on after the earlier buyers were interrupted, by the page closing or a failed request.
+ * Returns the deal to show, which is the one already at work if there is one.
+ */
+export function resume(deal: PracticeDeal): PracticeDeal {
+  const { id } = deal.saved;
+  const before = open.get(id);
+  const current = before?.deal ?? deal;
+  if (before?.preparing || !current.saved.joining) return current;
+  const entry = { deal: current, log: before?.log ?? readDeal(id).log, preparing: true };
   open.set(id, entry);
-  settle(entry, deal.finishJoining((l) => entry.log.push(l)));
+  settle(entry, current.finishJoining((l) => entry.log.push(l)));
+  return current;
 }

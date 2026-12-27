@@ -38,7 +38,9 @@ export function scanText(text: string, names: NameList = NONE, asked = false): M
       const [whole, code, account] = m;
       if (!isAccount(account!)) continue;
       const end = m.index + whole.length;
-      if (code && !LABELS.test(code)) out.push({ kind: "asset", asset: { code, issuer: account! }, start: m.index, end });
+      // "alice:G…" is someone's address with a name beside it, so it's not for us to look up.
+      const label = code && (LABELS.test(code) || (!asked && /^[a-z]+$/.test(code)));
+      if (code && !label) out.push({ kind: "asset", asset: { code, issuer: account! }, start: m.index, end });
       else out.push({ kind: "account", account: account!, start: end - account!.length, end });
     }
   }
@@ -86,4 +88,4 @@ const isTestNetwork = (url: URL) => /(^|[./-])(testnet|futurenet)([./-]|$)/.test
  * recognised on such pages. Addresses need no such check: their checksum makes a false match
  * practically impossible.
  */
-export const mentionsStellar = (text: string) => /\b(stellar (lumens?|network|blockchain|asset|dex|wallet)|lumens?|XLM|soroban|lobstr|stellarx|stellarterm)\b/i.test(text);
+export const mentionsStellar = (text: string) => /\b(stellar (lumens?|network|blockchain|asset|dex|wallet)|XLM|soroban|lobstr|stellarx|stellarterm)\b/i.test(text);

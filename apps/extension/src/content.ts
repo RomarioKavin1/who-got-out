@@ -1,7 +1,7 @@
-// Runs on every page: finds Stellar coins and puts a badge beside them. Everything about the page
-// stays on this device. Only a coin's public id is ever looked up.
+// Runs on every page: finds Stellar coins and puts a badge beside them. The reading happens here, on this
+// device. Only the ids of coins it finds are looked up, and those are public.
 import { type Asset, assetKey, type Found, listedCoins, scanUrl } from "@who-got-out/core/scan";
-import { Badge, place } from "./badge.ts";
+import { Badge, hideButton, place } from "./badge.ts";
 import { MEASURED, SITE } from "./config.ts";
 import { Finder } from "./finder.ts";
 import { type BadgeAnswer, type BadgeRequest, type PageAnswer, type PageRequest, PAUSED, pausedHosts } from "./messages.ts";
@@ -13,6 +13,9 @@ const MAX_LOOKUPS = 8;
 const MAX_OWN = 3;
 /** Badges in the corner of the screen, so they never cover much of the page. */
 const MAX_CORNER = 3;
+const NARROW = 600;
+/** Each badge makes the browser lay the page out again. */
+const MAX_BADGES = 50;
 /** Plenty for the popup. Live feeds can name thousands. */
 const MAX_ACCOUNTS = 100;
 const NOT_A_COIN = "no such coin on Stellar";
@@ -54,6 +57,8 @@ class Page {
   });
   #lookups = 0;
   readonly #corner = document.createElement("div");
+  /** For this page view. The popup can switch a whole website off. */
+  #cornerHidden = false;
 
   start() {
     this.#corner.dataset.whoGotOut = "corner";
@@ -111,7 +116,7 @@ class Page {
     if (byName) this.#guessed.add(key);
     else this.#guessed.delete(key);
     if (this.#coins.get(key)?.source !== null) this.#coins.set(key, { asset, source: node });
-    if (this.#texts.get(key) === NOT_A_COIN) return;
+    if (this.#texts.get(key) === NOT_A_COIN || this.#placed.length >= MAX_BADGES) return;
 
     const y = (node instanceof Text ? node.parentElement! : node).getBoundingClientRect().top;
     // One badge per screenful: a trading page can name the same coin on every row.
@@ -186,7 +191,7 @@ class Page {
   async #readToml() {
     let own: Asset[];
     try {
-      const res = await fetch("/.well-known/stellar.toml", { credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(5000) });
+      const res = await fetch(`${location.origin}/.well-known/stellar.toml`, { credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(5000) });
       if (!res.ok) return;
       own = listedCoins((await res.text()).slice(0, 100 * 1024));
     } catch {
@@ -208,8 +213,15 @@ class Page {
 
   #showInCorner(asset: Asset, byName: boolean, source: Source) {
     const inCorner = this.#placed.filter((p) => p.badge.host.parentElement === this.#corner);
-    if (inCorner.length >= MAX_CORNER || inCorner.some((p) => assetKey(p.asset) === assetKey(asset))) return;
-    if (!this.#corner.isConnected) document.documentElement.append(this.#corner);
+    if (this.#cornerHidden || inCorner.length >= (innerWidth < NARROW ? 1 : MAX_CORNER) || inCorner.some((p) => assetKey(p.asset) === assetKey(asset))) return;
+    if (!this.#corner.isConnected) {
+      this.#corner.replaceChildren(hideButton(() => {
+        this.#cornerHidden = true;
+        this.#remove((p) => p.badge.host.parentElement === this.#corner);
+        this.#corner.remove();
+      }));
+      document.documentElement.append(this.#corner);
+    }
     const badge = this.#badge(asset, byName, true);
     this.#corner.append(badge.host);
     this.#track({ asset, badge, source, byName });

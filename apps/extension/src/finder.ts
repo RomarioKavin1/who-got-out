@@ -4,6 +4,9 @@ import { type Found, mentionsStellar, type NameList, scanText, scanUrl } from "@
 export type OnFound = (found: Found, node: Text | HTMLAnchorElement) => void;
 
 const SLICE_MS = 6;
+/** One huge block of text full of coins could otherwise freeze the page. */
+const MAX_TEXT = 50_000;
+const MAX_PER_TEXT = 20;
 /** Places where text is being written, or isn't shown. */
 const SKIP = "script,style,noscript,template,textarea,input,select,svg,[contenteditable=''],[contenteditable=true],[data-who-got-out]";
 
@@ -90,7 +93,7 @@ export class Finder {
     if (text.length < 2 || this.#seen.get(node) === text) return;
     this.#seen.set(node, text);
     if (!this.aboutStellar) this.#noticeStellar(text);
-    for (const m of scanText(text, this.aboutStellar ? this.#names : undefined)) this.#onFound(m, node as Text);
+    for (const m of scanText(text.slice(0, MAX_TEXT), this.aboutStellar ? this.#names : undefined).slice(0, MAX_PER_TEXT)) this.#onFound(m, node as Text);
   }
 
   #noticeStellar(text: string) {

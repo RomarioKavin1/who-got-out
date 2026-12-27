@@ -76,6 +76,7 @@ async function measure(asset: (typeof watched)[number]) {
     until: latest.closed_at,
     buyers: f.buyers.length,
     underTen: f.underTen,
+    out: f.out,
     trades: f.trades,
     paid: `${f.paid}`,
     back: `${f.back}`,

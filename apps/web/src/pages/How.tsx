@@ -72,8 +72,9 @@ export function How() {
         </p>
         <p>
           Someone who bought the coin before can prove it as they answer, without showing which buyer they are. The proof only counts for that question, coin and
-          account. It carries a code that is the same for every promise that member of the buyer list makes, so they can't pose as several people. Anyone can publish
-          a buyer list, so your browser rebuilds it from the coin's public trades before it says they bought.
+          account. It carries a code that is the same for every promise that member of the buyer list makes, so your browser can say how many they've made. Anyone can publish
+          a buyer list, so your browser rebuilds it first, and only accepts one that covers every public trade up to your question. One buyer can still publish several such
+          lists and use each once, so don't read separate promises as separate people.
         </p>
         <p>What it can't do:</p>
         <ul className="stack list">
@@ -89,12 +90,14 @@ export function How() {
         <h2>What voices can't do</h2>
         <ul className="stack list">
           <li>Joining is public. A coin's issuer can see who joined, just not who said what.</li>
-          <li>If only a few have joined, a voice is easier to guess. If a whole group says the same thing, you know what each of them said. Joining and speaking minutes apart is a clue too.</li>
+          <li>If only a few have joined, a voice is easier to guess. If a whole group says the same thing, you know what each of them said. Joining and speaking minutes apart is a clue too. The proof shows how many had joined when it was made, so people who join later don’t hide you.</li>
           <li>
             The proof hides you on the public ledger, not from the test network's servers. They can see your internet address when you join and when you speak. Use a
             different connection for each if that matters to you.
           </li>
           <li>A seller can buy their own coin from many accounts and speak as “buyers”. The money comes straight back to them, so the {formatXlm(MIN_PAID)} XLM minimum doesn't stop it. Strangers can't do that without paying the seller.</li>
+          <li>A seller who joins with accounts like that knows which ones are theirs, so those accounts don’t hide you from the seller.</li>
+          <li>On the test network, a new account gets free money to send your voice from. On the real one, whoever paid for that account could be traced.</li>
           <li>A seller with thousands of accounts could also fill a group, which holds 4,096. And a buyer can hand their voice to someone else.</li>
           <li>Voices run on Stellar's test network, because the contract hasn't been audited. The money figures come from the real one.</li>
           <li>None of this says a coin is good or bad, and it isn't financial advice.</li>

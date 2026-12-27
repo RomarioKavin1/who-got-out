@@ -21,7 +21,7 @@ A website, a browser extension that puts a badge beside coins on any page, and t
 ## Capabilities and Constraints
 - Money figures are real mainnet trades. Voices and buybacks run on testnet with test money, and no buyer of a real coin has spoken yet.
 - Facts, never verdicts: the words "safe" and "scam" don't appear.
-- The extension reads pages on the device and never sends their text or address anywhere.
+- The extension reads pages on the device and sends only the coin ids and issuer addresses it finds, never the rest of the text or the page's address.
 - No invented data. Test data is real testnet data, and labelled.
 
 ## Evidence on Hand

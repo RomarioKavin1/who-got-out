@@ -47,7 +47,7 @@ const panelFrame = (page: Page) => page.frames().find((f) => f.url().includes("p
 test("badges a coin with its figures and leaves the page's own text alone", async ({ show }) => {
   const page = await show(`<p id="p">Buy <b>now</b>: ${ID} is live</p>`);
   await expect(page.locator(BADGE)).toHaveCount(1);
-  expect(await badgeNames(page)).toEqual([expect.stringMatching(/GoogleSummit: \d+ buyers got [\d.]+% of their money back so far/)]);
+  expect(await badgeNames(page)).toEqual([expect.stringMatching(/GoogleSummit: \d+ of \d+ buyers got their money back so far/)]);
   expect(await page.locator("#p").evaluate((p) => p.childNodes.length)).toBe(4); // three before, plus the badge
   expect(await page.locator("#p").evaluate((p) => p.childNodes[2]!.nodeValue)).toBe(`: ${ID} is live`);
 });
@@ -98,7 +98,7 @@ test("a click outside closes the details; a click on a badge inside a link doesn
 test("recognises a coin's own website", async ({ show }) => {
   const page = await show("<h1>The future of money</h1>", `https://www.${measured.profile.homeDomain}/`);
   await expect(page.locator("[data-who-got-out=corner]")).toBeVisible();
-  expect(await badgeNames(page)).toEqual([expect.stringMatching(/GoogleSummit: \d+ buyers got/)]);
+  expect(await badgeNames(page)).toEqual([expect.stringMatching(/GoogleSummit: \d+ of \d+ buyers got/)]);
 });
 
 test("recognises a new coin's website from the coin list it publishes", async ({ context, show }) => {
@@ -210,7 +210,10 @@ test("keeps an eye on a coin, and says so when it gets harder to sell", async ({
   const page = await show(`<p>${ID}</p>`);
   await clickBadge(page);
   const panel = await expect.poll(() => panelFrame(page)).toBeTruthy().then(() => panelFrame(page)!);
-  await panel.getByRole("button", { name: "Keep an eye on it" }).click();
+  const watch = panel.getByRole("button", { name: "Keep an eye on it" });
+  await watch.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500); // as long as a person needs to see it: clicks before that are refused
+  await watch.click();
   await expect(panel.getByRole("button", { name: "Stop keeping an eye on it" })).toBeVisible();
 
   const worker = context.serviceWorkers()[0]!;
@@ -231,7 +234,7 @@ test("keeps an eye on a coin, and says so when it gets harder to sell", async ({
 
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${new URL(worker.url()).host}/popup.html`);
-  await expect(popup.getByText(/^Buy with 100 XLM and sell straight back: it was about [\d.,]+ XLM left, and is now about/)).toBeVisible();
+  await expect(popup.getByText(/^Buy with 100 XLM and sell straight back: you'd have had about [\d.,]+ XLM left\. Now you'd have about/)).toBeVisible();
   await popup.getByRole("button", { name: "Got it" }).click();
   await expect(popup.getByRole("button", { name: "Got it" })).toHaveCount(0);
   expect(await icon()).toBe("");
@@ -251,4 +254,59 @@ test("copies a reply from the panel, even where the website forbids copying", as
   await panel.getByRole("button", { name: "Copy a reply" }).click();
   await expect(panel.getByText(`The exact coin: ${ID}`)).toBeVisible();
   await expect(panel.getByText(/^(Copied\.|Your browser didn’t allow copying here)/)).toBeVisible();
+});
+
+test("a huge block of coins can't freeze the page", async ({ show }) => {
+  const some = coins.map((c) => `${c.code}:${c.issuer}`);
+  const page = await show(`<p>Pay with XLM</p><p id="big">${Array.from({ length: 4000 }, (_, i) => some[i % some.length]).join(" ")}</p>${some.map((id) => `<p style="height:100vh">${id}</p>`).join("").repeat(2)}`);
+  await expect(page.locator(BADGE).first()).toBeAttached();
+  const longest = await page.evaluate(
+    () => new Promise<number>((done) => {
+      let max = 0;
+      new PerformanceObserver((l) => l.getEntries().forEach((e) => (max = Math.max(max, e.duration)))).observe({ type: "longtask", buffered: true });
+      setTimeout(() => done(max), 3000);
+    }),
+  );
+  expect(longest).toBeLessThan(1500);
+  expect(await page.locator(BADGE).count()).toBeLessThanOrEqual(50);
+});
+
+test("no website, or group of them, can use up the visitor's lookups", async ({ context, show }) => {
+  let asked = 0;
+  await context.route("https://horizon.stellar.org/**", (r) => {
+    if (r.request().url().includes("/assets?")) asked++;
+    return r.fulfill({ json: { _embedded: { records: [] } } });
+  });
+  const accounts = [...new Set(coins.flatMap((c) => [c.issuer, c.topSeller!.account]))].slice(0, 45);
+  for (const site of ["a", "b"]) {
+    const page = await show("<div id=app></div>", `https://${site}.example/`);
+    await page.evaluate(async (accounts) => {
+      for (let i = 0; i < accounts.length; i += 5) {
+        history.pushState(null, "", `/${i}`);
+        document.getElementById("app")!.innerHTML = accounts.slice(i, i + 5).map((a) => `<p>${location.hostname[0]}X${i}:${a}</p>`).join("");
+        await new Promise((r) => setTimeout(r, 700));
+      }
+    }, accounts);
+  }
+  expect(asked).toBeGreaterThan(20);
+  expect(asked).toBeLessThanOrEqual(60);
+});
+
+test("a website can't trick someone into keeping an eye on a coin", async ({ context, show }) => {
+  const page = await show(`<p>${ID}</p>`);
+  await clickBadge(page);
+  await expect.poll(() => panelFrame(page)).toBeTruthy();
+  const button = panelFrame(page)!.getByRole("button", { name: "Keep an eye on it" });
+  await button.scrollIntoViewIfNeeded();
+  const style = await page.addStyleTag({ content: "[data-who-got-out=panel]{opacity:.02!important}" });
+  await page.waitForTimeout(500);
+  await button.click();
+  await expect(panelFrame(page)!.getByText("may be covering this button", { exact: false })).toBeAttached();
+  const watched = () => context.serviceWorkers()[0]!.evaluate(async () => ((await chrome.storage.local.get("watched")).watched as unknown[] | undefined)?.length ?? 0);
+  expect(await watched()).toBe(0);
+  // Seen properly, it works.
+  await style.evaluate((s) => (s as Element).remove());
+  await page.waitForTimeout(500);
+  await button.click();
+  await expect.poll(watched, { timeout: 30_000 }).toBe(1);
 });

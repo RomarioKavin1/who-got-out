@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { exitNow } from "../src/live.ts";
+import { exitNow, roundTrip } from "../src/live.ts";
 
 afterEach(() => vi.unstubAllGlobals());
 const X = { code: "TEST", issuer: "GISSUER" };
@@ -29,4 +29,30 @@ it("tells apart no account, no coins, frozen coins and no way to sell", async ()
   expect((await look(holds("0.0000000"))).exit).toEqual({ state: "empty" });
   expect((await look(holds("5", false), ["1"])).exit).toEqual({ state: "blocked", coins: "5" });
   expect((await look(holds("5"))).exit).toEqual({ state: "holds", coins: "5", xlm: null });
+});
+
+/** An exchange where 100 XLM buys `bought`, those sell for `sold`, and this pool may exist. */
+function market(bought: string, sold: string | null, pool?: { xlm: string; coins: string }) {
+  vi.stubGlobal("fetch", async (url: string) => {
+    if (url.includes("/liquidity_pools")) {
+      const reserves = pool && [{ asset: "native", amount: pool.xlm }, { asset: "TEST:GISSUER", amount: pool.coins }];
+      return Response.json({ _embedded: { records: reserves ? [{ fee_bp: 30, reserves }] : [] } });
+    }
+    const amount = url.includes("source_asset_type=native") ? bought : sold;
+    return Response.json({ _embedded: { records: amount ? [{ destination_amount: amount }] : [] } });
+  });
+  return roundTrip({ code: "TEST", issuer: "GISSUER" }, "100");
+}
+
+it("counts how buying from a pool moves its price", async () => {
+  // 100 XLM into a pool of 200 XLM and 200 coins buys 66.5331998, and 200 XLM for 200 coins is what a quote sees.
+  const left = Number(await market("66.5331998", "49.8", { xlm: "200", coins: "200" }));
+  expect(left).toBeGreaterThan(99.5);
+  expect(left).toBeLessThan(100);
+});
+
+it("uses the quote when the coins didn't come from the pool, or there isn't one", async () => {
+  expect(await market("70", "49.8", { xlm: "200", coins: "200" })).toBe("49.8");
+  expect(await market("70", "49.8")).toBe("49.8");
+  expect(await market("70", null)).toBe("0");
 });

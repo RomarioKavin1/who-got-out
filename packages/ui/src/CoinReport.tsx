@@ -50,13 +50,14 @@ function CoinCrowd({ report, data }: { report: CoinReport; data: CoinData }) {
   return buyers.state === "ready" && buyers.value ? <BuyerCrowd buyers={buyers.value} asset={asset} /> : null;
 }
 
-export function MoneyAndFacts({ report, data, site }: { report: CoinReport; data: CoinData; site?: string }) {
+/** `children` follows the crowd: what to do about it. */
+export function MoneyAndFacts({ report, data, site, children }: { report: CoinReport; data: CoinData; site?: string; children?: ReactNode }) {
   return (
     <>
-      {/* First, because it's about the reader. */}
-      <RoundTrip asset={report.asset} report={report} site={site} />
       <h2 className="coin-headline">{moneyHeadline(report)}</h2>
       <CoinCrowd report={report} data={data} />
+      <RoundTrip asset={report.asset} report={report} site={site} />
+      {children}
       <section className="stack coin-money" aria-label="What happened to buyers' money">
         {moneyDetails(report).map((line) => (
           <p key={line}>{line}</p>

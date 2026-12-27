@@ -49,8 +49,7 @@ function DealPage({ id }: { id: number }) {
       void Promise.all([loadChain(), clients()]).then(([{ PracticeDeal }, c]) => {
         const deal = new PracticeDeal(c, saved);
         deal.onChange = () => saveDeal(id, { ...readDeal(id), deal: deal.saved });
-        resume(deal);
-        setDeal(deal);
+        setDeal(resume(deal));
       });
     }
     let failures = 0;
@@ -270,6 +269,16 @@ function You({ ask, late, price, busy, run, deal, spend }: StepProps & { deal: P
 }
 
 /** The side of whoever told you to buy, when one browser plays both. */
+/** The page looks again every few seconds, but a press should show at once. */
+function Again({ onClick }: { onClick: () => void }) {
+  const [pressed, setPressed] = useState(false);
+  return (
+    <button type="button" className="button" disabled={pressed} onClick={() => (setPressed(true), onClick())}>
+      {pressed ? "One moment…" : "Try again"}
+    </button>
+  );
+}
+
 function Them({ ask, late, price, busy, run, deal, preparing }: StepProps & { deal: PracticeDeal; preparing: boolean }) {
   const act = { busy, run };
   const [refusal, setRefusal] = useState<string | null>(null);
@@ -287,7 +296,8 @@ function Them({ ask, late, price, busy, run, deal, preparing }: StepProps & { de
           done={`They locked ${price} XLM and proved they bought the coin, but not which buyer they are`}
           work={() => deal.promise(true)}
         />
-        {!deal.saved.list && <p className="small" role="status">{preparing ? "The coin’s earlier buyers are signing up, so that one of them can answer without showing which. That takes about 40 seconds." : "The coin’s earlier buyers didn’t sign up, so nobody can prove they’re one of them."}</p>}
+        {!deal.saved.list && <p className="small" role="status">{preparing ? "The coin’s earlier buyers are signing up, so that one of them can answer without showing which. That takes about 40 seconds." : "The coin’s earlier buyers couldn’t finish signing up, so nobody can prove they’re one of them yet."}</p>}
+        {deal.saved.joining && !preparing && <Again onClick={() => resume(deal)} />}
         {!preparing && <Act {...act} label={`Just lock ${price} XLM`} doing="Locking…" done={`They locked ${price} XLM`} work={() => deal.promise(false)} />}
       </>
     );
@@ -391,11 +401,11 @@ const Terms = ({ ask, price }: { ask: Ask; price: string }) => (
 );
 
 /** What's known about whoever locked the money, and what isn't. */
-function Provenance({ ask: { asset, proven } }: { ask: Ask }) {
+function Provenance({ ask: { asset, proven, askedAt } }: { ask: Ask }) {
   // The contract checked the proof, but anyone can publish a list. So check the list too.
   const [real] = useLoad(async () => {
     const [{ isRealBuyerList }, { voices }] = await Promise.all([loadChain(), clients()]);
-    return proven && isRealBuyerList(voices, asset, proven.entry);
+    return proven && isRealBuyerList(voices, asset, proven.entry, askedAt);
   }, [proven?.entry]);
   return (
     <>
@@ -412,7 +422,7 @@ function Provenance({ ask: { asset, proven } }: { ask: Ask }) {
             {proven.earlier > 0 && `The same buyer has made ${proven.earlier} other ${proven.earlier === 1 ? "promise" : "promises"} on it.`}
           </>
         ) : (
-          <strong>They say they bought it, but their buyer list doesn’t match the coin’s public trades. Don’t count on it.</strong>
+          <strong>They say they bought it, but their buyer list doesn’t match all of the coin’s public trades. Don’t count on it.</strong>
         )}
       </p>
       <p>They could be the seller. Then they’d keep the rest of your money.</p>

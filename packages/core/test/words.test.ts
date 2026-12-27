@@ -23,7 +23,7 @@ const texts = (r: CoinReport) => facts(r).map((f) => f.text).join("\n");
 
 describe("the badge", () => {
   it("leads with money, then a borrowed name, then who lists it", () => {
-    expect(badgeText(snapshotReport(data.snapshots[0]!, data))).toMatch(/^[\d,]+ buyers got (under )?[\d.]+% of their money back so far$/);
+    expect(badgeText(snapshotReport(data.snapshots[0]!, data))).toMatch(/^[\d,]+ of [\d,]+ buyers got their money back so far$/);
     expect(badgeText(report({ namesake: usdc }))).toBe("Not the USDC most people hold");
     expect(badgeText(report())).toBe("Listed by test.example");
     expect(badgeText(report({ domainConfirmed: false }))).toBe("no sales for XLM in the past year");
@@ -66,16 +66,16 @@ it("describes what an account could get out", () => {
   expect(exitText("X", { state: "blocked", coins: "5.0000000" })).toContain("5 X, but the issuer doesn't let it sell");
   expect(exitText("X", { state: "holds", coins: "1234.5", xlm: "73.21" })).toBe("That account still has 1,234.5 X. Selling all of it right now would bring about 73.2 XLM.");
   expect(exitText("X", { state: "holds", coins: "5", xlm: null }, true)).toBe("You still have 5 X. Right now they can't all be sold at once.");
+  expect(exitText("X", { state: "blocked", coins: "0.0000001" })).toContain("still has under 0.001 X");
 });
 
 it("writes a dated reply that says exactly which coin", () => {
   const s = data.snapshots[0]!;
   const now = new Date("2026-12-27T12:00:00Z");
   const reply = replyText(s, "100", "72.41", now, snapshotReport(s, data));
-  expect(reply).toContain("checked 27 Dec 2026");
-  expect(reply).toMatch(/of their money back so far, counting .* nothing back\.\nSpend 100 XLM on it now and sell straight back, and you'd have about 72.4 XLM left/);
+  expect(reply).toMatch(/^Before I buy .*: [\d,]+ accounts had bought it by .*, and [\d,]+ had got their money back by selling\.\nIf I spent 100 XLM on .* today \(27 Dec 2026\) and sold it straight back, I'd have about 72.4 XLM left\.\nWould you buy it back/);
   expect(reply).toContain(assetKey(s));
-  expect(replyText(s, "100", null, now, undefined, "https://x.example/coin")).toMatch(/isn't enough .*\nCheck it: https:\/\/x.example\/coin$/);
+  expect(replyText(s, "100", null, now, undefined, "https://x.example/coin")).toMatch(/isn't enough .*\nWould you .*\nCheck it: https:\/\/x.example\/coin$/);
 });
 
 it("reports only what got worse for a holder", () => {
@@ -83,9 +83,9 @@ it("reports only what got worse for a holder", () => {
   expect(whatChanged("X", at("72"), at("36.1"))).toEqual([]);
   expect(whatChanged("X", at("72"), at("99"))).toEqual([]);
   expect(whatChanged("X", at(null), at("0"))).toEqual([]);
-  expect(whatChanged("X", at("72"), at("36"))).toEqual(["Buy with 100 XLM and sell straight back: it was about 72 XLM left, and is now about 36 XLM left."]);
-  expect(whatChanged("X", at("72"), at("0"))[0]).toContain("couldn't sell it all");
-  expect(whatChanged("X", at("72"), at(null))[0]).toContain("not enough X for sale");
+  expect(whatChanged("X", at("72"), at("36"))).toEqual(["Buy with 100 XLM and sell straight back: you'd have had about 72 XLM left. Now you'd have about 36 XLM."]);
+  expect(whatChanged("X", at("72"), at("0"))[0]).toContain("Now you couldn't sell it all.");
+  expect(whatChanged("X", at("72"), at(null))[0]).toContain("Now there isn't enough X for sale.");
   expect(whatChanged("X", at("72"), at("72", "can freeze"))[0]).toContain("switched on freezing");
   expect(whatChanged("X", at("72", "can freeze"), at("72", "can freeze and take back"))[0]).toContain("take this coin back");
   expect(whatChanged("X", at("72", "can freeze"), at("72", "none, locked"))).toEqual([]);

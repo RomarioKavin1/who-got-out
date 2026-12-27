@@ -11,6 +11,7 @@ export interface Snapshot extends Asset {
   until: string;
   buyers: number;
   underTen: number;
+  out: number;
   trades: number;
   /** XLM in stroops, as strings because JSON has no big integers. */
   paid: string;
@@ -24,7 +25,7 @@ export interface Snapshot extends Asset {
   entry: string;
 }
 
-export type Totals = Pick<Figures, "paid" | "back" | "received" | "underTen" | "trades" | "topSeller"> & { buyers: number };
+export type Totals = Pick<Figures, "paid" | "back" | "received" | "underTen" | "out" | "trades" | "topSeller"> & { buyers: number };
 
 export const totalsOf = (f: Figures): Totals => ({ ...f, buyers: f.buyers.length });
 
@@ -32,6 +33,7 @@ export function snapshotTotals(s: Snapshot): Totals {
   return {
     buyers: s.buyers,
     underTen: s.underTen,
+    out: s.out,
     trades: s.trades,
     paid: BigInt(s.paid),
     back: BigInt(s.back),

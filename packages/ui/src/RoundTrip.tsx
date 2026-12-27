@@ -27,7 +27,7 @@ export function RoundTrip({ asset, report, site = "" }: Props) {
   return (
     <section className="trip" aria-label="If you bought now">
       <div className="trip-sizes" role="group" aria-label="How much you’d spend">
-        <span>If you spend</span>
+        <span>If you spent</span>
         {SIZES.map((n) => (
           <button key={n} type="button" className="button" aria-pressed={n === spend} onClick={() => setSpend(n)}>
             {n} XLM

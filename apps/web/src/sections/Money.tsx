@@ -19,7 +19,7 @@ export function Money({ spend, price, state, onPrice }: Props) {
       {onPrice ? (
         <input
           type="range"
-          aria-label="Drag to change how much they cover"
+          aria-label="Drag to change how much they’d pay back"
           aria-valuetext={`${xlm(price)} of ${xlm(spend)} XLM`}
           min={1}
           max={spend}

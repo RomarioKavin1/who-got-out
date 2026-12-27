@@ -8,7 +8,7 @@ export function ReplyTo({ coin }: { coin: Asset }) {
     <section className="section split" id="ask">
       <div className="stack stack-l words">
         <h2 className="title">If they mean it, they can lock the money.</h2>
-        <p className="lead">Name a price. They put it in a contract that neither of you controls. If you want out, you sell them the coin and it’s yours, even if the coin gets frozen.</p>
+        <p className="lead">Name a price. They put it in a contract that neither of you controls. If you want out, you sell them the coin and the money is yours, even if the issuer freezes the coin.</p>
         <p>
           Already bought? <Link to="/try">Say what happened, without showing who you are</Link>.
         </p>

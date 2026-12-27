@@ -4,6 +4,8 @@ import { unzipSync } from "fflate";
 import coins from "../data/coins.json" with { type: "json" };
 
 const small = [...coins].sort((a, b) => a.trades - b.trades)[0]!;
+/** The one the front page is about. */
+const first = coins.find((c) => c.code === "XMAS")!;
 const USDC = "USDC-GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN";
 
 test.beforeEach(({ page }) => {
@@ -12,10 +14,10 @@ test.beforeEach(({ page }) => {
 
 test("the front page answers a message the way the extension does", async ({ page }) => {
   await page.goto("/");
-  const badge = page.getByRole("button", { name: /^A coin named GREENLIGHT: 337 buyers got/ });
+  const badge = page.getByRole("button", { name: new RegExp(`^A coin named ${first.code}: ${first.out} of ${first.buyers} buyers got`) });
   await badge.click();
-  const panel = page.getByRole("region", { name: "Who Got Out: GREENLIGHT" });
-  await expect(panel.getByRole("heading", { name: /337 accounts bought/ })).toBeVisible();
+  const panel = page.getByRole("region", { name: `Who Got Out: ${first.code}` });
+  await expect(panel.getByRole("heading", { name: `${first.buyers} accounts bought` })).toBeVisible();
   await expect(panel.getByRole("heading", { name: "What verified buyers say" })).toBeVisible();
   await panel.getByRole("button", { name: "Close" }).click();
   await expect(panel).toBeHidden();
@@ -30,7 +32,9 @@ test("the front page reads whatever you paste", async ({ page }) => {
   };
   await say(`Look at https://stellar.expert/explorer/public/asset/${USDC}-1 and $${small.code} today`);
   await expect(page.getByRole("button", { name: "USDC: Listed by circle.com" })).toBeVisible();
-  await expect(page.getByRole("button", { name: new RegExp(`${small.code}: ${small.buyers.toLocaleString("en")} buyers? got`) })).toBeVisible();
+  await expect(page.getByRole("button", { name: new RegExp(`${small.code}: ${small.out} of ${small.buyers} buyers? got`) })).toBeVisible();
+  // The buyback is about the coin whose crowd is on show, not whichever came first.
+  await expect(page.getByText(`Would you buy ${small.code} back from me`, { exact: false })).toBeVisible();
   await say("buy greenlight now");
   await expect(page.getByRole("button", { name: /^A coin named GREENLIGHT/ })).toBeVisible();
   await say("hey bro buy AQUA now its going up");
@@ -42,7 +46,7 @@ test("the front page reads whatever you paste", async ({ page }) => {
 
 test("you can be any of the buyers, and see how it went for them", async ({ page }) => {
   await page.goto("/");
-  const crowd = page.getByRole("img", { name: /^337 dots, .* 5 got their money back/ });
+  const crowd = page.getByRole("img", { name: new RegExp(`^${first.buyers} dots, .* ${first.out} got their money back`) });
   const box = (await crowd.boundingBox())!;
   await crowd.click({ position: { x: box.width / 2, y: box.height / 2 } });
   await expect(page.getByText(/^You’d have paid [\d,.]+ XLM and got (nothing|[\d,.]+ XLM) back so far/)).toBeVisible();
@@ -51,7 +55,7 @@ test("you can be any of the buyers, and see how it went for them", async ({ page
   await expect(page.getByText(/^You’d have paid/)).toBeVisible();
 });
 
-test("what you'd get back today comes first, for the amount you'd spend", async ({ page }) => {
+test("what you'd get back today, for the amount you'd spend", async ({ page }) => {
   await page.goto("/");
   const trip = page.getByRole("region", { name: "If you bought now" });
   await expect(trip.getByRole("button", { name: "100 XLM" })).toHaveAttribute("aria-pressed", "true");
@@ -72,7 +76,7 @@ test("prices that can't be read aren't called a missing market", async ({ page }
 
 test("the extension can be downloaded from the site", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Get the extension" }).click();
+  await page.getByRole("link", { name: "the browser extension" }).click();
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Download the extension" }).click()]);
   const files = Object.keys(unzipSync(new Uint8Array(readFileSync(await download.path()))));
   expect(files).toEqual(expect.arrayContaining(["who-got-out/manifest.json", "who-got-out/content.js", "who-got-out/panel.html"]));
@@ -179,13 +183,13 @@ test("a visitor can make a coin, speak as a buyer, and gets refused when cheatin
 test("two people make a deal, and it pays although the seller froze the coins", async ({ page, browser, baseURL }) => {
   test.setTimeout(240_000);
   await page.goto("/");
-  await page.getByRole("link", { name: "Ask them to buy it back" }).click();
+  
   const slider = page.getByRole("slider");
   await slider.press("End");
   await expect(page.getByLabel("They’d buy it back for")).toHaveValue("100");
   await page.getByLabel("They’d buy it back for").fill("80");
   await expect(slider).toHaveValue("80");
-  await expect(page.getByText("Would you buy GREENLIGHT back from me for 80 XLM?")).toBeVisible();
+  await expect(page.getByText(`Would you buy ${first.code} back from me for 80 XLM?`)).toBeVisible();
   await expect(page.getByText("20 you could lose")).toBeVisible();
   await page.getByRole("button", { name: "Get a link to send them" }).click();
   const link = await page.getByLabel("Send them this link").inputValue({ timeout: 90_000 });
@@ -253,8 +257,8 @@ test("a buyer's way out, your own, and a reply to paste back", async ({ page, co
 
   await page.getByRole("button", { name: "Copy a reply" }).click();
   const reply = await page.evaluate(() => navigator.clipboard.readText());
-  expect(reply).toMatch(/^GREENLIGHT, checked \d+ \w+ 20\d\d\.\n337 accounts bought it by /);
-  expect(reply).toContain("The exact coin: GREENLIGHT:G"); // no link while the site only runs here
+  expect(reply).toMatch(new RegExp(`^Before I buy ${first.code}: ${first.buyers} accounts had bought it by `));
+  expect(reply).toContain(`The exact coin: ${first.code}:${first.issuer}`); // no link while the site only runs here
   await expect(page.getByText("Copied. Paste it where they told you to buy.")).toBeVisible();
 
   await page.getByText("Already hold it?", { exact: false }).click();
@@ -262,7 +266,7 @@ test("a buyer's way out, your own, and a reply to paste back", async ({ page, co
   await address.fill("GNOTANADDRESS");
   await address.press("Enter");
   await expect(page.getByText("That isn’t a Stellar address.", { exact: false })).toBeVisible();
-  await address.fill("GBYADV6UIZCFKRIY2WBNRYQXVPB77WDXW7N6L7ADKVYSPMA357VTGXLM");
+  await address.fill(first.issuer);
   await address.press("Enter");
-  await expect(page.getByText("You have no GREENLIGHT in that account now.")).toBeVisible();
+  await expect(page.getByText(`You have no ${first.code} in that account now.`)).toBeVisible();
 });

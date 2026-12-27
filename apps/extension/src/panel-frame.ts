@@ -1,5 +1,5 @@
 // Shows the details panel over the page. The panel is one of the extension's own pages in a frame, so
-// the site can't read it and its styles can't touch it.
+// the site can't read it or change what it says. The site can still move, cover or hide the frame.
 import type { Asset } from "@who-got-out/core/scan";
 import type { PanelMessage } from "./messages.ts";
 
@@ -19,7 +19,7 @@ export function openPanel(asset: Asset, anchor: HTMLElement, byName: boolean) {
   // Top layer: above everything on the page, whatever z-index it uses.
   host.popover = "manual";
   host.setAttribute("role", "dialog");
-  host.setAttribute("aria-label", `Who Got Out: ${asset.code}`);
+  host.setAttribute("aria-label", "Who Got Out");
   host.style.cssText = "all: initial; position: fixed; inset: auto; margin: 0; padding: 0; border: 0; background: none; overflow: visible;";
   const root = host.attachShadow({ mode: "closed" });
   const frame = document.createElement("iframe");

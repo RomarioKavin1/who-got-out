@@ -10,8 +10,8 @@ const date = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "
 /** The badge: a few words beside a coin. */
 export function badgeText(r: CoinReport): string {
   if (r.money.state === "counted") {
-    const { buyers, paid, back } = r.money.totals;
-    return `${count(buyers)} ${buyers === 1 ? "buyer" : "buyers"} got ${formatShare(back, paid)} of their money back so far`;
+    const { buyers, out } = r.money.totals;
+    return `${count(out)} of ${count(buyers)} ${buyers === 1 ? "buyer" : "buyers"} got their money back so far`;
   }
   if (r.namesake) return `Not the ${r.namesake.code} most people hold`;
   if (r.domainConfirmed && r.profile.homeDomain) return `Listed by ${r.profile.homeDomain}`;
@@ -22,8 +22,8 @@ export function badgeText(r: CoinReport): string {
 export function moneyHeadline(r: CoinReport): string {
   if (r.money.state === "no-trades") return `Nobody has bought ${r.asset.code} with XLM in the past year.`;
   if (r.money.state === "too-many") return `${r.asset.code} has too many trades to add up here.`;
-  const { buyers, paid, back } = r.money.totals;
-  return `${count(buyers)} ${buyers === 1 ? "account" : "accounts"} bought. So far, selling got them ${formatShare(back, paid)} of their money back.`;
+  const { buyers, out } = r.money.totals;
+  return `${count(buyers)} ${buyers === 1 ? "account" : "accounts"} bought. ${count(out)} got their money back so far.`;
 }
 
 export function moneyDetails(r: CoinReport): string[] {
@@ -33,8 +33,7 @@ export function moneyDetails(r: CoinReport): string[] {
   }
   const { totals: t, since, until } = r.money;
   const lines = [
-    `Buyers paid ${formatXlm(t.paid)} XLM between ${date(since)} and ${date(until)}, and got ${formatXlm(t.back)} XLM back by selling.`,
-    `${count(t.underTen)} of ${count(t.buyers)} got back less than 10% of what they paid. That includes buyers who haven't tried to sell.`,
+    `Buyers paid ${formatXlm(t.paid)} XLM between ${date(since)} and ${date(until)}, and got ${formatXlm(t.back)} XLM back by selling (${formatShare(t.back, t.paid)}). Anyone who hasn't sold counts as nothing back.`,
   ];
   if (t.topSeller && t.received > 0n) {
     lines.push(`One account, ${shortAddress(t.topSeller.account)}, took in ${formatShare(t.topSeller.received, t.received)} of all the XLM paid.`);
@@ -83,6 +82,7 @@ export function roundTripText(code: string, spent: string, left: string | null):
 }
 
 const roughly = (amount: string) => Number(amount).toLocaleString("en", { maximumFractionDigits: Number(amount) < 100 ? 1 : 0 });
+const someCoins = (amount: string) => (Number(amount) < 0.001 ? "under 0.001" : count(Number(amount)));
 const someXlm = (amount: string) => (roughly(amount) === "0" ? "under 0.1 XLM" : `about ${roughly(amount)} XLM`);
 
 /** What an account still has, and what it could get out. `yours` when it's the reader's own. */
@@ -95,9 +95,9 @@ export function exitText(code: string, exit: Exit, yours = false): string {
     case "empty":
       return `${who} ${have} no ${code} in ${yours ? "that account" : "it"} now.`;
     case "blocked":
-      return `${who} still ${have} ${count(Number(exit.coins))} ${code}, but the issuer doesn't let ${they} sell.`;
+      return `${who} still ${have} ${someCoins(exit.coins)} ${code}, but the issuer doesn't let ${they} sell.`;
     case "holds": {
-      const still = `${who} still ${have} ${count(Number(exit.coins))} ${code}.`;
+      const still = `${who} still ${have} ${someCoins(exit.coins)} ${code}.`;
       return exit.xlm === null ? `${still} Right now they can't all be sold at once.` : `${still} Selling all of it right now would bring ${someXlm(exit.xlm)}.`;
     }
   }
@@ -106,12 +106,17 @@ export function exitText(code: string, exit: Exit, yours = false): string {
 /** A reply to paste where the coin was recommended. Dated, because it goes stale. */
 export function replyText(asset: Asset, spent: string, left: string | null, now: Date, report?: CoinReport, link?: string): string {
   const { code } = asset;
-  const lines = [`${code}, checked ${date(now.toISOString())}.`];
+  const lines: string[] = [];
   if (report?.money.state === "counted") {
     const { totals: t, until } = report.money;
-    lines.push(`${count(t.buyers)} ${t.buyers === 1 ? "account" : "accounts"} bought it by ${date(until)}. Selling got them ${formatShare(t.back, t.paid)} of their money back so far, counting anyone who hasn't sold as nothing back.`);
+    lines.push(`Before I buy ${code}: ${count(t.buyers)} ${t.buyers === 1 ? "account" : "accounts"} had bought it by ${date(until)}, and ${t.out ? count(t.out) : "none"} had got their money back by selling.`);
   } else if (report?.money.state === "no-trades") lines.push(moneyHeadline(report));
-  lines.push(left === null || Number(left) === 0 ? roundTripText(code, spent, left) : `Spend ${spent} XLM on it now and sell straight back, and you'd have ${someXlm(left)} left.`);
+  lines.push(
+    left === null || Number(left) === 0
+      ? `${roundTripText(code, spent, left)} (${date(now.toISOString())})`
+      : `If I spent ${spent} XLM on ${code} today (${date(now.toISOString())}) and sold it straight back, I'd have ${someXlm(left)} left.`,
+  );
+  lines.push("Would you buy it back from me if it goes wrong?");
   // The name alone could mean another coin.
   lines.push(link ? `Check it: ${link}` : `The exact coin: ${assetKey(asset)}`);
   return lines.join("\n");
@@ -126,7 +131,10 @@ const FREEZES: readonly Reading["issuerPower"][] = ["can freeze", "can freeze an
 export function whatChanged(code: string, then: Reading, now: Reading): string[] {
   const out: string[] = [];
   const [before, after] = [Number(then.left), Number(now.left)];
-  if (before > 0 && after <= before / 2) out.push(`Buy with ${WATCH_XLM} XLM and sell straight back: it was ${watchText(code, then)}, and is now ${watchText(code, now)}.`);
+  if (before > 0 && after <= before / 2) {
+    const today = now.left === null ? `there isn't enough ${code} for sale` : after === 0 ? "you couldn't sell it all" : `you'd have ${someXlm(now.left)}`;
+    out.push(`Buy with ${WATCH_XLM} XLM and sell straight back: you'd have had ${watchText(code, then)}. Now ${today}.`);
+  }
   if (now.issuerPower !== then.issuerPower && FREEZES.indexOf(now.issuerPower) > FREEZES.indexOf(then.issuerPower)) {
     out.push(now.issuerPower === "can freeze" ? "The issuer switched on freezing. It can now freeze this coin in your account." : "The issuer can now take this coin back out of your account.");
   }

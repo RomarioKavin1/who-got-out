@@ -97,7 +97,7 @@ function draw(el: HTMLCanvasElement, { width, height }: { width: number; height:
   const c = el.getContext("2d")!;
   c.scale(scale, scale);
   const style = getComputedStyle(el);
-  const [ink, yours, dot] = ["--ink", "--yours", "--dot"].map((v) => style.getPropertyValue(v)) as [string, string, string];
+  const [ink, yours, tint, edge] = ["--ink", "--yours", "--tint", "--edge"].map((v) => style.getPropertyValue(v)) as [string, string, string, string];
   const disc = (x: number, y: number, r: number, colour: string) => {
     c.beginPath();
     c.arc(x, y, r, 0, Math.PI * 2);
@@ -107,7 +107,10 @@ function draw(el: HTMLCanvasElement, { width, height }: { width: number; height:
   for (const s of spots) {
     if (solid?.has(s.buyer.account)) disc(s.x, s.y, s.r, ink);
     else {
-      disc(s.x, s.y, s.r, dot);
+      // Empty, until money fills it.
+      const line = Math.max(1, s.r * 0.14);
+      disc(s.x, s.y, s.r, edge);
+      disc(s.x, s.y, s.r - line, tint);
       // The money goes from left to right, as if someone walked past collecting it.
       const own = easeOut(Math.min(1, Math.max(0, progress * 1.7 - (0.7 * s.x) / width)));
       const share = 1 + (s.back - 1) * own;

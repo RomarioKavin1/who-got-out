@@ -35,7 +35,7 @@ export function Search() {
   return (
     <form className="stack wide" onSubmit={submit}>
       <div className="composer wide">
-        <input aria-label="Look up a coin" value={text} onChange={(e) => setText(e.target.value)} placeholder="A name, an explorer link or CODE:ISSUER" autoComplete="off" spellCheck={false} />
+        <input aria-label="Look up a coin" value={text} onChange={(e) => setText(e.target.value)} placeholder="Name, link or id" autoComplete="off" spellCheck={false} />
         <button type="submit" className="button primary">
           Look up
         </button>

@@ -24,6 +24,8 @@ export interface Figures {
   back: bigint;
   /** Buyers who got back less than 10% of what they paid. */
   underTen: number;
+  /** Buyers who got their money back. */
+  out: number;
   /** The account that took in the most XLM by selling the coin, and all XLM paid to any seller. */
   topSeller?: { account: string; received: bigint };
   received: bigint;
@@ -65,7 +67,7 @@ export function tally(trades: Iterable<Trade>): Figures {
     }
   }
 
-  const f: Figures = { buyers: [], paid: 0n, back: 0n, underTen: 0, received, trades: count };
+  const f: Figures = { buyers: [], paid: 0n, back: 0n, underTen: 0, out: 0, received, trades: count };
   for (const [account, a] of accounts) {
     if (a.received > (f.topSeller?.received ?? 0n)) f.topSeller = { account, received: a.received };
     if (a.paid === 0n) continue;
@@ -75,6 +77,7 @@ export function tally(trades: Iterable<Trade>): Figures {
     f.paid += b.paid;
     f.back += b.back;
     if (isUnderTen(b)) f.underTen++;
+    if (gotOut(b)) f.out++;
   }
   // Order must not depend on how trades arrived: the buyer tree is built from this list.
   f.buyers.sort((x, y) => (x.account < y.account ? -1 : 1));

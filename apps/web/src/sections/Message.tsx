@@ -1,9 +1,11 @@
 import { type Asset, assetKey, badgeText, type Buyer, findSnapshot, formatXlm, gotOut, type Match, quickReport, scanText, scanUrl, type Snapshot, snapshotReport } from "@who-got-out/core";
 import { CoinDetails, Crowd, ExitNow, messageOf, Problem, RoundTrip, useLoad } from "@who-got-out/ui";
 import { type FormEvent, Fragment, useEffect, useMemo, useRef, useState } from "react";
-import { CONTRACT, DATA } from "../data.ts";
+import { CONTRACT, DATA, FIRST_COIN } from "../data.ts";
 
-const EXAMPLE = "You should buy GREENLIGHT. Everyone’s getting in.";
+const tip = (code: string) => `You should buy ${code}. Everyone’s getting in.`;
+const EXAMPLE = tip(FIRST_COIN.code);
+const OTHERS = ["XMAS", "HOPE", "GREENLIGHT"];
 
 const names = new Map<string, Asset[]>();
 // Coins we counted come first, then widely held ones.
@@ -35,6 +37,9 @@ function mentions(text: string): Mention[] {
   return [...out.values()].sort((a, b) => a.end - b.end);
 }
 
+/** The coin the page is about: the first one we counted, or else the first one mentioned. */
+const subject = (found: Mention[]) => (found.find((m) => findSnapshot(m.asset, DATA)) ?? found[0])?.asset;
+
 function Badge({ asset, named, open, onOpen }: Mention & { open: boolean; onOpen: () => void }) {
   const known = findSnapshot(asset, DATA);
   const [text, setText] = useState(known ? badgeText(snapshotReport(known, DATA)) : "…");
@@ -64,7 +69,6 @@ function Answer({ coin }: { coin: Snapshot }) {
   const none = list.filter((b) => !b.back).length;
   return (
     <div className="card answer">
-      <RoundTrip asset={coin} report={snapshotReport(coin, DATA)} />
       <h2>
         {coin.buyers.toLocaleString("en")} accounts bought {coin.code}. {buyers.state === "ready" && <span className="back">{out.toLocaleString("en")} got their money back so far.</span>}
       </h2>
@@ -88,6 +92,7 @@ function Answer({ coin }: { coin: Snapshot }) {
           {you ? "Be someone else" : "Pick one for me"}
         </button>
       </div>
+      <RoundTrip asset={coin} report={snapshotReport(coin, DATA)} />
     </div>
   );
 }
@@ -98,16 +103,22 @@ export function Message({ onCoin }: { onCoin: (coin: Asset) => void }) {
   const [open, setOpen] = useState<Mention>();
   const bubble = useRef<HTMLParagraphElement>(null);
   const found = useMemo(() => mentions(text), [text]);
-  const measured = found.map((m) => findSnapshot(m.asset, DATA)).find((s) => s);
+  const coin = subject(found);
+  const measured = coin && findSnapshot(coin, DATA);
 
+  const show = (next: string) => {
+    setText(next);
+    const about = subject(mentions(next));
+    if (about) onCoin(about);
+    setOpen(undefined);
+    // On a phone the answer is below what they just typed in.
+    bubble.current?.scrollIntoView({ block: "nearest" });
+  };
   const read = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const next = String(new FormData(e.currentTarget).get("message")).trim();
     if (!next) return;
-    setText(next);
-    const [first] = mentions(next);
-    if (first) onCoin(first.asset);
-    setOpen(undefined);
+    show(next);
     e.currentTarget.reset();
   };
   const close = () => {
@@ -123,15 +134,17 @@ export function Message({ onCoin }: { onCoin: (coin: Asset) => void }) {
           <span>Someone says buy. </span>
           <span>See who got out.</span>
         </h1>
-        <p className="lead">A browser extension that spots Stellar coins in whatever you’re reading, and shows what you’d get back if you bought, and what happened to everyone who bought first.</p>
-        <div className="row">
-          <a href="#extension" className="button primary">
-            Get the extension
-          </a>
-          <a href="#ask" className="button">
-            Ask them to buy it back
-          </a>
-        </div>
+        <p className="lead">Paste the message that told you to buy a Stellar coin. You’ll see what happened to everyone who bought first, and what you’d get back today.</p>
+        <form className="composer" onSubmit={read}>
+          <input name="message" aria-label="Paste a message you got" placeholder="Paste a message you got" autoComplete="off" spellCheck={false} />
+          <button type="submit" className="button primary">
+            Read it
+          </button>
+        </form>
+        <p className="small">The message stays on this device. Only the coin’s public id is looked up.</p>
+        <p>
+          On a computer, <a href="#extension">the browser extension</a> does this on every page you read.
+        </p>
       </div>
 
       <div className="chat">
@@ -149,7 +162,7 @@ export function Message({ onCoin }: { onCoin: (coin: Asset) => void }) {
         </p>
 
         {open ? (
-          <section className="panel card" aria-label={`Who Got Out: ${open.asset.code}`}>
+          <section className="panel card" onKeyDown={(e) => e.key === "Escape" && close()} aria-label={`Who Got Out: ${open.asset.code}`}>
             <div className="panel-bar">
               <span className="small">The extension’s panel</span>
               <button type="button" className="button" onClick={close}>
@@ -162,9 +175,9 @@ export function Message({ onCoin }: { onCoin: (coin: Asset) => void }) {
           measured ? (
             <Answer key={measured.entry} coin={measured} />
           ) : (
-            found[0] && (
+            coin && (
               <div className="card">
-                <RoundTrip key={assetKey(found[0].asset)} asset={found[0].asset} />
+                <RoundTrip key={assetKey(coin)} asset={coin} />
               </div>
             )
           )
@@ -172,16 +185,18 @@ export function Message({ onCoin }: { onCoin: (coin: Asset) => void }) {
         <p role="status" className={found.length ? "sr-only" : "card"}>
           {found.length
             ? `${found.length} ${found.length === 1 ? "coin" : "coins"} found`
-            : "We don’t recognise a Stellar coin in that message. Many coins share a name, so a name alone only works for ones we’ve counted or that are widely held. Try the coin’s full id (CODE:ISSUER) or a link to it."}
+            : "We don’t recognise a Stellar coin in that message. Paste a link to the coin or its full id, or try one we’ve counted:"}
         </p>
 
-        <form className="composer" onSubmit={read}>
-          <input name="message" aria-label="Paste a message you got" placeholder="Paste a message you got" autoComplete="off" spellCheck={false} />
-          <button type="submit" className="button primary">
-            Read it
-          </button>
-        </form>
-        <p className="small">The message stays on this device. Only the coin’s public id is looked up.</p>
+        {!found.length && (
+          <div className="row">
+            {OTHERS.map((code) => (
+              <button key={code} type="button" className="button" onClick={() => show(tip(code))}>
+                {code}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

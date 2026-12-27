@@ -1,6 +1,6 @@
 import { type Asset, assetKey, watchText } from "@who-got-out/core";
 import { messageOf } from "@who-got-out/ui";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { WatchAnswer, WatchRequest } from "./messages.ts";
 import { changesOf, WATCHED, type Watched, watchedCoins } from "./watch.ts";
 
@@ -30,18 +30,46 @@ function useWatched() {
   return { list, busy, error, ask };
 }
 
+/**
+ * Whether the person can really see the button. In the panel, the website around it could make it
+ * invisible or cover it with a button of its own. The popup has nothing around it.
+ */
+function useInView() {
+  const ref = useRef<HTMLButtonElement>(null);
+  const seen = useRef(window.top === window);
+  useEffect(() => {
+    if (seen.current || !ref.current) return;
+    const options: IntersectionObserverInit & { trackVisibility: boolean; delay: number } = { threshold: 0.5, trackVisibility: true, delay: 100 };
+    const watch = new IntersectionObserver((entries) => void (seen.current = (entries.at(-1) as IntersectionObserverEntry & { isVisible: boolean }).isVisible), options);
+    watch.observe(ref.current);
+    return () => watch.disconnect();
+  });
+  return { ref, seen };
+}
+
 /** On a coin's details. */
 export function WatchButton({ asset }: { asset: Asset }) {
   const { list, busy, error, ask } = useWatched();
+  const { ref, seen } = useInView();
+  const [covered, setCovered] = useState(false);
   if (!list) return null;
   const on = list.some((w) => assetKey(w.asset) === assetKey(asset));
   return (
     <div className="stack">
-      <button type="button" className="button" disabled={busy} onClick={() => void ask({ type: on ? "watch-stop" : "watch-start", asset })}>
+      <button
+        ref={ref}
+        type="button"
+        className="button"
+        disabled={busy}
+        onClick={() => {
+          setCovered(!seen.current);
+          if (seen.current) void ask({ type: on ? "watch-stop" : "watch-start", asset });
+        }}
+      >
         {busy ? "One moment…" : on ? "Stop keeping an eye on it" : "Keep an eye on it"}
       </button>
       <p className="small" role="status">
-        {error ?? (on ? "Checked every hour while your browser is open. The extension’s icon shows a number if it gets harder to sell, or the issuer switches on freezing." : "")}
+        {covered ? "Something on this website may be covering this button. Scroll it into view, or use the extension’s icon in your toolbar." : error ?? (on ? "Checked every hour while your browser is open. The extension’s icon shows a number if what you’d get back halves, or the issuer switches on freezing." : "")}
       </p>
     </div>
   );
@@ -65,11 +93,13 @@ export function Watching({ open }: { open: (a: Asset) => void }) {
               <button type="button" className="button coin" onClick={() => open(w.asset)}>
                 <strong>{w.asset.code}</strong>
                 <span className="small">
-                  {time(w.then.at)}: {watchText(w.asset.code, w.then)}
+                  Compared with {time(w.then.at)}: {watchText(w.asset.code, w.then)}
                 </span>
-                <span className="small">
-                  {time(w.now.at)}: {watchText(w.asset.code, w.now)}
-                </span>
+                {w.now.at !== w.then.at && (
+                  <span className="small">
+                    Last check, {time(w.now.at)}: {watchText(w.asset.code, w.now)}
+                  </span>
+                )}
               </button>
               {changes.map((c) => (
                 <p key={c} className="notice">

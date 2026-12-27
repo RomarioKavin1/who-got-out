@@ -28,6 +28,9 @@ main.page,
   margin-inline: -0.75rem;
 }
 .bar nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   padding: 0.6rem 0.75rem;
   border-radius: 999px;
   text-decoration: none;
@@ -149,6 +152,7 @@ main.page {
 }
 .composer {
   display: flex;
+  justify-self: stretch;
   gap: 0.5rem;
 }
 .composer .button {
@@ -353,6 +357,13 @@ main.page {
   gap: 0.75rem;
 }
 
+.agree {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+}
+
 .choices {
   display: grid;
   gap: 0.6rem;
@@ -411,6 +422,8 @@ main.page {
   text-align: start;
 }
 .coins thead th {
+  white-space: normal;
+  vertical-align: bottom;
   font-size: var(--text-s);
   font-weight: 400;
 }
@@ -530,9 +543,13 @@ main > .crowd {
   .hero {
     column-gap: clamp(3rem, 5vw, 6rem);
   }
-  .hero .words,
   .section .words {
     align-content: center;
+  }
+  .hero .words {
+    align-self: start;
+    position: sticky;
+    top: var(--gap);
   }
   .ask-side {
     order: 1;
@@ -582,10 +599,19 @@ main > .crowd {
   }
   main > .crowd {
     grid-column: 1 / span 7;
-    grid-row: span 2;
+    grid-row: 3 / span 2;
   }
-  main > :is(.coin-money, .coin-facts) {
+  main > .coin-money {
     grid-column: 9 / -1;
+    grid-row: 3;
+  }
+  main > .coin-facts {
+    grid-column: 9 / -1;
+    grid-row: 4 / span 2;
+  }
+  main > .coin-ask {
+    grid-column: 1 / span 7;
+    justify-self: start;
   }
   main > :is(.coin-voices, .coin-check) {
     grid-column: 1 / span 6;

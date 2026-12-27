@@ -107,7 +107,7 @@ export function Try() {
             <ol className="steps">
               <li>Pick which buyer you are, and see what you got back.</li>
               <li>Say what happened. Everyone sees that a real buyer said it, and not which one.</li>
-              <li>Try to cheat: join without buying, lie, or speak twice.</li>
+              <li>Try to cheat, four ways.</li>
             </ol>
           )}
         </div>
