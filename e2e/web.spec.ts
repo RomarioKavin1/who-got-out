@@ -8,12 +8,34 @@ test.beforeEach(({ page }) => {
   page.on("pageerror", (e) => expect.soft(e.message, "error on the page").toBe(""));
 });
 
-test("home lists the measured coins and leads to one", async ({ page }) => {
+test("home shows a real crowd, and what happened to each buyer", async ({ page }) => {
   await page.goto("/");
+  const crowd = page.getByRole("img", { name: /accounts? that bought GREENLIGHT/ });
+  await expect(crowd).toBeVisible();
+  const box = (await crowd.boundingBox())!;
+  await crowd.click({ position: { x: box.width / 2, y: box.height / 2 } });
+  await expect(page.getByRole("status").filter({ hasText: /paid [\d,.]+ XLM and got/ })).toBeVisible();
+  // The same without a mouse.
+  await page.getByRole("button", { name: "Next buyer" }).press("Enter");
+  await expect(page.getByRole("status").filter({ hasText: /paid [\d,.]+ XLM and got/ })).toBeVisible();
+});
+
+test("nobody can work out who spoke", async ({ page }) => {
+  await page.goto("/");
+  const crowd = page.getByRole("img", { name: /any of them could have said it/ });
+  await crowd.scrollIntoViewIfNeeded();
+  const box = (await crowd.boundingBox())!;
+  await crowd.click({ position: { x: box.width / 2, y: box.height / 2 } });
+  await expect(page.getByText(/^(Could be|Not) G/)).toBeVisible();
+});
+
+test("the coin list leads to a coin", async ({ page }) => {
+  await page.goto("/coins");
   await expect(page.getByRole("row")).toHaveCount(coins.length + 1);
   await page.getByRole("link", { name: small.code, exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(small.code);
   await expect(page.getByRole("heading", { level: 2 })).toContainText(`${small.buyers.toLocaleString("en")} accounts bought`);
+  await expect(page.getByRole("img", { name: new RegExp(`^${small.buyers} circles`) })).toBeVisible();
   await expect(page.getByRole("heading", { name: "What verified buyers say" })).toBeVisible();
 });
 
@@ -30,9 +52,9 @@ test("search understands ids, links and names, and explains itself otherwise", a
   await search(`${small.code}:${small.issuer}`);
   await expect(page).toHaveURL(new RegExp(small.issuer));
   await search("");
-  await expect(page.getByRole("status")).toContainText("Type or paste a coin first");
+  await expect(page.getByRole("status").filter({ hasText: "Type or" })).toContainText("Type or paste a coin first");
   await search("nothing like a coin");
-  await expect(page.getByRole("status")).toContainText("No coin found");
+  await expect(page.getByRole("status").filter({ hasText: "No coin found" })).toContainText("No coin found");
 });
 
 test("a widely held coin gets facts, not a count", async ({ page }) => {
@@ -73,13 +95,17 @@ test("the visitor's browser can rebuild the buyer list and match the contract", 
 });
 
 test("a visitor can make a coin, speak as a buyer, and gets refused when cheating", async ({ page }) => {
+  test.setTimeout(300_000);
   await page.goto("/try");
   await page.getByRole("button", { name: /^Start/ }).click();
-  await expect(page.getByText("Counted from those trades", { exact: false })).toBeVisible({ timeout: 150_000 });
-  await page.getByLabel(/^Buyer 2/).check();
+  await expect(page.getByRole("heading", { name: "Which one are you?" })).toBeVisible({ timeout: 170_000 });
+  await expect(page.getByText("You paid 300 XLM and got nothing back.")).toBeVisible();
+  await page.getByRole("button", { name: "Be someone else" }).click();
+  await expect(page.getByText("You paid 80 XLM and got nothing back.")).toBeVisible();
   await page.getByLabel("It wasn't what it claimed to be").check();
-  await page.getByRole("button", { name: "Speak", exact: true }).click();
-  await expect(page.getByText("the contract accepted it", { exact: false })).toBeVisible({ timeout: 60_000 });
+  await page.getByRole("button", { name: "Say it" }).click();
+  await expect(page.getByText("The contract accepted it", { exact: false })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText(/To everyone else, it's one of [67] buyers/)).toBeVisible();
   for (const [name, reason] of [
     ["Join without having bought", "aren't in the buyer list"],
     ["Lie about how much came back", "aren't in the buyer list"],
@@ -87,7 +113,7 @@ test("a visitor can make a coin, speak as a buyer, and gets refused when cheatin
     ["Speak twice", "already spoken"],
   ] as const) {
     await page.getByRole("button", { name }).click();
-    await expect(page.getByRole("listitem").filter({ hasText: name })).toContainText(reason, { timeout: 60_000 });
+    await expect(page.getByRole("listitem").filter({ has: page.getByRole("button", { name }) })).toContainText(reason, { timeout: 60_000 });
   }
   await expect(page.getByRole("link", { name: "look up a real coin" })).toBeVisible();
 });

@@ -1,10 +1,11 @@
 // npm run survey: measures every coin in data/watched.json from public mainnet trades, keeps the ones
-// that fit the rule below, and writes data/coins.json and data/totals.json. The candidates in
+// that fit the rule below, and writes data/coins.json, data/totals.json and each coin's buyers in data/buyers. The candidates in
 // watched.json came from a one-off look at recent trades, so they aren't every coin that fits. Run `npm run entries -- --publish` afterwards to put the new buyer lists on testnet.
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import {
   assetKey,
   buildBuyerTree,
+  buyerFile,
   confirmDomain,
   fetchProfile,
   fetchTrades,
@@ -17,6 +18,7 @@ import {
   tally,
   type Trade,
   toHex,
+  writeBuyers,
 } from "../packages/core/src/index.ts";
 
 /** The rule, as the website's How it works page states it. */
@@ -45,6 +47,9 @@ const latest = (await getJson<{ _embedded: { records: { sequence: number; closed
   `${HORIZON}/ledgers?order=desc&limit=1`,
 ))!._embedded.records[0]!;
 
+const buyersDir = new URL("buyers/", data);
+rmSync(buyersDir, { recursive: true, force: true });
+mkdirSync(buyersDir);
 const out: Snapshot[] = [];
 const everyone = new Map<string, { paid: bigint; back: bigint; coins: number }>();
 
@@ -63,6 +68,7 @@ async function measure(asset: (typeof watched)[number]) {
     const e = everyone.get(b.account) ?? { paid: 0n, back: 0n, coins: 0 };
     everyone.set(b.account, { paid: e.paid + b.paid, back: e.back + b.back, coins: e.coins + 1 });
   }
+  writeFileSync(new URL(buyerFile(asset), buyersDir), writeBuyers(f.buyers));
   out.push({
     ...asset,
     range,

@@ -1,12 +1,20 @@
 // Everything we can say about one coin.
 import { type Asset, assetKey } from "./asset.ts";
-import { tally } from "./figures.ts";
+import { type Buyer, tally } from "./figures.ts";
 import { type CoinProfile, confirmDomain, fetchProfile, fetchTrades, getJson, HORIZON } from "./horizon.ts";
 import { type KnownCoin, namesakeOf } from "./known.ts";
 import { type Snapshot, snapshotTotals, type Totals, totalsOf } from "./snapshot.ts";
 
 export type Money =
-  | { state: "counted"; totals: Totals; since: string; until: string; live: boolean }
+  | {
+      state: "counted";
+      totals: Totals;
+      since: string;
+      until: string;
+      live: boolean;
+      /** Everyone who bought. For measured coins they load separately, through `CoinData.buyers`. */
+      buyers?: Buyer[];
+    }
   /** More trades than we add up in a browser. */
   | { state: "too-many"; limit: number }
   | { state: "no-trades" };
@@ -24,6 +32,8 @@ export interface CoinReport {
 export interface CoinData {
   snapshots: readonly Snapshot[];
   known: readonly KnownCoin[];
+  /** Loads a measured coin's buyers. */
+  buyers?: (coin: Asset) => Promise<Buyer[]>;
 }
 
 /** 200 trades each. Counting more would hammer Horizon, which limits each visitor's requests. */
@@ -66,7 +76,8 @@ async function countNow(asset: Asset, maxPages: number, signal?: AbortSignal): P
   if (!complete) return { state: "too-many", limit: maxPages * 200 };
   const first = trades[0];
   if (!first) return { state: "no-trades" };
-  return { state: "counted", totals: totalsOf(tally(trades)), since: first.time, until: new Date().toISOString(), live: true };
+  const figures = tally(trades);
+  return { state: "counted", totals: totalsOf(figures), since: first.time, until: new Date().toISOString(), live: true, buyers: figures.buyers };
 }
 
 /**

@@ -34,9 +34,10 @@ const shared: BuildOptions = {
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist");
 cpSync("static", "dist", { recursive: true });
+cpSync("../../data/buyers", "dist/buyers", { recursive: true });
 await Promise.all([
   build({ ...shared, entryPoints: ["src/content.ts"], format: "iife", loader: { ".css": "text" } }),
   build({ ...shared, entryPoints: ["src/background.ts", "src/panel.tsx", "src/popup.tsx"], format: "esm", splitting: true, jsx: "automatic" }),
-  build({ ...shared, entryPoints: [{ in: "src/pages.css", out: "style" }] }),
+  build({ ...shared, entryPoints: [{ in: "src/pages.css", out: "style" }], loader: { ".woff2": "file" }, assetNames: "[name]" }),
 ]);
 console.log(`Built apps/extension/dist, linking to ${site}`);

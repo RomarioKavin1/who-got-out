@@ -30,8 +30,8 @@ function Panel() {
   return (
     <div className="frame" ref={box}>
       <div className="frame-bar">
-        <span className="soft small">Who Got Out</span>
-        <button type="button" className="button small" ref={closeButton} onClick={() => void tell({ type: "panel-close" })}>
+        <span className="small">Who Got Out</span>
+        <button type="button" className="button" ref={closeButton} onClick={() => void tell({ type: "panel-close" })}>
           Close
         </button>
       </div>

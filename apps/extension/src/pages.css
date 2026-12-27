@@ -1,6 +1,13 @@
 @import "@who-got-out/ui/style.css";
 
 /* The panel and the popup. Colours and type come from the shared theme. */
+body {
+  --crowd-height: 15rem;
+  --text-m: 1rem;
+  --text-l: 1.25rem;
+  --text-xl: 1.75rem;
+  --gap: 1.5rem;
+}
 .popup {
   width: 380px;
   max-height: 600px;
@@ -17,8 +24,9 @@
 .frame-foot {
   margin-top: calc(var(--space) * 3);
 }
-.frame .stack-l {
-  gap: calc(var(--space) * 3);
+.crowd-notes {
+  display: grid;
+  gap: var(--space);
 }
 .coin {
   display: grid;

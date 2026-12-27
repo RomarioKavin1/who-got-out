@@ -28,7 +28,7 @@ function Popup() {
     return (
       <div className="frame">
         <div className="frame-bar">
-          <button type="button" className="button small" onClick={() => setOpen(null)}>
+          <button type="button" className="button" onClick={() => setOpen(null)}>
             Back
           </button>
         </div>
@@ -88,7 +88,7 @@ function Coins({ title, coins, open }: { title?: string; coins: Asset[]; open: (
           <li key={assetKey(a)} className="wide">
             <button type="button" className="button coin" onClick={() => open(a)}>
               <strong>{a.code}</strong>
-              <span className="soft small">{badgeOf(a) ?? `Issued by ${shortAddress(a.issuer)}`}</span>
+              <span className="small">{badgeOf(a) ?? `Issued by ${shortAddress(a.issuer)}`}</span>
             </button>
           </li>
         ))}
@@ -116,7 +116,7 @@ function Accounts({ accounts, open }: { accounts: string[]; open: (a: Asset) => 
               <div className="row">
                 <code>{shortAddress(a)}</code>
                 {result === undefined && (
-                  <button type="button" className="button small" onClick={() => look(a)}>
+                  <button type="button" className="button" onClick={() => look(a)}>
                     Has it issued coins?
                   </button>
                 )}

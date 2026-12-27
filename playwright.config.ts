@@ -9,5 +9,5 @@ export default defineConfig({
   fullyParallel: true,
   workers: 3,
   use: { ...devices["Desktop Chrome"], baseURL: "http://localhost:4173", screenshot: "only-on-failure" },
-  webServer: { command: "npm run build -w @who-got-out/web && npm run preview -w @who-got-out/web -- --port 4173 --strictPort", port: 4173 },
+  webServer: { command: "npm run build -w @who-got-out/web && npm run preview -w @who-got-out/web -- --port 4173 --strictPort --bypass-lock", port: 4173 },
 });

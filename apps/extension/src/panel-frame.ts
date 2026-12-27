@@ -27,7 +27,7 @@ export function openPanel(asset: Asset, anchor: HTMLElement, byName: boolean) {
   src.search = new URLSearchParams({ coin: `${asset.code}-${asset.issuer}`, ...(byName && { named: "1" }) }).toString();
   frame.src = src.href;
   frame.title = `Who Got Out: ${asset.code}`;
-  frame.style.cssText = "display: block; width: 100%; height: 100%; border: 0; border-radius: 8px; box-shadow: 0 0 0 1px #8886, 0 8px 32px #0005; color-scheme: normal;";
+  frame.style.cssText = "display: block; width: 100%; height: 100%; border: 0; outline: 2px solid #1b1030; color-scheme: normal;";
   root.append(frame);
   document.documentElement.append(host);
   host.showPopover();

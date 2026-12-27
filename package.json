@@ -21,6 +21,7 @@
     "generate:vk": "tsx scripts/generate-vk.ts",
     "generate:fixtures": "tsx scripts/generate-proof-fixtures.ts",
     "survey": "tsx scripts/survey.ts",
+    "example": "tsx scripts/example.ts",
     "known": "tsx scripts/known.ts",
     "entries": "tsx scripts/entries.ts"
   },

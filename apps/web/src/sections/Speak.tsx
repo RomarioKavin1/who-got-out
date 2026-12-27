@@ -120,7 +120,7 @@ export function Speak({ snapshot: s, onSpoken }: { snapshot: Snapshot; onSpoken:
     });
 
   return (
-    <section className="stack">
+    <section className="stack coin-speak">
       <h3>Did you buy {s.code}?</h3>
       {step.at === "start" && (
         <>
@@ -130,7 +130,7 @@ export function Speak({ snapshot: s, onSpoken }: { snapshot: Snapshot; onSpoken:
               : "You can say what happened. Everyone will see it came from a real buyer, and nothing on the public ledger will show which one."}
           </p>
           {!stored?.joined && (
-            <p className="soft small">You'll be asked to sign one transaction on Stellar's test network. It's free, and it can't touch your real XLM or coins.</p>
+            <p className="small">You'll be asked to sign one transaction on Stellar's test network. It's free, and it can't touch your real XLM or coins.</p>
           )}
           <button type="button" className="button" onClick={start} disabled={!!busy}>
             {busy ?? (stored?.joined ? "Continue" : "Connect my wallet")}
@@ -224,7 +224,7 @@ function Restore({ onRestore, disabled }: { onRestore: (text: string) => void; d
         }}
       >
         <label htmlFor="speaking-key">Your speaking key</label>
-        <p className="soft small">It starts with “under10:” or “10plus:”. Never enter your wallet's secret key or recovery phrase here, or on any website.</p>
+        <p className="small">It starts with “under10:” or “10plus:”. Never enter your wallet's secret key or recovery phrase here, or on any website.</p>
         <div className="search">
           <input id="speaking-key" value={text} onChange={(e) => setText(e.target.value)} autoComplete="off" spellCheck={false} />
           <button type="submit" className="button" disabled={disabled}>

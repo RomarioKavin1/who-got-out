@@ -1,42 +1,80 @@
-/* Page layout for the website. Colours and type come from the shared theme. */
+/* Page layout for the website: twelve columns, drawn for a phone first. Colours and type come from the
+   shared theme. */
 .page {
-  width: min(100% - 2rem, 760px);
-  margin-inline: auto;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(0.5rem, 1.6vw, 1.5rem);
+  padding-inline: var(--margin);
+}
+.page > *,
+.span {
+  grid-column: 1 / -1;
 }
 .bar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space) calc(var(--space) * 3);
+  row-gap: 0;
+  align-items: baseline;
   padding-block: calc(var(--space) * 2);
 }
-.bar nav {
-  gap: calc(var(--space) * 2);
-}
 .brand {
-  color: inherit;
-  font-weight: 600;
+  font: var(--display-weight) var(--text-m) / 1.3 var(--display);
+  text-decoration: none;
+  padding-block: var(--space);
+}
+.bar nav a {
+  padding-block: var(--space);
+}
+.bar nav a[aria-current] {
   text-decoration: none;
 }
-main {
-  padding-block: calc(var(--space) * 4) calc(var(--space) * 10);
+main.page {
+  row-gap: var(--gap);
+  align-items: start;
+  padding-block: clamp(1.5rem, 1rem + 2vw, 3.5rem) var(--section);
+}
+.section {
+  margin-top: calc(var(--section) - var(--gap));
+}
+/* On a phone, what's on the right comes straight after the words it belongs to. */
+@media (max-width: 55.99rem) {
+  .section:is(.right, .voice-crowd) {
+    margin-top: 0;
+  }
+}
+.hero {
+  font-size: var(--text-xxl);
+  line-height: 0.98;
+}
+.title {
+  font-size: var(--text-xl);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+.quote:focus {
+  outline: none;
+}
+.quote {
+  scroll-margin-top: var(--gap);
+  font: var(--display-weight) var(--text-xxl) / 0.98 var(--display);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.crowd {
+  --crowd-height: clamp(23rem, 58vh, 34rem);
+}
+.crowd-notes {
+  display: grid;
+  gap: calc(var(--space) * 1.5);
+}
+.crowd-readout {
+  min-height: 6.75rem;
 }
 
 .search {
-  display: flex;
-  gap: var(--space);
+  display: grid;
+  gap: 0 calc(var(--space) * 3);
+  justify-items: start;
 }
-.search input {
-  flex: 1;
-  min-width: 0;
-  font: inherit;
-  color: inherit;
-  padding: var(--space) calc(var(--space) * 1.5);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--paper);
-}
-
 .table-scroll {
   overflow-x: auto;
 }
@@ -50,12 +88,11 @@ main {
   font-weight: inherit;
 }
 .coins thead th {
-  color: var(--ink-soft);
   font-size: var(--text-s);
 }
 .coins :is(th, td) {
-  padding: var(--space) 0 var(--space) calc(var(--space) * 2);
-  border-bottom: 1px solid var(--line);
+  padding: var(--space) 0 var(--space) calc(var(--space) * 1.5);
+  border-bottom: var(--line) solid var(--ink);
   white-space: nowrap;
 }
 .coins :is(th, td):first-child {
@@ -71,10 +108,85 @@ main {
 }
 .choices {
   display: grid;
-  gap: var(--space);
+  gap: calc(var(--space) * 1.25);
 }
 .choices label {
   display: flex;
-  gap: var(--space);
+  gap: calc(var(--space) * 1.25);
   align-items: baseline;
+}
+
+/* A browser extension's badge, as it looks on someone else's page. */
+.specimen {
+  margin-inline: 0;
+  margin-bottom: 0;
+  border: 2px solid var(--ink);
+  padding: calc(var(--space) * 3);
+}
+.specimen .badge {
+  display: inline-block;
+  border: var(--line) solid var(--ink);
+  padding: 0 0.5em;
+  font-size: var(--text-s);
+}
+
+@media (max-width: 34rem) {
+  .coins .paid {
+    display: none;
+  }
+}
+
+@media (min-width: 56rem) {
+  .bar .brand {
+    grid-column: 1 / span 4;
+  }
+  .bar nav {
+    grid-column: 5 / -1;
+    justify-content: end;
+  }
+  .hero {
+    grid-column: 1 / span 11;
+  }
+  .crowd-notes {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(0.5rem, 1.6vw, 1.5rem);
+  }
+  .crowd-key {
+    grid-column: 1 / span 5;
+  }
+  .crowd-readout {
+    grid-column: 7 / -1;
+  }
+  .search {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+
+  /* Words on the left, the thing they're about on the right. */
+  .left {
+    grid-column: 1 / span 5;
+  }
+  .right {
+    grid-column: 7 / -1;
+  }
+  .voice-crowd {
+    grid-column: 6 / -1;
+    grid-row: span 2;
+  }
+  .coin-money {
+    grid-column: 1 / span 6;
+  }
+  .coin-facts {
+    grid-column: 8 / -1;
+  }
+  .coin-voices,
+  .coin-check {
+    grid-column: 1 / span 6;
+  }
+  .coin-speak {
+    grid-column: 8 / -1;
+  }
+  .reading {
+    grid-column: 1 / span 8;
+  }
 }

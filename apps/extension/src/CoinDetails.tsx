@@ -17,12 +17,12 @@ export function CoinDetails({ asset, named }: { asset: Asset; named?: boolean })
           </p>
         )}
       </div>
-      {report.state === "loading" && <p className="soft">Reading {asset.code}'s trades from Stellar's public data…</p>}
+      {report.state === "loading" && <p>Reading {asset.code}'s trades from Stellar's public data…</p>}
       {report.state === "failed" && <Problem message={report.message} retry={retry} />}
       {report.state === "ready" && !report.value && <p>This coin doesn't exist on Stellar. The page may have mistyped it, or it's made up.</p>}
       {report.state === "ready" && report.value && (
         <>
-          <MoneyAndFacts report={report.value} />
+          <MoneyAndFacts report={report.value} data={DATA} />
           {snapshot && <Voices contract={CONTRACT} entry={snapshot.entry} />}
           <p>
             <a href={`${SITE}/coin/${assetKey(asset).replace(":", "-")}`} target="_blank" rel="noreferrer">

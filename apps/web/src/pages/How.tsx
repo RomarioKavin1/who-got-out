@@ -9,7 +9,7 @@ export function How() {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
   }, [hash]);
   return (
-    <div className="stack stack-l">
+    <div className="stack stack-l reading">
       <title>How it works · Who Got Out</title>
       <h1>How it works</h1>
 
@@ -58,7 +58,7 @@ export function How() {
       </section>
 
       <section className="stack" id="coins">
-        <h2>How we chose the coins on the front page</h2>
+        <h2>How we chose the coins</h2>
         <p>
           In December 2026 we looked for coins first sold on or after 24 November that had taken in at least 20,000 XLM. We kept the ones where, by the time 20
           accounts had bought, one seller had received at least 90% of the money and at most one buyer had resold. That left these {DATA.snapshots.length}. The candidates came from a one-off look at recent trades, so there are surely others we missed. The rule describes how a

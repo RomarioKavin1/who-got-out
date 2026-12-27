@@ -1,7 +1,7 @@
 // A whole coin's life on testnet, so anyone can try the real thing without owning anything.
 //
-// Every step is a real testnet transaction: a coin is issued, five accounts buy it on Stellar's
-// exchange, one of them resells, and the figures come from Horizon through the same code that
+// Every step is a real testnet transaction: a coin is issued, several accounts buy it on
+// Stellar's exchange, one of them resells, and the figures come from Horizon through the same code that
 // measures mainnet coins. All keys are made on the spot and thrown away.
 import { Asset as SdkAsset, Keypair, Operation } from "@stellar/stellar-sdk";
 import type { Asset } from "../asset.ts";
@@ -12,10 +12,10 @@ import type { Statement } from "../statements.ts";
 import { keypairSigner, type Refusal, type Sent, type Simulation, type VoicesClient } from "./client.ts";
 import { Identity, type ProvingFiles, proveVoice, type VoiceProof } from "./proof.ts";
 
-/** XLM each buyer pays the seller. The last one then resells to the fourth at half price. */
-const SPEND = ["120", "300", "80", "100", "200"] as const;
-const RESELLER = 4;
-const BARGAIN_HUNTER = 3;
+/** XLM each buyer pays. The last one resells at half price, mostly to the one before. */
+const SPEND = ["120", "300", "80", "60", "250", "45", "100", "200"];
+/** A Stellar transaction takes 20 signatures, so a bigger crowd buys in groups, each with its own reseller. */
+const GROUP = 10;
 
 export interface PracticeBuyer extends Buyer {
   key: Keypair;
@@ -60,52 +60,60 @@ export class PracticeCoin {
     });
   }
 
-  /** Issues a coin, sells it to five buyers and reads the result back from public data. */
-  static async create(client: VoicesClient, report: Report, files?: ProvingFiles): Promise<PracticeCoin> {
+  /** Issues a coin, sells it to a buyer for each amount in `spend`, and reads the result back from public data. */
+  static async create(client: VoicesClient, report: Report, files?: ProvingFiles, spend: readonly string[] = SPEND): Promise<PracticeCoin> {
     // Never funded by, or paid from, the buyers: this is the account that carries the anonymous post.
     const outsider = Keypair.random();
-    const [issuer, seller, ...buyers] = Array.from({ length: 2 + SPEND.length }, () => Keypair.random()) as [Keypair, Keypair, ...Keypair[]];
+    const [issuer, seller] = [Keypair.random(), Keypair.random()];
+    const buyers = spend.map((amount) => ({ key: Keypair.random(), amount }));
     await Promise.all([client.fund(issuer.publicKey()), client.fund(outsider.publicKey())]);
 
     const code = "PRACTICE";
     const coin = new SdkAsset(code, issuer.publicKey());
     const xlm = SdkAsset.native();
     const from = await client.latestLedger();
+    const open = (k: Keypair, balance: number) => [
+      Operation.createAccount({ destination: k.publicKey(), startingBalance: `${balance}` }),
+      Operation.changeTrust({ asset: coin, source: k.publicKey() }),
+    ];
     const issued = await client.sendClassic(
       [
-        ...[seller, ...buyers].flatMap((k) => [
-          Operation.createAccount({ destination: k.publicKey(), startingBalance: "500" }),
-          Operation.changeTrust({ asset: coin, source: k.publicKey() }),
-        ]),
+        ...open(seller, 50),
         Operation.payment({ asset: coin, amount: "1000000", destination: seller.publicKey() }),
         Operation.manageSellOffer({ selling: coin, buying: xlm, amount: "1000000", price: "1", source: seller.publicKey() }),
       ],
-      [issuer, seller, ...buyers],
+      [issuer, seller],
     );
     report({ text: `Issued a test coin, ${code}, with one seller`, hash: issued.hash });
 
-    const buy = (i: number) => {
-      const account = buyers[i]!.publicKey();
-      return Operation.pathPaymentStrictSend({ sendAsset: xlm, sendAmount: SPEND[i]!, destAsset: coin, destMin: "1", destination: account, source: account });
+    const buy = ({ key, amount }: (typeof buyers)[number]) => {
+      const account = key.publicKey();
+      return Operation.pathPaymentStrictSend({ sendAsset: xlm, sendAmount: amount, destAsset: coin, destMin: "1", destination: account, source: account });
     };
-    const bought = await client.sendClassic(
-      [
-        ...SPEND.map((_, i) => i).filter((i) => i !== BARGAIN_HUNTER).map(buy),
-        Operation.manageSellOffer({ selling: coin, buying: xlm, amount: SPEND[RESELLER], price: "0.5", source: buyers[RESELLER]!.publicKey() }),
-        buy(BARGAIN_HUNTER),
-      ],
-      [issuer, ...buyers],
-    );
-    report({ text: `${SPEND.length} buyers paid for it, and one resold at half price`, hash: bought.hash });
+    let to = 0;
+    for (let start = 0; start < buyers.length; start += GROUP) {
+      const group = buyers.slice(start, start + GROUP);
+      const [hunter, reseller] = group.slice(-2) as [(typeof buyers)[number], (typeof buyers)[number]];
+      const bought = await client.sendClassic(
+        [
+          ...group.flatMap((b) => open(b.key, Number(b.amount) + 10)),
+          ...group.filter((b) => b !== hunter).map(buy),
+          Operation.manageSellOffer({ selling: coin, buying: xlm, amount: reseller.amount, price: "0.5", source: reseller.key.publicKey() }),
+          buy(hunter),
+        ],
+        [issuer, ...group.map((b) => b.key)],
+      );
+      report({ text: `${group.length} buyers paid for it, and one resold at half price`, hash: bought.hash });
+      to = bought.ledger + 1;
+    }
 
     const asset = { code, issuer: issuer.publicKey() };
-    const to = bought.ledger + 1;
     const range = { from, to };
     for (let i = 0; ; i++) {
       const { trades } = await fetchTrades(asset, { horizon: client.network.horizon, range });
-      if (trades.length >= SPEND.length) {
+      if (new Set(trades.map((t) => t.buyer)).size >= spend.length) {
         report({ text: `Read ${trades.length} trades back from Stellar's public data` });
-        return new PracticeCoin(client, asset, tally(trades), range, buyers, outsider, files);
+        return new PracticeCoin(client, asset, tally(trades), range, buyers.map((b) => b.key), outsider, files);
       }
       if (i === 20) throw new Error("The test network's public data is running late. Try again in a minute.");
       await new Promise((r) => setTimeout(r, 1000));

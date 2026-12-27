@@ -24,34 +24,34 @@ export function Coin() {
 function CoinPage({ asset }: { asset: Asset }) {
   const [report, retry] = useCoinReport(asset, DATA);
   return (
-    <div className="stack stack-l">
+    <>
       <title>{`${asset.code} · Who Got Out`}</title>
       <div className="stack">
         <h1>{asset.code}</h1>
-        <p className="soft small">
+        <p className="small">
           Issued by{" "}
           <a href={mainnetAccount(asset.issuer)} target="_blank" rel="noreferrer">
             <code>{asset.issuer}</code>
           </a>
         </p>
       </div>
-      {report.state === "loading" && <p className="soft">Reading {asset.code}'s trades from Stellar's public data…</p>}
+      {report.state === "loading" && <p>Reading {asset.code}'s trades from Stellar's public data…</p>}
       {report.state === "failed" && <Problem message={report.message} retry={retry} />}
       {report.state === "ready" &&
         (report.value ? <Report report={report.value} /> : <p>This coin doesn't exist on Stellar. The code or the issuer may be mistyped.</p>)}
-    </div>
+    </>
   );
 }
 
 function Report({ report }: { report: CoinReport }) {
   return (
     <>
-      <MoneyAndFacts report={report} />
+      <MoneyAndFacts report={report} data={DATA} />
       {report.snapshot ? (
         <Measured snapshot={report.snapshot} />
       ) : (
         report.money.state === "counted" && (
-          <p className="soft">Nobody has published {report.asset.code}'s buyer list yet, so its buyers can't speak here.</p>
+          <p className="reading">Nobody has published {report.asset.code}'s buyer list yet, so its buyers can't speak here.</p>
         )
       )}
     </>
@@ -64,7 +64,7 @@ function Measured({ snapshot }: { snapshot: Snapshot }) {
   return (
     <>
       <Voices key={spoken} contract={CONTRACT} entry={snapshot.entry}>
-        <p className="soft small">Voices are on Stellar's test network for now. The money figures are from the real one. <Link to="/try">See how speaking works with a test coin</Link></p>
+        <p className="small">Voices are on Stellar's test network for now. The money figures are from the real one. <Link to="/try">See how speaking works with a test coin</Link></p>
       </Voices>
       <Speak snapshot={snapshot} onSpoken={() => setSpoken((n) => n + 1)} />
       <CheckOurselves snapshot={snapshot} />

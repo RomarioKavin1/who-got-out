@@ -25,8 +25,9 @@ npm install && npm start
 
 Then open <http://localhost:5173>. Good places to start:
 
-1. **[Try it on testnet](http://localhost:5173/try)** (about 2 minutes). Your browser issues a new coin, five buyers buy it, and you speak as one of them. Then try to cheat, four ways. Every step is a real testnet transaction with a link.
-2. **[GREENLIGHT](http://localhost:5173/coin/GREENLIGHT-GBYADV6UIZCFKRIY2WBNRYQXVPB77WDXW7N6L7ADKVYSPMA357VTGXLM)**, a real mainnet coin. "Check it myself" recounts its trades in your browser and compares the result with the contract.
+1. **[The front page](http://localhost:5173)**. One circle per real buyer of a real coin, and what each got back. Below it, a real anonymous voice: try to work out whose it is.
+2. **[Be a buyer](http://localhost:5173/try)** (about 2 minutes). Your browser issues a new coin, eight buyers buy it, and you speak as one of them. Then try to cheat, four ways. Every step is a real testnet transaction with a link.
+3. **[GREENLIGHT](http://localhost:5173/coin/GREENLIGHT-GBYADV6UIZCFKRIY2WBNRYQXVPB77WDXW7N6L7ADKVYSPMA357VTGXLM)**, a real mainnet coin. "Check it myself" recounts its trades in your browser and compares the result with the contract.
 
 **The extension:** `npm start` also builds it. In Chrome, Brave or Edge, open `chrome://extensions`, turn on Developer mode, choose *Load unpacked* and pick `apps/extension/dist`. Then visit [a coin's page on StellarExpert](https://stellar.expert/explorer/public/asset/GREENLIGHT-GBYADV6UIZCFKRIY2WBNRYQXVPB77WDXW7N6L7ADKVYSPMA357VTGXLM).
 
@@ -52,10 +53,10 @@ throwaway account ── post: Semaphore zero-knowledge proof ─────┘
 |---|---|
 | `contracts/voices` | The Soroban contract, in Rust: buyer tree, Poseidon member tree, Groth16 verifier |
 | `packages/core` | Everything both apps share: counting, buyer tree, coin detection, wording, contract client, proofs |
-| `packages/ui` | The coin report and voices components, and the theme |
+| `packages/ui` | The crowd, the coin report and voices components, and the theme |
 | `apps/web`, `apps/extension` | The website and the extension |
 | `scripts` | The demo, and the scripts that measured the coins and published their lists |
-| `data` | The measured figures and widely held coins, as the scripts wrote them. `watched.json` lists the candidates, which came from a one-off look at recent trades |
+| `data` | The measured figures and widely held coins, as the scripts wrote them. `buyers` holds each coin's buyers, and `example.json` the test crowd on the front page. `watched.json` lists the candidates, which came from a one-off look at recent trades |
 
 ### The contract
 

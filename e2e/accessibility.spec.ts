@@ -5,7 +5,7 @@ import coins from "../data/coins.json" with { type: "json" };
 const coin = `/coin/${coins[0]!.code}-${coins[0]!.issuer}`;
 
 for (const colorScheme of ["light", "dark"] as const) {
-  for (const path of ["/", coin, "/try", "/how", "/nowhere"]) {
+  for (const path of ["/", coin, "/coins", "/try", "/how", "/nowhere"]) {
     test(`${path.split("-")[0]} has no accessibility problems in ${colorScheme} mode`, async ({ browser, baseURL }) => {
       const page = await (await browser.newContext({ colorScheme, baseURL, viewport: { width: 375, height: 800 } })).newPage();
       await page.goto(path);
