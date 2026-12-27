@@ -20,10 +20,11 @@ createRoot(document.getElementById("root")!).render(
           Who Got Out
         </Link>
         <nav>
-          <NavLink to="/ask">Buyback</NavLink>
-          <NavLink to="/try">Be a buyer</NavLink>
           <NavLink to="/coins">Coins</NavLink>
           <NavLink to="/how">How it works</NavLink>
+          <Link to="/#extension" className="button primary">
+            Get the extension
+          </Link>
         </nav>
       </header>
       <main className="page">

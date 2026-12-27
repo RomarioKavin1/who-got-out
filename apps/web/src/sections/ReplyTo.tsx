@@ -1,19 +1,30 @@
 import type { Asset } from "@who-got-out/core";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
+import { DealPage } from "../pages/Deal.tsx";
 import { AskForm } from "./AskForm.tsx";
 
-/** What to say back to whoever told you to buy. It works right here. */
+/** The whole deal, on the front page: ask, lock, buy, hand over, sell. */
 export function ReplyTo({ coin }: { coin: Asset }) {
+  // In the address, so reloading the page carries on with the same deal.
+  const [params, setParams] = useSearchParams();
+  const id = Number(params.get("deal")) || undefined;
+  const setId = (deal?: number) => setParams(deal ? { deal: `${deal}` } : {}, { replace: true, preventScrollReset: true });
   return (
-    <section className="section split" id="ask">
-      <div className="stack stack-l words">
-        <h2 className="title">If they mean it, they can lock the money.</h2>
-        <p className="lead">Name a price. They put it in a contract that neither of you controls. If you want out, you sell them the coin and the money is yours, even if the issuer freezes the coin.</p>
-        <p>
-          Already bought? <Link to="/try">Say what happened, without showing who you are</Link>.
-        </p>
-      </div>
-      <AskForm real={coin} heading="p" />
+    <section className="band band-yours" id="ask">
+      {id === undefined ? (
+        <AskForm real={coin} heading="h2" onAsked={setId} />
+      ) : (
+        <>
+          <DealPage key={id} id={id} embedded />
+          <p>
+            <button type="button" className="link" onClick={() => setId(undefined)}>
+              Ask something else
+            </button>
+            {" or "}
+            <Link to="/how#buyback">see what can still go wrong</Link>
+          </p>
+        </>
+      )}
     </section>
   );
 }

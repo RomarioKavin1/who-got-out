@@ -1,35 +1,82 @@
-import { FIRST_COIN } from "../data.ts";
+import { type Asset, assetKey, badgeText, snapshotReport } from "@who-got-out/core";
+import { CoinDetails } from "@who-got-out/ui";
+import { useEffect, useRef, useState } from "react";
+import { CONTRACT, DATA, FIRST_COIN } from "../data.ts";
 
-const STEPS = [
-  "Download it and unzip the file.",
-  "Open chrome://extensions and turn on Developer mode, at the top right.",
-  "Choose Load unpacked, and pick the folder you unzipped.",
+const coinNamed = (code: string) => DATA.snapshots.find((s) => s.code === code) ?? FIRST_COIN;
+/** Messages of the kind the extension reads. The coins and what it says about them are real. */
+const POSTS = [
+  { before: "Last chance to get", code: "XMAS", after: "before it lists!" },
+  { before: "My cousin put rent money into", code: "HOPE", after: "and says it’s going up." },
+  { before: "Everyone’s moving to", code: "SANTA", after: "tonight, don’t miss it." },
 ];
-/** A real page the extension answers on, and the coin this page has been about. */
+const EVERY_MS = 5000;
+/** A real page the extension answers on. */
 const FIRST_PAGE = `https://stellar.expert/explorer/public/asset/${FIRST_COIN.code}-${FIRST_COIN.issuer}`;
+
+/** What the extension does to a page, with its real badge and real panel. */
+function Demo() {
+  const [n, setN] = useState(0);
+  const [open, setOpen] = useState<Asset>();
+  const badge = useRef<HTMLButtonElement>(null);
+  const moving = !open && !matchMedia("(prefers-reduced-motion: reduce)").matches && n < POSTS.length * 2;
+  useEffect(() => {
+    if (!moving) return;
+    const timer = setInterval(() => document.activeElement !== badge.current && setN((i) => i + 1), EVERY_MS);
+    return () => clearInterval(timer);
+  }, [moving]);
+  const post = POSTS[n % POSTS.length]!;
+  const coin = coinNamed(post.code);
+  const close = () => (setOpen(undefined), badge.current?.focus());
+  return (
+    <div className="ext-demo" onKeyDown={(e) => open && e.key === "Escape" && close()}>
+      <p className="ext-post" key={n}>
+        {post.before} {post.code}{" "}
+        <button ref={badge} type="button" className="badge" aria-expanded={!!open} onClick={() => (open ? close() : setOpen({ code: coin.code, issuer: coin.issuer }))}>
+          {badgeText(snapshotReport(coin, DATA))}
+        </button>{" "}
+        {post.after}
+      </p>
+      {open && (
+        <section className="panel ext-panel" aria-label={`Who Got Out: ${open.code}`}>
+          <div className="panel-bar">
+            <strong>Who Got Out</strong>
+            <button type="button" className="button" onClick={close}>
+              Close
+            </button>
+          </div>
+          <CoinDetails key={assetKey(open)} asset={open} named data={DATA} contract={CONTRACT} site="" heading="h2" />
+        </section>
+      )}
+    </div>
+  );
+}
 
 export function GetExtension() {
   return (
-    <section className="section split">
-      <div className="stack stack-l words" id="extension" tabIndex={-1}>
-        <h2 className="title">Have it answer everywhere you read.</h2>
-        <p className="lead">It reads pages on your own device. Only the ids of coins it finds are looked up, never the rest of the page or its address. You can switch it off for any website.</p>
-        <p>Bought something, or thinking about it? It can keep an eye on a coin, and tell you when what you’d get back halves or the issuer switches on freezing.</p>
-        <a href="/who-got-out-extension.zip" download className="button primary">
+    <section className="band band-ink" id="extension" tabIndex={-1}>
+      <h2 className="deal-question">It works on every page you read.</h2>
+      <Demo />
+      <div className="see-foot">
+        <p>Tap the badge. The messages are examples, the figures are real. Only coin ids leave your device, never the page.</p>
+        <a href="/who-got-out-extension.zip" download className="button">
           Download the extension
         </a>
-        <p className="small">For Chrome, Brave or Edge on a computer. It isn’t in a browser store yet, so you add it by hand.</p>
       </div>
-      <ol className="steps">
-        {STEPS.map((s) => (
-          <li key={s}>{s}</li>
-        ))}
-        <li>
-          <span>
-            <a href={FIRST_PAGE} target="_blank" rel="noreferrer">Open a page about {FIRST_COIN.code}</a> and look for the badge.
-          </span>
-        </li>
-      </ol>
+      <details>
+        <summary>How to add it to Chrome, Brave or Edge</summary>
+        <ol className="ext-steps">
+          <li>Unzip the file.</li>
+          <li>Open chrome://extensions and turn on Developer mode.</li>
+          <li>Choose Load unpacked, and pick the unzipped folder.</li>
+          <li>
+            <a href={FIRST_PAGE} target="_blank" rel="noreferrer">
+              Open a page about {FIRST_COIN.code}
+            </a>{" "}
+            and look for the badge.
+          </li>
+        </ol>
+      </details>
     </section>
   );
 }

@@ -57,15 +57,30 @@ export async function ask(q: { code: string; spend: string; price: string }, onL
   const save = () => saveDeal(id, { deal: deal.saved, log });
   deal.onChange = save;
   save();
-  settle(entry, joined);
+  void settle(entry, joined);
   return id;
 }
 
-/** If the earlier buyers can't join, the question still works: nobody can prove they bought the coin, and the page offers another try. */
-const settle = (entry: { preparing: boolean }, joined: Promise<void>) =>
-  void joined.catch(() => {}).then(() => {
-    entry.preparing = false;
-  });
+const RETRIES = 2;
+
+/**
+ * Waits for the earlier buyers to join. The test network drops a request now and then, so it carries on
+ * where it stopped before asking for help. If they still can't, the question works without a proof.
+ */
+async function settle(entry: { deal: PracticeDeal; log: LogLine[]; preparing: boolean }, joined: Promise<void>): Promise<void> {
+  for (let retry = 0; ; retry++) {
+    try {
+      await joined;
+      break;
+    } catch (e) {
+      console.warn("The earlier buyers were interrupted", e);
+      if (retry === RETRIES) break;
+      await new Promise((r) => setTimeout(r, 3000));
+      joined = entry.deal.finishJoining((l) => entry.log.push(l));
+    }
+  }
+  entry.preparing = false;
+}
 
 /**
  * Carries on after the earlier buyers were interrupted, by the page closing or a failed request.
@@ -78,6 +93,6 @@ export function resume(deal: PracticeDeal): PracticeDeal {
   if (before?.preparing || !current.saved.joining) return current;
   const entry = { deal: current, log: before?.log ?? readDeal(id).log, preparing: true };
   open.set(id, entry);
-  settle(entry, current.finishJoining((l) => entry.log.push(l)));
+  void settle(entry, current.finishJoining((l) => entry.log.push(l)));
   return current;
 }

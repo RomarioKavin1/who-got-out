@@ -135,7 +135,7 @@ summary {
 .button {
   display: inline-block;
   border: 0;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--tint);
   color: var(--ink);
   font: var(--bold) var(--text-m) / 1.25 var(--font);

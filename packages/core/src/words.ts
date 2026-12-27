@@ -87,7 +87,7 @@ export function roundTripText(code: string, spent: string, left: string | null):
 
 const roughly = (amount: string) => Number(amount).toLocaleString("en", { maximumFractionDigits: Number(amount) < 100 ? 1 : 0 });
 const someCoins = (amount: string) => (Number(amount) < 0.001 ? "under 0.001" : count(Number(amount)));
-const someXlm = (amount: string) => (roughly(amount) === "0" ? "under 0.1 XLM" : `about ${roughly(amount)} XLM`);
+export const someXlm = (amount: string) => (roughly(amount) === "0" ? "under 0.1 XLM" : `about ${roughly(amount)} XLM`);
 
 /** What an account still has, and what it could get out. `yours` when it's the reader's own. */
 export function exitText(code: string, exit: Exit, yours = false): string {
