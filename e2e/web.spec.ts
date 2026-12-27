@@ -244,3 +244,25 @@ test("a link to a question nobody asked is explained", async ({ page }) => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nobody has asked this");
   }
 });
+
+test("a buyer's way out, your own, and a reply to paste back", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Pick one for me" }).click();
+  await expect(page.getByText(/^That account (still has|has no|no longer)/)).toBeVisible({ timeout: 60_000 });
+
+  await page.getByRole("button", { name: "Copy a reply" }).click();
+  const reply = await page.evaluate(() => navigator.clipboard.readText());
+  expect(reply).toMatch(/^GREENLIGHT, checked \d+ \w+ 20\d\d\.\n337 accounts bought it by /);
+  expect(reply).toContain("The exact coin: GREENLIGHT:G"); // no link while the site only runs here
+  await expect(page.getByText("Copied. Paste it where they told you to buy.")).toBeVisible();
+
+  await page.getByText("Already hold it?", { exact: false }).click();
+  const address = page.getByLabel("Your Stellar address");
+  await address.fill("GNOTANADDRESS");
+  await address.press("Enter");
+  await expect(page.getByText("That isn’t a Stellar address.", { exact: false })).toBeVisible();
+  await address.fill("GBYADV6UIZCFKRIY2WBNRYQXVPB77WDXW7N6L7ADKVYSPMA357VTGXLM");
+  await address.press("Enter");
+  await expect(page.getByText("You have no GREENLIGHT in that account now.")).toBeVisible();
+});

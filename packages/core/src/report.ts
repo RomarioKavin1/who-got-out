@@ -1,7 +1,7 @@
 // Everything we can say about one coin.
 import { type Asset, assetKey } from "./asset.ts";
 import { type Buyer, tally } from "./figures.ts";
-import { type CoinProfile, confirmDomain, fetchProfile, fetchTrades, getJson, HORIZON } from "./horizon.ts";
+import { type CoinProfile, confirmDomain, fetchProfile, fetchTrades, HORIZON } from "./horizon.ts";
 import { type KnownCoin, namesakeOf } from "./known.ts";
 import { type Snapshot, snapshotTotals, type Totals, totalsOf } from "./snapshot.ts";
 
@@ -78,21 +78,4 @@ async function countNow(asset: Asset, maxPages: number, signal?: AbortSignal): P
   if (!first) return { state: "no-trades" };
   const figures = tally(trades);
   return { state: "counted", totals: totalsOf(figures), since: first.time, until: new Date().toISOString(), live: true, buyers: figures.buyers };
-}
-
-/**
- * What you'd have left if you bought with this much XLM and sold straight back, at today's prices on
- * Stellar's exchange. Null if this much can't be spent on it there; zero if it all can't be sold again.
- */
-export async function roundTrip(asset: Asset, xlm: string, signal?: AbortSignal): Promise<string | null> {
-  const type = asset.code.length <= 4 ? "credit_alphanum4" : "credit_alphanum12";
-  const best = async (from: Record<string, string>, to: string) => {
-    const query = new URLSearchParams({ ...from, destination_assets: to });
-    const page = await getJson<{ _embedded: { records: { destination_amount: string }[] } }>(`${HORIZON}/paths/strict-send?${query}`, signal);
-    return (page?._embedded.records ?? []).map((r) => r.destination_amount).sort((a, b) => Number(b) - Number(a))[0];
-  };
-  const bought = await best({ source_asset_type: "native", source_amount: xlm }, assetKey(asset));
-  if (!bought) return null;
-  const source = { source_asset_type: type, source_asset_code: asset.code, source_asset_issuer: asset.issuer, source_amount: bought };
-  return (await best(source, "native")) ?? "0";
 }

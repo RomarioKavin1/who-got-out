@@ -26,6 +26,7 @@ export function openPanel(asset: Asset, anchor: HTMLElement, byName: boolean) {
   const src = new URL(chrome.runtime.getURL("panel.html"));
   src.search = new URLSearchParams({ coin: `${asset.code}-${asset.issuer}`, ...(byName && { named: "1" }) }).toString();
   frame.src = src.href;
+  frame.allow = "clipboard-write"; // for "Copy a reply"
   frame.title = `Who Got Out: ${asset.code}`;
   frame.style.cssText = "display: block; width: 100%; height: 100%; border: 1.5px solid #14131a; border-radius: 20px; box-sizing: border-box; background: #fff; color-scheme: normal;";
   root.append(frame);

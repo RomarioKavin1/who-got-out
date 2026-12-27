@@ -6,7 +6,7 @@ Anyone can issue a coin on Stellar and call it anything. We measured 48 recent o
 
 Who Got Out does three things about that:
 
-1. **It tells you.** A browser extension finds Stellar coins on any page and puts the answer beside them: `GREENLIGHT: 337 buyers got 0.2% of their money back so far`. Click it and it asks Stellar's exchange what you'd have left if you spent 10, 100 or 500 XLM right now and sold straight back. On 27 December 2026, the middle one of these 48 would have returned about 25 XLM out of 100.
+1. **It tells you.** A browser extension finds Stellar coins on any page and puts the answer beside them: `GREENLIGHT: 337 buyers got 0.2% of their money back so far`. Click it and it asks Stellar's exchange what you'd have left if you spent 10, 100 or 500 XLM right now and sold straight back. You can also see what any earlier buyer, or your own account, could still get out, and copy a dated reply to paste back into the chat. On 27 December 2026, the middle one of these 48 would have returned about 25 XLM out of 100.
 2. **It lets you ask whoever recommended it to stand behind it.** They lock their own XLM in a Soroban contract, on your terms, or they don't. If they do, you can sell them the coin at that price until the time is up. You don't need their permission, and the seller can't stop it by freezing the coin you handed over. If they don't, the unanswered question is public.
 3. **It lets people who already bought speak up.** They prove they really bought, without showing which buyer they are.
 
@@ -29,12 +29,14 @@ Then open <http://localhost:5173>. If that port is taken, run `npm run preview -
 
 Where else to look:
 
-1. **[The front page](http://localhost:5173)**. A message tells you to buy a coin, and the extension's own scanner answers it. Pick a real buyer to be and see what you'd have got back, or paste any message of your own.
+1. **[The front page](http://localhost:5173)**. A message tells you to buy a coin, and the extension's own scanner answers it. Pick a real buyer to be and see what you'd have got back, or paste any message of your own. Tap a dot to see what that buyer still holds and what selling it all would bring right now. *Copy a reply* gives you something to paste back.
 2. **[Would you buy it back?](http://localhost:5173/ask)** (about 2 minutes). Play both sides, or send the link to someone else's browser. Lock the money with a proof, buy the coin, hand it over, freeze it as the seller, and get paid anyway. Try to take the locked money out early.
 3. **[Be a buyer](http://localhost:5173/try)** (about 2 minutes). Your browser issues a new coin, eight buyers buy it, and you speak as one of them. Before you start, try to work out which buyer said “I couldn't sell”. Then try to cheat, four ways. Every step is a real testnet transaction with a link.
 4. **[GREENLIGHT](http://localhost:5173/coin/GREENLIGHT-GBYADV6UIZCFKRIY2WBNRYQXVPB77WDXW7N6L7ADKVYSPMA357VTGXLM)**, a real mainnet coin. "Check it myself" recounts its trades in your browser and compares the result with the contract.
 
 **The extension:** download it from the front page, or use the folder `npm start` builds. In Chrome, Brave or Edge, open `chrome://extensions`, turn on Developer mode, choose *Load unpacked* and pick `apps/extension/dist`. Then visit [a coin's page on StellarExpert](https://stellar.expert/explorer/public/asset/GREENLIGHT-GBYADV6UIZCFKRIY2WBNRYQXVPB77WDXW7N6L7ADKVYSPMA357VTGXLM).
+
+*Keep an eye on it*, in a coin's details, has the extension check the coin every hour. Its icon shows a number if what you'd get back halves, or the issuer switches on freezing. *Check now* in the popup checks straight away. Most of the time nothing will have changed.
 
 **In the terminal:** `npm run demo` runs the whole story on testnet in two to three minutes and prints every transaction.
 
@@ -120,7 +122,7 @@ Some real transactions:
 
 ### The extension and your privacy
 
-It reads pages on your device. For a badge it looks up only the coin's public id, from Stellar's public data. If you open the details, it also asks the website the coin's issuer names whether it lists the coin. On pages about Stellar it also reads that same website's public `stellar.toml`. It never sends a page's text or address anywhere, and you can switch its badges off per website.
+It reads pages on your device. For a badge it looks up only the coin's public id, from Stellar's public data. If you open the details, it also asks the website the coin's issuer names whether it lists the coin. On pages about Stellar it also reads that same website's public `stellar.toml`. For coins you ask it to keep an eye on, it reads their public prices and issuer settings every hour. If you tap a buyer or paste your own account address to see what it could get out, that address goes to Stellar's public data server. It never sends a page's text or web address anywhere, and you can switch its badges off per website.
 
 ## Tests
 
@@ -146,6 +148,8 @@ npm run entries          # rebuilds all 48 buyer lists from raw trades and check
 - **A buyer list covers a fixed period.** Later buyers need a new list, and a real buyer has to sign on the test network.
 - **Privacy depends on the crowd.** Joining is public. If only a few have joined, a voice can be guessed. On 32 of the 48 coins, fewer than 10 buyers could ever join the group that got 10% or more back. The site says so before you join. The proof hides a buyer on the public ledger, not from the servers their browser talks to.
 - **The count ignores order and route.** Money from selling a coin before buying it can count towards the later purchase, and a payment that passes through a coin on its way to another counts as buying it.
+- **What someone could get out assumes they sell alone, all at once.** If others sold first, they'd get less, so don't add buyers up. Coins in a pool or already sent elsewhere aren't counted.
+- **An issuer can set off or dodge the hourly check** by pulling its offers and putting them back. The check runs only while the browser is open.
 - **Horizon keeps about a year of trades.** Older ones aren't counted, and a buyer list can't be rebuilt from Horizon once its trades are older than that.
 - **Only trades for XLM on Stellar's own exchange count.** Coins sold for USDC, privately or on Soroban exchanges aren't included. Someone still holding a coin counts as not having got money back.
 - **The 48 coins are ones that fit a rule**, listed in [How it works](http://localhost:5173/how#coins). They aren't all such coins, and an honest project could fit the rule too. Other coins are counted live if they have up to 3,000 trades.

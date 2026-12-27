@@ -1,4 +1,5 @@
 import { type Asset, assetKey, type CoinData, findSnapshot } from "@who-got-out/core";
+import type { ReactNode } from "react";
 import { MoneyAndFacts, Problem, useCoinReport, Voices } from "./CoinReport.tsx";
 
 interface Props {
@@ -11,10 +12,12 @@ interface Props {
   site: string;
   /** The website already has a main heading. */
   heading?: "h1" | "h2";
+  /** Goes under the name, once the coin is known to exist. */
+  children?: ReactNode;
 }
 
 /** One coin, as shown in the extension's panel and popup, and in the panel on the website's front page. */
-export function CoinDetails({ asset, named, data, contract, site, heading: Heading = "h1" }: Props) {
+export function CoinDetails({ asset, named, data, contract, site, heading: Heading = "h1", children }: Props) {
   const [report, retry] = useCoinReport(asset, data);
   const snapshot = findSnapshot(asset, data);
   return (
@@ -32,7 +35,8 @@ export function CoinDetails({ asset, named, data, contract, site, heading: Headi
       {report.state === "ready" && !report.value && <p>This coin doesn't exist on Stellar. The page may have mistyped it, or it's made up.</p>}
       {report.state === "ready" && report.value && (
         <>
-          <MoneyAndFacts report={report.value} data={data} />
+          {children}
+          <MoneyAndFacts report={report.value} data={data} site={site} />
           <a className="button primary" href={`${site}/ask?coin=${assetKey(asset).replace(":", "-")}`} target="_blank" rel="noreferrer">
             Ask them to buy it back
           </a>

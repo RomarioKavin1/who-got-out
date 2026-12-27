@@ -1,5 +1,5 @@
 import { type Asset, assetKey, badgeText, type Buyer, findSnapshot, formatXlm, gotOut, type Match, quickReport, scanText, scanUrl, type Snapshot, snapshotReport } from "@who-got-out/core";
-import { CoinDetails, Crowd, messageOf, Problem, RoundTrip, useLoad } from "@who-got-out/ui";
+import { CoinDetails, Crowd, ExitNow, messageOf, Problem, RoundTrip, useLoad } from "@who-got-out/ui";
 import { type FormEvent, Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { CONTRACT, DATA } from "../data.ts";
 
@@ -64,7 +64,7 @@ function Answer({ coin }: { coin: Snapshot }) {
   const none = list.filter((b) => !b.back).length;
   return (
     <div className="card answer">
-      <RoundTrip asset={coin} />
+      <RoundTrip asset={coin} report={snapshotReport(coin, DATA)} />
       <h2>
         {coin.buyers.toLocaleString("en")} accounts bought {coin.code}. {buyers.state === "ready" && <span className="back">{out.toLocaleString("en")} got their money back so far.</span>}
       </h2>
@@ -76,11 +76,14 @@ function Answer({ coin }: { coin: Snapshot }) {
         )}
       </div>
       <div className="answer-foot">
+        <div className="stack">
         <p role="status">
           {you
             ? `You’d have paid ${formatXlm(you.paid)} XLM and got ${you.back ? `${formatXlm(you.back)} XLM` : "nothing"} back so far.`
             : `${none ? `${none.toLocaleString("en")} haven’t sold any for XLM yet, which counts as nothing back. ` : ""}Tap a dot to see how it went for that buyer.`}
         </p>
+        {you && <ExitNow asset={coin} account={you.account} />}
+        </div>
         <button type="button" className="button" disabled={!list.length} onClick={() => setYou(list[Math.floor(Math.random() * list.length)])}>
           {you ? "Be someone else" : "Pick one for me"}
         </button>
@@ -178,7 +181,7 @@ export function Message({ onCoin }: { onCoin: (coin: Asset) => void }) {
             Read it
           </button>
         </form>
-        <p className="small">What you paste stays on this device. Only a coin’s public id is ever looked up.</p>
+        <p className="small">The message stays on this device. Only the coin’s public id is looked up.</p>
       </div>
     </section>
   );

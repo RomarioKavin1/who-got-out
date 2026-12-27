@@ -1,9 +1,11 @@
-// Looks coins up for the badges. Everything it sends out is a coin's public id, to Stellar's public
+// Looks coins up for the badges, and checks the coins someone keeps an eye on. Everything it sends out is a coin's public id, to Stellar's public
 // data servers and the website the coin claims.
 import { type Asset, assetKey, badgeText, quickReport } from "@who-got-out/core";
 import { DATA } from "./data.ts";
 import type { BadgeAnswer, BadgeRequest } from "./messages.ts";
+import { keepWatch } from "./watch.ts";
 
+keepWatch();
 
 const FRESH_FOR = 10 * 60_000;
 const AT_ONCE = 2;

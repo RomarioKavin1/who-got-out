@@ -10,6 +10,10 @@ export interface BadgeRequest {
 /** `text` is null when the coin doesn't exist. */
 export type BadgeAnswer = { text: string | null } | { error: string };
 
+/** The panel and the popup ask the background worker to change what it keeps an eye on. */
+export type WatchRequest = { type: "watch-start" | "watch-stop" | "watch-seen"; asset: Asset } | { type: "watch-check" };
+export type WatchAnswer = { ok: true } | { error: string };
+
 /** The popup asks the page what was found on it. */
 export interface PageRequest {
   type: "page";

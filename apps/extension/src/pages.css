@@ -8,9 +8,6 @@
 .frame {
   padding: 1.25rem;
 }
-.frame-foot {
-  margin-top: calc(var(--space) * 3);
-}
 /* A coin, and what happened to its buyers. */
 .button.coin {
   display: grid;

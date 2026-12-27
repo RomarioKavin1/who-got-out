@@ -47,14 +47,14 @@ function CoinCrowd({ report, data }: { report: CoinReport; data: CoinData }) {
   const [buyers] = useLoad(async () => counted ?? (snapshot && (await data.buyers?.(snapshot))) ?? null, [asset.code, asset.issuer]);
   // Holds the space while loading. Without the list the words still say it all.
   if (buyers.state === "loading") return money.state === "counted" ? <div className="crowd"><canvas aria-hidden /></div> : null;
-  return buyers.state === "ready" && buyers.value ? <BuyerCrowd buyers={buyers.value} code={asset.code} /> : null;
+  return buyers.state === "ready" && buyers.value ? <BuyerCrowd buyers={buyers.value} asset={asset} /> : null;
 }
 
-export function MoneyAndFacts({ report, data }: { report: CoinReport; data: CoinData }) {
+export function MoneyAndFacts({ report, data, site }: { report: CoinReport; data: CoinData; site?: string }) {
   return (
     <>
       {/* First, because it's about the reader. */}
-      <RoundTrip asset={report.asset} />
+      <RoundTrip asset={report.asset} report={report} site={site} />
       <h2 className="coin-headline">{moneyHeadline(report)}</h2>
       <CoinCrowd report={report} data={data} />
       <section className="stack coin-money" aria-label="What happened to buyers' money">

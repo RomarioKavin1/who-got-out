@@ -1,5 +1,6 @@
-import { type Buyer, formatXlm, gotOut, shortAddress } from "@who-got-out/core";
+import { type Asset, type Buyer, formatXlm, gotOut, shortAddress } from "@who-got-out/core";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ExitNow } from "./Exit.tsx";
 import { arrange, type Spot, spotAt } from "./crowd-layout.ts";
 
 interface CrowdProps {
@@ -123,7 +124,8 @@ function draw(el: HTMLCanvasElement, { width, height }: { width: number; height:
 }
 
 /** A coin's buyers, and what happened to whoever you pick. */
-export function BuyerCrowd({ buyers, code }: { buyers: readonly Buyer[]; code: string }) {
+export function BuyerCrowd({ buyers, asset }: { buyers: readonly Buyer[]; asset: Asset }) {
+  const { code } = asset;
   const [picked, setPicked] = useState<Buyer>();
   const byPaid = useMemo(() => [...buyers].sort((a, b) => (a.paid < b.paid ? 1 : a.paid > b.paid ? -1 : 0)), [buyers]);
   const next = () => setPicked(byPaid[(picked ? byPaid.indexOf(picked) + 1 : 0) % byPaid.length]);
@@ -141,6 +143,7 @@ export function BuyerCrowd({ buyers, code }: { buyers: readonly Buyer[]; code: s
           <p role="status">
             {picked ? `${shortAddress(picked.account)} paid ${formatXlm(picked.paid)} XLM and got ${picked.back ? `${formatXlm(picked.back)} XLM` : "nothing"} back.` : "Tap a dot to see what happened to that buyer."}
           </p>
+          {picked && <ExitNow asset={asset} account={picked.account} />}
           <button type="button" className="button" onClick={next}>
             {picked ? "Next buyer" : "Start with whoever paid most"}
           </button>

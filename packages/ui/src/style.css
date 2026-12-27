@@ -278,6 +278,24 @@ input:is([type="radio"], [type="checkbox"]) {
   background: var(--yours);
   transition: width 0.35s ease-out;
 }
+.reply {
+  font-size: var(--text-m);
+  white-space: pre-line;
+}
+.your-exit {
+  justify-self: stretch;
+}
+.your-exit summary {
+  font-weight: var(--bold);
+}
+.ask-line {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+}
+.ask-line .button {
+  flex: none;
+}
 .trip .lead {
   min-height: 2.8em;
 }

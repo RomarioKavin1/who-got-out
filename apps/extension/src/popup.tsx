@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { MEASURED, SITE } from "./config.ts";
 import { CONTRACT, DATA } from "./data.ts";
+import { Watching, WatchButton } from "./Watching.tsx";
 import { type PageAnswer, type PageRequest, PAUSED, pausedHosts } from "./messages.ts";
 
 type PageState = { state: "asking" } | { state: "unreadable" } | { state: "ready"; page: PageAnswer };
@@ -32,12 +33,14 @@ function Popup() {
             Back
           </button>
         </div>
-        <CoinDetails asset={open} data={DATA} contract={CONTRACT} site={SITE} />
+        <CoinDetails asset={open} data={DATA} contract={CONTRACT} site={SITE}>
+          <WatchButton asset={open} />
+        </CoinDetails>
       </div>
     );
   }
   return (
-    <div className="frame">
+    <div className="frame stack stack-l">
       {page.state === "unreadable" && (
         <div className="stack">
           <h1>Nothing to read here</h1>
@@ -45,7 +48,8 @@ function Popup() {
         </div>
       )}
       {page.state === "ready" && <Found page={page.page} open={setOpen} />}
-      <p className="frame-foot">
+      <Watching open={setOpen} />
+      <p>
         <a href={SITE} target="_blank" rel="noreferrer">
           Look up any coin
         </a>

@@ -205,3 +205,50 @@ test("the popup lists the page's coins and can pause a website", async ({ contex
   await popup.getByRole("button", { name: /^GoogleSummit/ }).click();
   await expect(popup.getByRole("heading", { level: 2 })).toContainText("accounts bought");
 });
+
+test("keeps an eye on a coin, and says so when it gets harder to sell", async ({ context, show }) => {
+  const page = await show(`<p>${ID}</p>`);
+  await clickBadge(page);
+  const panel = await expect.poll(() => panelFrame(page)).toBeTruthy().then(() => panelFrame(page)!);
+  await panel.getByRole("button", { name: "Keep an eye on it" }).click();
+  await expect(panel.getByRole("button", { name: "Stop keeping an eye on it" })).toBeVisible();
+
+  const worker = context.serviceWorkers()[0]!;
+  const icon = () => worker.evaluate(() => chrome.action.getBadgeText({}));
+  expect((await worker.evaluate(() => chrome.alarms.getAll())).map((a) => [a.name, a.periodInMinutes])).toEqual([["watch", 60]]);
+  expect(await icon()).toBe("");
+  // Pretend it was three times better when they started, then let the real alarm check the real coin.
+  const before = await worker.evaluate(async () => {
+    const { watched } = (await chrome.storage.local.get("watched")) as { watched: { then: { left: string }; now: { left: string; at: number } }[] };
+    watched[0]!.then.left = String(Number(watched[0]!.now.left) * 3);
+    watched[0]!.now.left = watched[0]!.then.left;
+    await chrome.storage.local.set({ watched });
+    await chrome.alarms.create("watch", { when: Date.now(), periodInMinutes: 60 });
+    return watched[0]!.now.at;
+  });
+  expect(before).toBeGreaterThan(0);
+  await expect.poll(icon, { timeout: 60_000 }).toBe("1");
+
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${new URL(worker.url()).host}/popup.html`);
+  await expect(popup.getByText(/^Buy with 100 XLM and sell straight back: it was about [\d.,]+ XLM left, and is now about/)).toBeVisible();
+  await popup.getByRole("button", { name: "Got it" }).click();
+  await expect(popup.getByRole("button", { name: "Got it" })).toHaveCount(0);
+  expect(await icon()).toBe("");
+  await popup.getByRole("button", { name: "Check now" }).click();
+  await expect(popup.getByRole("button", { name: "Check now" })).toBeEnabled();
+  await popup.getByRole("button", { name: /^GoogleSummit/ }).last().click();
+  await popup.getByRole("button", { name: "Stop keeping an eye on it" }).click();
+  await expect(popup.getByRole("button", { name: "Keep an eye on it" })).toBeVisible();
+  expect(await worker.evaluate(() => chrome.alarms.getAll())).toEqual([]);
+});
+
+test("copies a reply from the panel, even where the website forbids copying", async ({ show }) => {
+  const page = await show(`<p>${ID}</p>`, "https://locked.example/", { "permissions-policy": "clipboard-write=()" });
+  await clickBadge(page);
+  await expect.poll(() => panelFrame(page)).toBeTruthy();
+  const panel = panelFrame(page)!;
+  await panel.getByRole("button", { name: "Copy a reply" }).click();
+  await expect(panel.getByText(`The exact coin: ${ID}`)).toBeVisible();
+  await expect(panel.getByText(/^(Copied\.|Your browser didn’t allow copying here)/)).toBeVisible();
+});

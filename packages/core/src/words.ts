@@ -1,6 +1,7 @@
 // How facts are put into words. One place, so the badge, the panel and the website always agree.
 // Facts only: never "safe", never "scam".
-import { formatShare, formatXlm, shortAddress } from "./asset.ts";
+import { type Asset, assetKey, formatShare, formatXlm, shortAddress } from "./asset.ts";
+import { type Exit, type Reading, WATCH_XLM } from "./live.ts";
 import type { CoinReport } from "./report.ts";
 
 const count = (n: number) => n.toLocaleString("en");
@@ -76,8 +77,58 @@ export function facts(r: CoinReport): Fact[] {
 
 export function roundTripText(code: string, spent: string, left: string | null): string {
   if (left === null) return `There isn't enough ${code} for sale on Stellar's exchange to spend ${spent} XLM on it right now.`;
-  const n = Number(left);
-  if (n === 0) return `Spend ${spent} XLM on ${code} now, and you couldn't sell it all straight back.`;
-  const shown = n.toLocaleString("en", { maximumFractionDigits: n < 100 ? 1 : 0 });
+  if (Number(left) === 0) return `Spend ${spent} XLM on ${code} now, and you couldn't sell it all straight back.`;
+  const shown = roughly(left);
   return `Sell the ${code} straight back, and of your ${spent} XLM you'd have ${shown === "0" ? "under 0.1 XLM" : `about ${shown}`} left.`;
+}
+
+const roughly = (amount: string) => Number(amount).toLocaleString("en", { maximumFractionDigits: Number(amount) < 100 ? 1 : 0 });
+const someXlm = (amount: string) => (roughly(amount) === "0" ? "under 0.1 XLM" : `about ${roughly(amount)} XLM`);
+
+/** What an account still has, and what it could get out. `yours` when it's the reader's own. */
+export function exitText(code: string, exit: Exit, yours = false): string {
+  const [who, they] = yours ? ["You", "you"] : ["That account", "it"];
+  const have = yours ? "have" : "has";
+  switch (exit.state) {
+    case "no-account":
+      return yours ? "There's no account with that address." : "That account no longer exists.";
+    case "empty":
+      return `${who} ${have} no ${code} in ${yours ? "that account" : "it"} now.`;
+    case "blocked":
+      return `${who} still ${have} ${count(Number(exit.coins))} ${code}, but the issuer doesn't let ${they} sell.`;
+    case "holds": {
+      const still = `${who} still ${have} ${count(Number(exit.coins))} ${code}.`;
+      return exit.xlm === null ? `${still} Right now they can't all be sold at once.` : `${still} Selling all of it right now would bring ${someXlm(exit.xlm)}.`;
+    }
+  }
+}
+
+/** A reply to paste where the coin was recommended. Dated, because it goes stale. */
+export function replyText(asset: Asset, spent: string, left: string | null, now: Date, report?: CoinReport, link?: string): string {
+  const { code } = asset;
+  const lines = [`${code}, checked ${date(now.toISOString())}.`];
+  if (report?.money.state === "counted") {
+    const { totals: t, until } = report.money;
+    lines.push(`${count(t.buyers)} ${t.buyers === 1 ? "account" : "accounts"} bought it by ${date(until)}. Selling got them ${formatShare(t.back, t.paid)} of their money back so far, counting anyone who hasn't sold as nothing back.`);
+  } else if (report?.money.state === "no-trades") lines.push(moneyHeadline(report));
+  lines.push(left === null || Number(left) === 0 ? roundTripText(code, spent, left) : `Spend ${spent} XLM on it now and sell straight back, and you'd have ${someXlm(left)} left.`);
+  // The name alone could mean another coin.
+  lines.push(link ? `Check it: ${link}` : `The exact coin: ${assetKey(asset)}`);
+  return lines.join("\n");
+}
+
+export const watchText = (code: string, { left }: Reading) =>
+  left === null ? `not enough ${code} for sale` : Number(left) === 0 ? "couldn't sell it all" : `${someXlm(left)} left`;
+
+const FREEZES: readonly Reading["issuerPower"][] = ["can freeze", "can freeze and take back"];
+
+/** What got worse for someone holding a coin. Empty if nothing did. */
+export function whatChanged(code: string, then: Reading, now: Reading): string[] {
+  const out: string[] = [];
+  const [before, after] = [Number(then.left), Number(now.left)];
+  if (before > 0 && after <= before / 2) out.push(`Buy with ${WATCH_XLM} XLM and sell straight back: it was ${watchText(code, then)}, and is now ${watchText(code, now)}.`);
+  if (now.issuerPower !== then.issuerPower && FREEZES.indexOf(now.issuerPower) > FREEZES.indexOf(then.issuerPower)) {
+    out.push(now.issuerPower === "can freeze" ? "The issuer switched on freezing. It can now freeze this coin in your account." : "The issuer can now take this coin back out of your account.");
+  }
+  return out;
 }

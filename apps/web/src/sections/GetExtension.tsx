@@ -12,6 +12,7 @@ export function GetExtension() {
       <div className="stack stack-l words" id="extension" tabIndex={-1}>
         <h2 className="title">Have it answer everywhere you read.</h2>
         <p className="lead">It reads pages on your own device and never sends their text or address anywhere. You can switch it off for any website.</p>
+        <p>Bought something, or thinking about it? It can keep an eye on a coin, and tell you when it gets harder to sell or the issuer switches on freezing.</p>
         <a href="/who-got-out-extension.zip" download className="button primary">
           Download the extension
         </a>

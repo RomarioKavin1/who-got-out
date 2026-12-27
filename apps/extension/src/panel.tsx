@@ -2,6 +2,7 @@ import { parseAsset } from "@who-got-out/core";
 import { useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { CoinDetails } from "@who-got-out/ui";
+import { WatchButton } from "./Watching.tsx";
 import { SITE } from "./config.ts";
 import { CONTRACT, DATA } from "./data.ts";
 import type { PanelMessage } from "./messages.ts";
@@ -37,7 +38,7 @@ function Panel() {
           Close
         </button>
       </div>
-      {asset ? <CoinDetails asset={asset} named={query.has("named")} data={DATA} contract={CONTRACT} site={SITE} /> : <p>That isn't a Stellar coin.</p>}
+      {asset ? <CoinDetails asset={asset} named={query.has("named")} data={DATA} contract={CONTRACT} site={SITE}><WatchButton asset={asset} /></CoinDetails> : <p>That isn't a Stellar coin.</p>}
     </div>
   );
 }
