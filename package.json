@@ -18,6 +18,7 @@
     "test:e2e": "playwright test",
     "test:contract": "cargo test",
     "build:contract": "stellar contract build --out-dir contracts/wasm",
+    "deploy": "tsx scripts/deploy.ts",
     "generate:vk": "tsx scripts/generate-vk.ts",
     "generate:fixtures": "tsx scripts/generate-proof-fixtures.ts",
     "survey": "tsx scripts/survey.ts",

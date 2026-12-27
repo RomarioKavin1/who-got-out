@@ -1,6 +1,8 @@
 // Semaphore proofs, encoded the way the contract reads them.
+import { sha256 } from "@noble/hashes/sha2.js";
 import { Identity } from "@semaphore-protocol/identity";
 import { generateProof, unpackGroth16Proof } from "@semaphore-protocol/proof";
+import { Address, nativeToScVal, xdr } from "@stellar/stellar-sdk";
 import { poseidon2 } from "poseidon-lite/poseidon2";
 import { concat, uint } from "../buyer-tree.ts";
 import type { Statement } from "../statements.ts";
@@ -16,7 +18,7 @@ export interface ProvingFiles {
   zkey: string;
 }
 
-export interface VoiceProof {
+export interface MemberProof {
   root: bigint;
   nullifier: Uint8Array;
   a: Uint8Array;
@@ -59,17 +61,43 @@ export function memberPath(members: readonly bigint[], index: number): MemberPat
   return { root: level[0]!, leaf: members[index]!, index, siblings };
 }
 
-/** Proves that one of `members` makes this statement. `members` must be in joining order. */
-export function proveVoice(identity: Identity, members: readonly bigint[], voice: Voice, files?: ProvingFiles): Promise<VoiceProof> {
+const pathOf = (identity: Identity, members: readonly bigint[]) => {
   const index = members.indexOf(identity.commitment);
   if (index < 0) throw new Error("This identity hasn't joined the group.");
-  return proveAt(identity, memberPath(members, index), voice, files);
+  return memberPath(members, index);
+};
+
+/** Proves that one of `members` makes this statement. `members` must be in joining order. */
+export function proveVoice(identity: Identity, members: readonly bigint[], voice: Voice, files?: ProvingFiles): Promise<MemberProof> {
+  return proveVoiceAt(identity, pathOf(identity, members), voice, files);
 }
 
-export async function proveAt(identity: Identity, path: MemberPath, voice: Voice, files?: ProvingFiles): Promise<VoiceProof> {
+export function proveVoiceAt(identity: Identity, path: MemberPath, voice: Voice, files?: ProvingFiles): Promise<MemberProof> {
   // Same bytes as `small_message` in contracts/voices/src/semaphore.rs.
   const message = (voice.underTen ? 256n : 0n) + BigInt(voice.statement);
-  const p = await generateProof(identity, path, message, toBigInt(voice.entry), DEPTH, files);
+  return prove(identity, path, message, toBigInt(voice.entry), files);
+}
+
+/** One promise to buy a coin back, and the buyer list its backer is on. */
+export interface PromiseTerms {
+  /** The Buyback contract. */
+  contract: string;
+  ask: number;
+  backer: string;
+  entry: Uint8Array;
+}
+
+/** Proves that one of `members` makes this promise. It counts for no other ask and no other account. */
+export function provePromise(identity: Identity, members: readonly bigint[], p: PromiseTerms, files?: ProvingFiles): Promise<MemberProof> {
+  // Same hashes as `proven` in contracts/buyback/src/lib.rs.
+  const hash = (...parts: xdr.ScVal[]) => toBigInt(sha256(xdr.ScVal.scvVec(parts).toXDR()));
+  const [contract, backer] = [new Address(p.contract).toScVal(), new Address(p.backer).toScVal()];
+  const scope = hash(contract, xdr.ScVal.scvBytes(p.entry));
+  return prove(identity, pathOf(identity, members), hash(contract, nativeToScVal(p.ask, { type: "u32" }), backer), scope, files);
+}
+
+async function prove(identity: Identity, path: MemberPath, message: bigint, scope: bigint, files?: ProvingFiles): Promise<MemberProof> {
+  const p = await generateProof(identity, path, message, scope, DEPTH, files);
   const { pi_a, pi_b, pi_c } = unpackGroth16Proof(p.points);
   return {
     root: BigInt(p.merkleTreeRoot),

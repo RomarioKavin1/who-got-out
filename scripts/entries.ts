@@ -8,7 +8,7 @@ import coins from "../data/coins.json" with { type: "json" };
 import deployment from "../deployments/testnet.json" with { type: "json" };
 
 const publish = process.argv.includes("--publish");
-const client = new VoicesClient(deployment.contract);
+const client = new VoicesClient(deployment.voices.contract);
 const secret = process.env.STELLAR_SECRET;
 const payer = secret ? Keypair.fromSecret(secret) : Keypair.random();
 if (publish && !secret) await client.fund(payer.publicKey());

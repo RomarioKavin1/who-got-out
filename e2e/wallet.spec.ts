@@ -9,7 +9,7 @@ import { keypairSigner, PracticeCoin, VoicesClient } from "../packages/core/src/
 import { toHex } from "../packages/core/src/index.ts";
 
 test("a buyer joins with a wallet, moves to another browser, and speaks", async ({ page, browser, baseURL }) => {
-  const client = new VoicesClient(deployment.contract);
+  const client = new VoicesClient(deployment.voices.contract);
   const coin = await PracticeCoin.create(client, () => {});
   const buyer = coin.buyers[1]!;
   await client.send(client.open(coin.asset, coin.range, coin.tree.root), keypairSigner(buyer.key));

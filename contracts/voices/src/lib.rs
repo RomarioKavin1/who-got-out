@@ -288,6 +288,23 @@ impl Voices {
         Ok(count)
     }
 
+    /// True if one member of this group made this proof for exactly this scope and message. It records
+    /// nothing, so any contract can ask "is this from a verified buyer?" about its own business. Use a
+    /// scope of your own: with the entry's id as the scope, the nullifier would match the member's voice.
+    pub fn check(
+        env: Env,
+        entry: BytesN<32>,
+        under_ten: bool,
+        scope: BytesN<32>,
+        message: BytesN<32>,
+        root: U256,
+        nullifier: BytesN<32>,
+        proof: Proof,
+    ) -> bool {
+        has(&env, &Key::Root(entry, under_ten, root.clone()))
+            && semaphore::verify(&env, &semaphore::to_bytes(&root), &nullifier, &message, &scope, &proof)
+    }
+
     /// The entry, both groups' sizes and what they said.
     pub fn summary(env: Env, entry: BytesN<32>) -> Result<Summary, Error> {
         let group = |under_ten: bool| {

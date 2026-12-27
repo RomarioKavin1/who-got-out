@@ -10,12 +10,18 @@ import { type Buyer, type Figures, isUnderTen, tally } from "../figures.ts";
 import { fetchTrades } from "../horizon.ts";
 import type { Statement } from "../statements.ts";
 import { keypairSigner, type Refusal, type Sent, type Simulation, type VoicesClient } from "./client.ts";
-import { Identity, type ProvingFiles, proveVoice, type VoiceProof } from "./proof.ts";
+import { Identity, type ProvingFiles, proveVoice, type MemberProof } from "./proof.ts";
 
 /** XLM each buyer pays. The last one resells at half price, mostly to the one before. */
 const SPEND = ["120", "300", "80", "60", "250", "45", "100", "200"];
 /** A Stellar transaction takes 20 signatures, so a bigger crowd buys in groups, each with its own reseller. */
 const GROUP = 10;
+
+export interface PracticeOptions {
+  /** XLM each buyer pays. */
+  spend?: readonly string[];
+  code?: string;
+}
 
 export interface PracticeBuyer extends Buyer {
   key: Keypair;
@@ -39,6 +45,8 @@ export class PracticeCoin {
   readonly range: Range;
   readonly tree: BuyerTree;
   readonly buyers: PracticeBuyer[];
+  /** The seller could be anyone, but the issuer can freeze the coin. */
+  readonly issuer: Keypair;
   readonly #client: VoicesClient;
   readonly #outsider: Keypair;
   readonly #files?: ProvingFiles;
@@ -46,8 +54,9 @@ export class PracticeCoin {
   #posted?: Simulation;
   #spoken = new Map<string, Statement>();
 
-  private constructor(client: VoicesClient, asset: Asset, figures: Figures, range: Range, keys: Keypair[], outsider: Keypair, files?: ProvingFiles) {
+  private constructor(client: VoicesClient, asset: Asset, figures: Figures, range: Range, keys: Keypair[], issuer: Keypair, outsider: Keypair, files?: ProvingFiles) {
     this.#client = client;
+    this.issuer = issuer;
     this.#outsider = outsider;
     this.#files = files;
     this.asset = asset;
@@ -61,14 +70,13 @@ export class PracticeCoin {
   }
 
   /** Issues a coin, sells it to a buyer for each amount in `spend`, and reads the result back from public data. */
-  static async create(client: VoicesClient, report: Report, files?: ProvingFiles, spend: readonly string[] = SPEND): Promise<PracticeCoin> {
+  static async create(client: VoicesClient, report: Report, files?: ProvingFiles, { spend = SPEND, code = "PRACTICE" }: PracticeOptions = {}): Promise<PracticeCoin> {
     // Never funded by, or paid from, the buyers: this is the account that carries the anonymous post.
     const outsider = Keypair.random();
     const [issuer, seller] = [Keypair.random(), Keypair.random()];
     const buyers = spend.map((amount) => ({ key: Keypair.random(), amount }));
     await Promise.all([client.fund(issuer.publicKey()), client.fund(outsider.publicKey())]);
 
-    const code = "PRACTICE";
     const coin = new SdkAsset(code, issuer.publicKey());
     const xlm = SdkAsset.native();
     const from = await client.latestLedger();
@@ -113,7 +121,7 @@ export class PracticeCoin {
       const { trades } = await fetchTrades(asset, { horizon: client.network.horizon, range });
       if (new Set(trades.map((t) => t.buyer)).size >= spend.length) {
         report({ text: `Read ${trades.length} trades back from Stellar's public data` });
-        return new PracticeCoin(client, asset, tally(trades), range, buyers.map((b) => b.key), outsider, files);
+        return new PracticeCoin(client, asset, tally(trades), range, buyers.map((b) => b.key), issuer, outsider, files);
       }
       if (i === 20) throw new Error("The test network's public data is running late. Try again in a minute.");
       await new Promise((r) => setTimeout(r, 1000));
@@ -132,7 +140,7 @@ export class PracticeCoin {
     }
   }
 
-  #prove(b: PracticeBuyer, statement: Statement): Promise<VoiceProof> {
+  #prove(b: PracticeBuyer, statement: Statement): Promise<MemberProof> {
     return this.#client
       .members(this.tree.id, b.underTen)
       .then((members) => proveVoice(b.identity, members, { entry: this.tree.id, underTen: b.underTen, statement }, this.#files));

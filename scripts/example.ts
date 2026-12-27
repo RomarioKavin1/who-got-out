@@ -11,10 +11,10 @@ import deployment from "../deployments/testnet.json" with { type: "json" };
 const SPEND = Array.from({ length: 40 }, () => `${40 + Math.round(360 * (randomInt(1000) / 1000) ** 2)}`);
 const STATEMENT: Statement = 1;
 
-const client = new VoicesClient(deployment.contract);
+const client = new VoicesClient(deployment.voices.contract);
 const file = (name: string) => fileURLToPath(new URL(`../apps/web/public/proving/${name}`, import.meta.url));
 const say = ({ text }: { text: string }) => console.log(text);
-const coin = await PracticeCoin.create(client, say, { wasm: file("semaphore-12.wasm"), zkey: file("semaphore-12.zkey") }, SPEND);
+const coin = await PracticeCoin.create(client, say, { wasm: file("semaphore-12.wasm"), zkey: file("semaphore-12.zkey") }, { spend: SPEND });
 await coin.publishAndJoin(say);
 const group = coin.buyers.flatMap((b, i) => (b.underTen ? [i] : []));
 const { hash, from } = await coin.speak(group[randomInt(group.length)]!, STATEMENT);

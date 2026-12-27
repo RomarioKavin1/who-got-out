@@ -1,4 +1,5 @@
-// Talks to the Voices contract.
+// Talks to a contract: reading, sending, and explaining refusals. `VoicesClient` is here; `BuybackClient` is
+// in buyback.ts.
 import {
   Address,
   Contract,
@@ -17,7 +18,7 @@ import type { Asset } from "../asset.ts";
 import { type Range, toHex } from "../buyer-tree.ts";
 import type { Buyer } from "../figures.ts";
 import type { Statement } from "../statements.ts";
-import type { VoiceProof } from "./proof.ts";
+import type { MemberProof } from "./proof.ts";
 
 export interface Network {
   passphrase: string;
@@ -34,7 +35,7 @@ export const TESTNET: Network = {
   friendbot: "https://friendbot.stellar.org",
 };
 
-/** Same numbers as `Error` in contracts/voices/src/lib.rs. */
+/** Same numbers as `Error` in contracts/voices/src/lib.rs and contracts/buyback/src/lib.rs. No two are alike. */
 export const REFUSALS = {
   1: ["UnknownEntry", "This buyer list hasn't been published."],
   2: ["BadRange", "The ledger range is empty."],
@@ -47,6 +48,13 @@ export const REFUSALS = {
   9: ["UnknownRoot", "The proof wasn't made with this group."],
   10: ["BadProof", "The proof doesn't match this statement, group and coin."],
   11: ["AlreadyPosted", "This buyer has already spoken."],
+  101: ["UnknownAsk", "Nobody has asked this."],
+  102: ["BadTerms", "An amount or a time limit isn't possible."],
+  103: ["WrongStep", "It's not at the step where that can be done."],
+  104: ["TooLate", "The time for this is over."],
+  105: ["TooEarly", "The buyer still has time, so the money stays locked."],
+  106: ["NotEnoughCoins", "The buyer doesn't have all the coins."],
+  107: ["NotProven", "The proof isn't from a buyer of this coin, for this promise."],
 } as const;
 
 export type RefusalCode = keyof typeof REFUSALS;
@@ -115,14 +123,14 @@ async function patiently<T>(call: () => Promise<T>): Promise<T> {
     }
   }
 }
-const bytes = (b: Uint8Array) => xdr.ScVal.scvBytes(b);
-const u32 = (n: number) => nativeToScVal(n, { type: "u32" });
-const i128 = (n: bigint) => nativeToScVal(n, { type: "i128" });
-const u256 = (n: bigint) => nativeToScVal(n, { type: "u256" });
-const address = (a: string) => new Address(a).toScVal();
-const bool = (b: boolean) => xdr.ScVal.scvBool(b);
+export const bytes = (b: Uint8Array) => xdr.ScVal.scvBytes(b);
+export const u32 = (n: number) => nativeToScVal(n, { type: "u32" });
+export const i128 = (n: bigint) => nativeToScVal(n, { type: "i128" });
+export const u256 = (n: bigint) => nativeToScVal(n, { type: "u256" });
+export const address = (a: string) => new Address(a).toScVal();
+export const bool = (b: boolean) => xdr.ScVal.scvBool(b);
 /** Contract structs are maps with sorted keys. */
-const struct = (fields: Record<string, xdr.ScVal>) =>
+export const struct = (fields: Record<string, xdr.ScVal>) =>
   xdr.ScVal.scvMap(
     Object.keys(fields)
       .sort()
@@ -139,95 +147,24 @@ function refusalIn(text: string): Refusal | null {
   return code in REFUSALS ? new Refusal(code as RefusalCode) : null;
 }
 
-export class VoicesClient {
+/** A proof as both contracts take it. */
+export const proofValue = (p: MemberProof) => struct({ a: bytes(p.a), b: bytes(p.b), c: bytes(p.c) });
+
+export class ContractClient {
   readonly contractId: string;
   readonly network: Network;
   readonly server: rpc.Server;
-  readonly #contract: Contract;
+  protected readonly contract: Contract;
 
   constructor(contractId: string, network: Network = TESTNET) {
     this.contractId = contractId;
     this.network = network;
     this.server = new rpc.Server(network.rpc);
-    this.#contract = new Contract(contractId);
+    this.contract = new Contract(contractId);
   }
 
-  // Calls. Build one, then `send` it.
-
-  open(asset: Asset, range: Range, root: Uint8Array): Call {
-    const code = bytes(new TextEncoder().encode(asset.code));
-    return this.#contract.call("open", code, address(asset.issuer), u32(range.from), u32(range.to), bytes(root));
-  }
-
-  /**
-   * Names the buyer's signature explicitly, so the call can also be sent without simulating it first.
-   */
-  join(entry: Uint8Array, buyer: Buyer, path: Uint8Array[], commitment: bigint): Call {
-    const invocation = () =>
-      new xdr.InvokeContractArgs({
-        contractAddress: new Address(this.contractId).toScAddress(),
-        functionName: "join",
-        args: [
-          bytes(entry),
-          address(buyer.account),
-          i128(buyer.paid),
-          i128(buyer.back),
-          xdr.ScVal.scvVec(path.map(bytes)),
-          u256(commitment),
-        ],
-      });
-    return Operation.invokeHostFunction({
-      func: xdr.HostFunction.hostFunctionTypeInvokeContract(invocation()),
-      auth: [
-        new xdr.SorobanAuthorizationEntry({
-          credentials: xdr.SorobanCredentials.sorobanCredentialsSourceAccount(),
-          rootInvocation: new xdr.SorobanAuthorizedInvocation({
-            function: xdr.SorobanAuthorizedFunction.sorobanAuthorizedFunctionTypeContractFn(invocation()),
-            subInvocations: [],
-          }),
-        }),
-      ],
-    });
-  }
-
-  post(entry: Uint8Array, underTen: boolean, statement: Statement, p: VoiceProof): Call {
-    const proof = struct({ a: bytes(p.a), b: bytes(p.b), c: bytes(p.c) });
-    return this.#contract.call("post", bytes(entry), bool(underTen), u32(statement), u256(p.root), bytes(p.nullifier), proof);
-  }
-
-  // Reads. Free, no account needed.
-
-  /** Null if nobody has published this entry. */
-  async summary(entry: Uint8Array): Promise<Summary | null> {
-    let raw;
-    try {
-      raw = await this.#read("summary", bytes(entry));
-    } catch (e) {
-      if (e instanceof Refusal && e.code === 1) return null;
-      throw e;
-    }
-    const group = (g: { members: number; voices: [number, number, number] }) => ({ members: g.members, voices: g.voices });
-    return {
-      asset: { code: new TextDecoder().decode(raw.entry.code), issuer: raw.entry.issuer },
-      range: { from: raw.entry.from_ledger, to: raw.entry.to_ledger },
-      buyerRoot: toHex(raw.entry.buyer_root),
-      underTen: group(raw.under_ten),
-      tenOrMore: group(raw.ten_or_more),
-    };
-  }
-
-  /** A group's identity commitments in joining order. */
-  async members(entry: Uint8Array, underTen: boolean): Promise<bigint[]> {
-    const out: bigint[] = [];
-    for (;;) {
-      const page: bigint[] = await this.#read("members", bytes(entry), bool(underTen), u32(out.length), u32(MEMBERS_PER_READ));
-      out.push(...page);
-      if (page.length < MEMBERS_PER_READ) return out;
-    }
-  }
-
-  async #read(method: string, ...args: xdr.ScVal[]): Promise<any> {
-    const s = await this.#simulate(this.#build(READER, [this.#contract.call(method, ...args)]));
+  protected async read(method: string, ...args: xdr.ScVal[]): Promise<any> {
+    const s = await this.#simulate(this.#build(READER, [this.contract.call(method, ...args)]));
     return scValToNative(s.result!.retval);
   }
 
@@ -308,6 +245,81 @@ export class VoicesClient {
       if (res.ok || (res.status === 400 && (await res.text()).includes("already"))) return;
       if (attempt === 3) throw new Error("The test network's faucet is busy. Try again in a minute.");
       await sleep(1500 * 2 ** attempt);
+    }
+  }
+}
+
+export class VoicesClient extends ContractClient {
+  // Calls. Build one, then `send` it.
+
+  open(asset: Asset, range: Range, root: Uint8Array): Call {
+    const code = bytes(new TextEncoder().encode(asset.code));
+    return this.contract.call("open", code, address(asset.issuer), u32(range.from), u32(range.to), bytes(root));
+  }
+
+  /**
+   * Names the buyer's signature explicitly, so the call can also be sent without simulating it first.
+   */
+  join(entry: Uint8Array, buyer: Buyer, path: Uint8Array[], commitment: bigint): Call {
+    const invocation = () =>
+      new xdr.InvokeContractArgs({
+        contractAddress: new Address(this.contractId).toScAddress(),
+        functionName: "join",
+        args: [
+          bytes(entry),
+          address(buyer.account),
+          i128(buyer.paid),
+          i128(buyer.back),
+          xdr.ScVal.scvVec(path.map(bytes)),
+          u256(commitment),
+        ],
+      });
+    return Operation.invokeHostFunction({
+      func: xdr.HostFunction.hostFunctionTypeInvokeContract(invocation()),
+      auth: [
+        new xdr.SorobanAuthorizationEntry({
+          credentials: xdr.SorobanCredentials.sorobanCredentialsSourceAccount(),
+          rootInvocation: new xdr.SorobanAuthorizedInvocation({
+            function: xdr.SorobanAuthorizedFunction.sorobanAuthorizedFunctionTypeContractFn(invocation()),
+            subInvocations: [],
+          }),
+        }),
+      ],
+    });
+  }
+
+  post(entry: Uint8Array, underTen: boolean, statement: Statement, p: MemberProof): Call {
+    return this.contract.call("post", bytes(entry), bool(underTen), u32(statement), u256(p.root), bytes(p.nullifier), proofValue(p));
+  }
+
+  // Reads. Free, no account needed.
+
+  /** Null if nobody has published this entry. */
+  async summary(entry: Uint8Array): Promise<Summary | null> {
+    let raw;
+    try {
+      raw = await this.read("summary", bytes(entry));
+    } catch (e) {
+      if (e instanceof Refusal && e.code === 1) return null;
+      throw e;
+    }
+    const group = (g: { members: number; voices: [number, number, number] }) => ({ members: g.members, voices: g.voices });
+    return {
+      asset: { code: new TextDecoder().decode(raw.entry.code), issuer: raw.entry.issuer },
+      range: { from: raw.entry.from_ledger, to: raw.entry.to_ledger },
+      buyerRoot: toHex(raw.entry.buyer_root),
+      underTen: group(raw.under_ten),
+      tenOrMore: group(raw.ten_or_more),
+    };
+  }
+
+  /** A group's identity commitments in joining order. */
+  async members(entry: Uint8Array, underTen: boolean): Promise<bigint[]> {
+    const out: bigint[] = [];
+    for (;;) {
+      const page: bigint[] = await this.read("members", bytes(entry), bool(underTen), u32(out.length), u32(MEMBERS_PER_READ));
+      out.push(...page);
+      if (page.length < MEMBERS_PER_READ) return out;
     }
   }
 }

@@ -297,6 +297,24 @@ mod post {
 }
 
 #[test]
+fn any_contract_can_ask_whether_a_member_made_a_proof() {
+    let t = Test::with_members();
+    let e = &t.env;
+    let f = &proofs::FIRST;
+    let check = |under_ten: bool, message: &BytesN<32>, scope: &BytesN<32>, root: &str| {
+        let proof = Proof { a: hex(e, f[2]), b: hex(e, f[3]), c: hex(e, f[4]) };
+        t.voices.check(&t.entry, &under_ten, scope, message, &number(e, root), &hex(e, f[1]), &proof)
+    };
+    let said = semaphore::small_message(e, 1, 1);
+    assert!(check(true, &said, &t.entry, f[0]));
+    assert!(check(true, &said, &t.entry, f[0])); // records nothing
+    assert!(!check(true, &semaphore::small_message(e, 1, 2), &t.entry, f[0]));
+    assert!(!check(true, &said, &hex(e, f[1]), f[0]));
+    assert!(!check(false, &said, &t.entry, f[0]));
+    assert!(!check(true, &said, &t.entry, proofs::OUTSIDER[0]));
+}
+
+#[test]
 fn a_full_group_takes_nobody_else_and_the_last_join_fits_the_network_limits() {
     let t = Test::new();
     t.env.as_contract(&t.voices.address, || {

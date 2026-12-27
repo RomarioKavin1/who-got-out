@@ -1,0 +1,17 @@
+[package]
+name = "buyback"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Asks whoever recommends a Stellar asset to lock what they'd pay to buy it back"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = "30"
+
+[dev-dependencies]
+soroban-sdk = { version = "30", features = ["testutils"] }
+voices = { path = "../voices" }

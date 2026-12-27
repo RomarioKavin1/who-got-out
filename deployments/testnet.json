@@ -1,7 +1,14 @@
 {
   "network": "testnet",
-  "contract": "CAU4WEBZV2I2V2J32PFI4PX2WGKB2ZF53XHM7YKXZ75ZBB3LRVGHG5RU",
-  "wasmHash": "8382ae5fc6f09bb2b14309d6ded7827d0ac61f23b4c4f189f6dee14c6c5efe08",
-  "transaction": "1ed405e2f414d1badb6ba74e6b7557b01251ca539e5512e479184b084f16c8f9",
-  "deployed": "2026-12-26"
+  "deployed": "2026-12-27",
+  "voices": {
+    "contract": "CCMWXP634C2EA7RUVVYUMC4P72FCJG7RBZCXZK4XNTIU4N3FGUZLMZ3Z",
+    "wasmHash": "d862bbdeba38feb69c196e63e25b37221638ac20dd9835a7a0b1ebf59be7caf4",
+    "transaction": "58b1ba0ee230d2d69442f4f3d02b06f4e283d165bdd08ce68a4647547669ef51"
+  },
+  "buyback": {
+    "contract": "CDMRMMWGEFQJBLCEYCBKJ37WFVUYV6JZWGH5PHOD3S57GDG7C3YEU4HO",
+    "wasmHash": "efd0051ac847f764af8f9ac115602ef0bd397a31462728da3f97f3e697903ee5",
+    "transaction": "d97a6f890d4a366691624913dd02fc18b1e688108700b07dbb838f98c109763f"
+  }
 }

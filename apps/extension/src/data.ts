@@ -9,4 +9,4 @@ export const DATA: CoinData = {
   // Files inside the extension, so nothing leaves the device.
   buyers: async (coin) => readBuyers((await (await fetch(`buyers/${buyerFile(coin)}`)).json()) as BuyerRow[]),
 };
-export const CONTRACT = deployment.contract;
+export const CONTRACT = deployment.voices.contract;
