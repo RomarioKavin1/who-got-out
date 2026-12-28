@@ -2,15 +2,14 @@
 
 Everything visual starts in `packages/ui/src/theme.css`. The website and the extension share it.
 
-- **The idea:** the product is a conversation. Someone tells you to buy, the extension answers, you ask them to stand behind it, and a real buyer speaks up. The layout uses the same three shapes everywhere:
-  - **Tinted bubble:** what someone else says.
-  - **Violet bubble:** what you say.
-  - **Outlined card:** what the extension or a contract knows.
-- **Colour:** white, near-black ink, and one violet. Greys are thinned ink. Violet means yours: your words, and money that came back to a buyer. Buttons are ink, so they never compete with it. There's no dark mode.
-- **The crowd:** one dot for each buyer, starting with whoever paid most. Violet fills a dot by the share that came back. When someone speaks anonymously, everyone who could have said it turns black.
-- **A promise is a bar:** its full width is what you'd spend, and the violet part is what they'd pay. You can drag it while asking. It's dashed until they lock the money.
-- **What you'd get back:** the same bar, first in every coin report, filled by what selling straight back would return today.
+- **The idea:** a crowd, and the few who got out of it. Everything is about people and where the money is, so that's what's drawn: people, and money that moves.
+- **One thing to do on each screen.** A huge sentence, a picture that answers it, and one main button. Anything longer waits behind "More" or "The details". Warnings that could cost someone money are never hidden there.
+- **Colour:** white, near-black ink and one violet. Greys are thinned ink. Violet is whoever got their money back, or whoever could have spoken. A full violet screen means money is being promised, and a full ink screen is something to try. There's no dark mode.
+- **The crowd:** one person for each buyer, all the same size, starting with whoever paid most. Those who got their money back turn violet and walk out. Tap anyone to meet them, or use the button to go through them by keyboard.
+- **The deal:** you, the contract and them. The money and the coins only move when a real transaction goes through.
+- **Transactions are blocks**, joined in the order they landed. Each opens in an explorer.
+- **What you'd get back is a bar**, to scale: 100 XLM in, and how much comes out.
 - **Type:** Onest, bundled, in 400 and 600.
-- **Layout:** drawn at 390 px first, then words beside the thing they're about from 60rem. Everything fits down to 320 px.
-- **Controls:** buttons are pills with words and no icons. No gradients, shadows, glass, emoji or stock pictures.
-- **Motion:** a crowd's money drains from left to right once, and three dots wait for an answer. With reduced motion both are still.
+- **Layout:** drawn at 390 px first. Everything fits down to 320 px.
+- **Controls:** square, with words and no icons. No gradients, shadows, glass, emoji or stock pictures.
+- **Motion:** the crowd arrives and some walk out, tokens move, blocks land. With reduced motion everything shows its end state, and the front page doesn't type by itself.

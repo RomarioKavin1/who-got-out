@@ -26,28 +26,28 @@ export function RoundTrip({ asset, report, site = "" }: Props) {
   const back = left.state === "ready" ? Number(left.value ?? 0) : 0;
   return (
     <section className="trip" aria-label="If you bought now">
+      <h2>Buy it now, and sell it straight back</h2>
+      <p className="trip-line" role="status">
+        {left.state === "loading" && "Checking today’s prices…"}
+        {left.state === "failed" && left.message}
+        {left.state === "ready" && roundTripText(asset.code, String(spend), left.value)}
+      </p>
+      <div className="trip-bar" aria-hidden>
+        <div style={{ width: `${Math.min(1, back / spend) * 100}%` }} />
+      </div>
       <div className="trip-sizes" role="group" aria-label="How much you’d spend">
-        <span>If you spent</span>
         {SIZES.map((n) => (
           <button key={n} type="button" className="button" aria-pressed={n === spend} onClick={() => setSpend(n)}>
             {n} XLM
           </button>
         ))}
       </div>
-      <div className="trip-bar" aria-hidden>
-        <div style={{ width: `${Math.min(1, back / spend) * 100}%` }} />
-      </div>
-      <p className="lead" role="status">
-        {left.state === "loading" && "Checking today’s prices…"}
-        {left.state === "failed" && left.message}
-        {left.state === "ready" && roundTripText(asset.code, String(spend), left.value)}
-      </p>
       {left.state === "failed" ? (
         <button type="button" className="button" onClick={retry}>
           Try again
         </button>
       ) : (
-        <p className="small">Live from Stellar’s exchange. Nothing is bought, and prices can change.</p>
+        <p className="small">Live prices. Nothing is bought.</p>
       )}
       {left.state === "ready" && (
         <Reply key={spend} text={() => replyText(asset, String(spend), left.value, new Date(), report, publicLink(asset, site))} />

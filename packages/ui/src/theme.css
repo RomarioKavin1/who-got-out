@@ -1,6 +1,6 @@
 /* The whole look lives here: change these values and both the website and the extension follow.
-   The product is a conversation. Tinted bubbles are what other people say. Violet is yours: what you
-   say, and money that came back to a buyer. An outlined card is what the extension or a contract knows. */
+   White, ink and one violet. Violet is whoever got their money back, whoever could have spoken, and the
+   screens where money is promised. */
 :root {
   color-scheme: light;
 
@@ -27,5 +27,5 @@
   --gap: clamp(1.5rem, 1.2rem + 1.3vw, 2.25rem);
   --section: clamp(5.5rem, 3.6rem + 7vw, 10rem);
   --margin: clamp(1.25rem, -0.6rem + 7.4vw, 7rem);
-  --round: 1.5rem;
+  --round: 0;
 }

@@ -1,9 +1,9 @@
-import { type Asset, type CoinReport, parseAsset, type Snapshot } from "@who-got-out/core";
-import { MoneyAndFacts, Problem, useCoinReport, Voices } from "@who-got-out/ui";
+import { type Asset, type CoinReport, parseAsset } from "@who-got-out/core";
+import { CoinCrowd, CoinFacts, Headline, Notices, Problem, RoundTrip, useCoinReport, Voices } from "@who-got-out/ui";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { CONTRACT, DATA, mainnetAccount } from "../data.ts";
-import { CheckOurselves } from "../sections/CheckOurselves.tsx";
+import { Recount } from "../sections/Recount.tsx";
 import { Speak } from "../sections/Speak.tsx";
 
 export function Coin() {
@@ -11,10 +11,12 @@ export function Coin() {
   const asset = parseAsset(id);
   if (!asset) {
     return (
-      <div className="stack">
-        <h1>That isn't a Stellar coin</h1>
-        <p>A coin's address needs its code and its issuer, and the issuer's address here is incomplete or mistyped.</p>
-        <Link to="/coins">Look up another coin</Link>
+      <div className="stack stack-l">
+        <h1 className="deal-question">That isn't a Stellar coin</h1>
+        <p>The issuer’s address is incomplete or mistyped.</p>
+        <Link to="/coins" className="button primary">
+          Look up another coin
+        </Link>
       </div>
     );
   }
@@ -23,55 +25,69 @@ export function Coin() {
 
 function CoinPage({ asset }: { asset: Asset }) {
   const [report, retry] = useCoinReport(asset, DATA);
+  const value = report.state === "ready" ? report.value : undefined;
   return (
     <>
       <title>{`${asset.code} · Who Got Out`}</title>
-      <div className="stack coin-head">
-        <h1 className="headline">{asset.code}</h1>
-        <p className="small">
-          Issued by{" "}
-          <a href={mainnetAccount(asset.issuer)} target="_blank" rel="noreferrer">
-            <code>{asset.issuer}</code>
-          </a>
-        </p>
-      </div>
-      {report.state === "loading" && <p>Reading {asset.code}'s trades from Stellar's public data…</p>}
-      {report.state === "failed" && <Problem message={report.message} retry={retry} />}
-      {report.state === "ready" &&
-        (report.value ? <Report report={report.value} /> : <p>This coin doesn't exist on Stellar. The code or the issuer may be mistyped.</p>)}
+      <section className="see">
+        <div className="coin-top">
+          <h1>{asset.code}</h1>
+          {report.state === "loading" && <p className="lead">Counting its trades…</p>}
+          {value && <Headline report={value} />}
+        </div>
+        {report.state === "failed" && <Problem message={report.message} retry={retry} />}
+        {value === null && <p className="lead">This coin doesn’t exist on Stellar. The code or the issuer may be mistyped.</p>}
+        {value && (
+          <>
+            <Notices report={value} />
+            <CoinCrowd report={value} data={DATA}>
+              {value.snapshot && <Recount coin={value.snapshot} />}
+              <Link to={`/ask?coin=${asset.code}-${asset.issuer}`} className="button primary">
+                Ask them to buy it back
+              </Link>
+            </CoinCrowd>
+          </>
+        )}
+      </section>
+      {value && <Rest report={value} />}
     </>
   );
 }
 
-function Report({ report }: { report: CoinReport }) {
-  return (
-    <>
-      <MoneyAndFacts report={report} data={DATA}>
-        <Link to={`/ask?coin=${report.asset.code}-${report.asset.issuer}`} className="button primary coin-ask">
-          Ask them to buy it back
-        </Link>
-      </MoneyAndFacts>
-      {report.snapshot ? (
-        <Measured snapshot={report.snapshot} />
-      ) : (
-        report.money.state === "counted" && (
-          <p className="reading">Nobody has published {report.asset.code}'s buyer list yet, so its buyers can't speak here.</p>
-        )
-      )}
-    </>
-  );
-}
-
-function Measured({ snapshot }: { snapshot: Snapshot }) {
+function Rest({ report }: { report: CoinReport }) {
+  const { asset, snapshot, money } = report;
   // Someone speaking changes the counts, so read them again.
   const [spoken, setSpoken] = useState(0);
   return (
     <>
-      <Voices key={spoken} contract={CONTRACT} entry={snapshot.entry}>
-        <p className="small">Voices are on Stellar's test network for now. The money figures are from the real one. <Link to="/try">See how speaking works with a test coin</Link></p>
-      </Voices>
-      <Speak snapshot={snapshot} onSpoken={() => setSpoken((n) => n + 1)} />
-      <CheckOurselves snapshot={snapshot} />
+      <section className="band band-ink">
+        <RoundTrip asset={asset} report={report} />
+      </section>
+      <section className="band">
+        {snapshot ? (
+          <div className="speak">
+            <Speak snapshot={snapshot} onSpoken={() => setSpoken((n) => n + 1)} />
+            <div className="stack stack-l">
+              <Voices key={spoken} contract={CONTRACT} entry={snapshot.entry} />
+              <Link to="/try">See how it works with a test coin</Link>
+            </div>
+          </div>
+        ) : (
+          money.state === "counted" && <p className="lead">Nobody has published {asset.code}’s buyer list yet, so its buyers can’t speak here.</p>
+        )}
+        <details>
+          <summary>More about {asset.code}</summary>
+          <div className="stack">
+            <CoinFacts report={report} />
+            <p>
+              Issued by{" "}
+              <a href={mainnetAccount(asset.issuer)} target="_blank" rel="noreferrer">
+                <code>{asset.issuer}</code>
+              </a>
+            </p>
+          </div>
+        </details>
+      </section>
     </>
   );
 }

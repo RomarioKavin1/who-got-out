@@ -51,7 +51,7 @@ test("you can meet any of the buyers, and count them yourself", async ({ page })
   const crowd = page.getByRole("img", { name: new RegExp(`^${first.buyers} people, .* ${first.out} got their money back`) });
   const box = (await crowd.boundingBox())!;
   await crowd.click({ position: { x: box.width / 2, y: box.height / 2 } });
-  await expect(page.getByText(/^Paid [\d,.]+ XLM\. Got (nothing|[\d,.]+ XLM) back so far\./)).toBeVisible();
+  await expect(page.getByText(/^G\w+…\w+ paid [\d,.]+ XLM\. Got (nothing|[\d,.]+ XLM) back so far\./)).toBeVisible();
   await page.getByRole("button", { name: "Check it on-chain" }).click();
   await expect(page.getByText("The list on the contract matches.", { exact: false })).toBeVisible({ timeout: 60_000 });
 });
@@ -62,7 +62,7 @@ test("the extension's badge and panel can be tried on the front page", async ({ 
   await expect(badge).toHaveText(/ buyers got their money back so far$/);
   await badge.click();
   const panel = page.getByRole("region", { name: /^Who Got Out: / });
-  await expect(panel.getByRole("heading", { name: "What verified buyers say" })).toBeVisible();
+  await expect(panel.getByRole("link", { name: "Ask them to buy it back" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(panel).toBeHidden();
   await expect(badge).toBeFocused();
@@ -74,7 +74,7 @@ test("what you'd get back today, for the amount you'd spend", async ({ page }) =
   await expect(trip.getByRole("button", { name: "100 XLM" })).toHaveAttribute("aria-pressed", "true");
   await expect(trip.getByRole("status")).toContainText(/100 XLM/, { timeout: 30_000 });
   await trip.getByRole("button", { name: "10 XLM", exact: true }).click();
-  await expect(trip.getByRole("status")).toContainText(/ 10 XLM/, { timeout: 30_000 });
+  await expect(trip.getByRole("status")).toContainText(/\b10 XLM/, { timeout: 30_000 });
 });
 
 test("prices that can't be read aren't called a missing market", async ({ page }) => {
@@ -106,11 +106,11 @@ test("nobody can work out who spoke", async ({ page }) => {
 
 test("the coin list leads to a coin", async ({ page }) => {
   await page.goto("/coins");
-  await expect(page.getByRole("row")).toHaveCount(coins.length + 1);
+  await expect(page.getByRole("list", { name: "Coins" }).getByRole("listitem")).toHaveCount(coins.length);
   await page.getByRole("link", { name: small.code, exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(small.code);
-  await expect(page.getByRole("heading", { level: 2 })).toContainText(`${small.buyers.toLocaleString("en")} accounts bought`);
-  await expect(page.getByRole("img", { name: new RegExp(`^${small.buyers} dots`) })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2 }).first()).toHaveText(said(small));
+  await expect(page.getByRole("img", { name: new RegExp(`^${small.buyers} people`) })).toBeVisible();
   await expect(page.getByRole("heading", { name: "What verified buyers say" })).toBeVisible();
 });
 
@@ -134,8 +134,9 @@ test("search understands ids, links and names, and explains itself otherwise", a
 
 test("a widely held coin gets facts, not a count", async ({ page }) => {
   await page.goto(`/coin/${USDC}`);
+  await page.getByText("More about USDC").click();
   await expect(page.getByText("circle.com lists this coin as its own", { exact: false })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2 })).toHaveText("USDC has too many trades to add up here.");
+  await expect(page.getByRole("heading", { level: 2 }).first()).toHaveText("USDC has too many trades to add up here.");
 });
 
 test("a coin borrowing a well-known name is pointed out", async ({ page }) => {
@@ -160,13 +161,13 @@ test("works with saved data blocked", async ({ page }) => {
 test("an issuer's website that never answers doesn't hold up the figures", async ({ page }) => {
   await page.route("**/.well-known/stellar.toml", () => {}); // never answered
   await page.goto("/coin/USDC-GAVU7F5JQFKGWNJXAEML466TBS6J6APVWRWOVN5KWOTPBPMRFJF2NX5Y");
-  await expect(page.getByRole("heading", { level: 2 })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("heading", { level: 2 }).first()).toBeVisible({ timeout: 15_000 });
 });
 
 test("the visitor's browser can rebuild the buyer list and match the contract", async ({ page }) => {
   await page.goto(`/coin/${small.code}-${small.issuer}`);
-  await page.getByRole("button", { name: "Check it myself" }).click();
-  await expect(page.getByText("It matches the list in the contract exactly", { exact: false })).toBeVisible({ timeout: 60_000 });
+  await page.getByRole("button", { name: "Check it on-chain" }).click();
+  await expect(page.getByText("The list on the contract matches.", { exact: false })).toBeVisible({ timeout: 60_000 });
 });
 
 test("a visitor can make a coin, speak as a buyer, and gets refused when cheating", async ({ page }) => {
@@ -180,7 +181,7 @@ test("a visitor can make a coin, speak as a buyer, and gets refused when cheatin
   await page.getByLabel("It wasn't what it claimed to be").check();
   await page.getByRole("button", { name: "Say it" }).click();
   await expect(page.getByText("The contract accepted it", { exact: false })).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByText(/To everyone else, it's one of [67] buyers/)).toBeVisible();
+  await expect(page.getByText(/One of these [67] said it/)).toBeVisible();
   for (const [name, reason] of [
     ["Join without having bought", "aren't in the buyer list"],
     ["Lie about how much came back", "aren't in the buyer list"],
@@ -264,7 +265,7 @@ test("a link to a question nobody asked is explained", async ({ page }) => {
 test("a buyer's way out, your own, and a reply to paste back", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto(FIRST_PAGE);
-  await page.getByRole("button", { name: "Start with whoever paid most" }).click();
+  await page.getByRole("button", { name: "Meet whoever paid most" }).click();
   await expect(page.getByText(/^That account (still has|has no|no longer)/)).toBeVisible({ timeout: 60_000 });
 
   await page.getByRole("button", { name: "Copy a reply" }).click();

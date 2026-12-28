@@ -4,7 +4,7 @@
 
 Anyone can issue a coin on Stellar and call it anything. We measured 48 recent ones where, early on, a single account took in at least 90% of the money. **5,680 different accounts paid 15.8 million XLM for them, and got 1.2% of it back so far.** Most of those buyers haven't sold, which counts as nothing back. If you had bought one of these coins on 27 December 2026 and sold it straight back, the middle one would have returned about 25 XLM of every 100. We picked coins where few early buyers had resold, so this isn't what happens to every coin.
 
-**1. See who got out.** Paste the message, or let the browser extension read the page. It finds the coin and puts the answer beside it: `XMAS: 7 of 441 buyers got their money back so far`. Open it to see every buyer as a dot, and what you'd have left if you bought right now and sold straight back.
+**1. See who got out.** Paste the message, or let the browser extension read the page. It finds the coin and puts the answer beside it: `XMAS: 7 of 441 buyers got their money back so far`. Open it to see every buyer as a person, with the few who got their money back walking out, and what you'd have left if you bought right now and sold straight back.
 
 **2. Ask them to buy it back.** Whoever told you to buy locks their own XLM in a Soroban contract, on your terms, or they don't. If they do, you can sell them the coin at that price until the time is up. The issuer can't stop the payment by freezing the coin you handed over.
 
@@ -24,14 +24,14 @@ npm install && npm start
 
 Then open <http://localhost:5173>. If that port is taken, run `npm run preview -w @who-got-out/web -- --port 5197` instead, and use 5197 in the links below too.
 
-**In two minutes:** open [Buyback](http://localhost:5173/ask) and press *Get a link to send them*. Wait up to a minute for *Lock 50 XLM, and prove they bought it too*, and press it. Then buy, hand over, *Freeze the coins* and sell. You're paid 50 test XLM although the coin is frozen, and every transaction is listed for you to open in an explorer.
+**In two minutes:** open [Buyback](http://localhost:5173/ask) and press *Ask on-chain*. Wait up to a minute for *Lock 50 XLM, and prove they bought it too*, and press it. Then buy, hand over, *Freeze the coins* and sell. You're paid 50 test XLM although the coin is frozen, and every transaction appears as a block you can open in an explorer.
 
 Where else to look:
 
-1. **[The front page](http://localhost:5173)**. A message tells you to buy a coin, and the extension's own scanner answers it. Paste any message of your own, or tap a dot to see what that buyer paid, got back and still holds. *Copy a reply* gives you something to paste back.
+1. **[The front page](http://localhost:5173)**. Type a coin or paste a message, and watch who gets out. Tap anyone to see what they paid, got back and still hold. *Check it on-chain* recounts the trades in your browser and compares the result with the contract. Then scroll down and play the whole buyback in place.
 2. **[Would you buy it back?](http://localhost:5173/ask)** (about 2 minutes). Play both sides, or send the link to someone else's browser. Lock the money with a proof, buy the coin, hand it over, freeze it as the seller, and get paid anyway. Try to take the locked money out early.
 3. **[Be a buyer](http://localhost:5173/try)** (about 2 minutes). Your browser issues a new coin, eight buyers buy it, and you speak as one of them. Before you start, try to work out which buyer said “I couldn't sell”. Then try to cheat, four ways. Every step is a real testnet transaction with a link.
-4. **[GREENLIGHT](http://localhost:5173/coin/GREENLIGHT-GBYADV6UIZCFKRIY2WBNRYQXVPB77WDXW7N6L7ADKVYSPMA357VTGXLM)**, a real mainnet coin. "Check it myself" recounts its trades in your browser and compares the result with the contract.
+4. **[GREENLIGHT](http://localhost:5173/coin/GREENLIGHT-GBYADV6UIZCFKRIY2WBNRYQXVPB77WDXW7N6L7ADKVYSPMA357VTGXLM)**, a real mainnet coin: its buyers, what 100 XLM would leave you with today, and a place for its buyers to speak. *Copy a reply* gives you something to paste back.
 
 **The extension:** download it from the front page, or use the folder `npm start` builds. In Chrome, Brave or Edge, open `chrome://extensions`, turn on Developer mode, choose *Load unpacked* and pick `apps/extension/dist`. Then visit [a coin's page on StellarExpert](https://stellar.expert/explorer/public/asset/GREENLIGHT-GBYADV6UIZCFKRIY2WBNRYQXVPB77WDXW7N6L7ADKVYSPMA357VTGXLM).
 
@@ -76,7 +76,7 @@ you ── sell: you get the XLM, whatever happened to the coin
 | `packages/ui` | The crowd, the coin report and voices components, and the theme |
 | `apps/web`, `apps/extension` | The website and the extension |
 | `scripts` | The demo, and the scripts that measured the coins and published their lists |
-| `data` | The measured figures and widely held coins, as the scripts wrote them. `buyers` holds each coin's buyers, and `example.json` the test crowd on the front page. `watched.json` lists the candidates, which came from a one-off look at recent trades |
+| `data` | The measured figures and widely held coins, as the scripts wrote them. `buyers` holds each coin's buyers, and `example.json` the test crowd that one voice came from. `watched.json` lists the candidates, which came from a one-off look at recent trades |
 
 ### The contracts
 

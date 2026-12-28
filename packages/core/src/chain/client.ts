@@ -244,9 +244,19 @@ export class ContractClient {
   async fund(account: string): Promise<void> {
     for (let attempt = 0; ; attempt++) {
       const res = await fetch(`${this.network.friendbot}/?addr=${account}`);
-      if (res.ok || (res.status === 400 && (await res.text()).includes("already"))) return;
+      if (res.ok || (res.status === 400 && (await res.text()).includes("already"))) break;
       if (attempt === 3) throw new Error("The test network's faucet is busy. Try again in a minute.");
       await sleep(1500 * 2 ** attempt);
+    }
+    // The server we send through can be a ledger or two behind the faucet, and wouldn't know the account yet.
+    for (let wait = 0; ; wait++) {
+      try {
+        await patiently(() => this.server.getAccount(account));
+        return;
+      } catch (e) {
+        if (wait === 15) throw e;
+        await sleep(1000);
+      }
     }
   }
 }

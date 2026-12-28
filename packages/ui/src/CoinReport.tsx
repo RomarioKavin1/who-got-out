@@ -16,7 +16,6 @@ import type { Group, Summary } from "@who-got-out/core/chain";
 import type { ReactNode } from "react";
 import { BuyerCrowd } from "./Crowd.tsx";
 import { useLoad } from "./hooks.ts";
-import { RoundTrip } from "./RoundTrip.tsx";
 
 /** The coin's report: ours at once if we've measured it, otherwise counted now from public data. */
 export function useCoinReport(asset: Asset, data: CoinData) {
@@ -40,42 +39,53 @@ export function Problem({ message, retry }: { message: string; retry?: () => voi
   );
 }
 
+/** The answer in one line, with whoever got out in violet. */
+export function Headline({ report }: { report: CoinReport }) {
+  const text = moneyHeadline(report);
+  const out = report.money.state === "counted" ? /^[\d,]+/.exec(text)![0] : "";
+  return (
+    <h2 className="coin-headline">
+      {out && <span className="back">{out}</span>}
+      {text.slice(out.length)}
+    </h2>
+  );
+}
+
 /** Everyone who bought, from the report if it was counted just now, otherwise from our saved list. */
-function CoinCrowd({ report, data }: { report: CoinReport; data: CoinData }) {
+export function CoinCrowd({ report, data, children }: { report: CoinReport; data: CoinData; children?: ReactNode }) {
   const { asset, money, snapshot } = report;
   const counted = money.state === "counted" ? money.buyers : undefined;
   const [buyers] = useLoad(async () => counted ?? (snapshot && (await data.buyers?.(snapshot))) ?? null, [asset.code, asset.issuer]);
   // Holds the space while loading. Without the list the words still say it all.
-  if (buyers.state === "loading") return money.state === "counted" ? <div className="crowd"><canvas aria-hidden /></div> : null;
-  return buyers.state === "ready" && buyers.value ? <BuyerCrowd buyers={buyers.value} asset={asset} /> : null;
+  if (buyers.state === "loading" && money.state === "counted") return <div className="see-crowd" />;
+  if (buyers.state === "ready" && buyers.value?.length) {
+    return (
+      <BuyerCrowd buyers={buyers.value} asset={asset}>
+        {children}
+      </BuyerCrowd>
+    );
+  }
+  return children ? <div className="see-foot">{children}</div> : null;
 }
 
-/** `children` follows the crowd: what to do about it. */
-export function MoneyAndFacts({ report, data, site, children }: { report: CoinReport; data: CoinData; site?: string; children?: ReactNode }) {
-  return (
-    <>
-      <h2 className="coin-headline">{moneyHeadline(report)}</h2>
-      <CoinCrowd report={report} data={data} />
-      <RoundTrip asset={report.asset} report={report} site={site} />
-      {children}
-      <section className="stack coin-money" aria-label="What happened to buyers' money">
-        {moneyDetails(report).map((line) => (
-          <p key={line}>{line}</p>
-        ))}
-      </section>
-      <section className="stack coin-facts">
-        <h3>About this coin</h3>
-        <ul className="facts">
-          {facts(report).map((f) => (
-            <li key={f.text} className={f.notice ? "notice" : undefined}>
-              {f.text}
-            </li>
-          ))}
-        </ul>
-      </section>
-    </>
-  );
-}
+/** What a buyer would want to notice before paying. */
+export const Notices = ({ report }: { report: CoinReport }) =>
+  facts(report)
+    .filter((f) => f.notice)
+    .map((f) => (
+      <p key={f.text} className="notice">
+        {f.text}
+      </p>
+    ));
+
+/** Everything else we know. */
+export const CoinFacts = ({ report }: { report: CoinReport }) => (
+  <ul className="facts">
+    {[...moneyDetails(report), ...facts(report).flatMap((f) => (f.notice ? [] : [f.text]))].map((text) => (
+      <li key={text}>{text}</li>
+    ))}
+  </ul>
+);
 
 /** What verified buyers said, by how much of their money came back. */
 export function VoicesTable({ underTen, tenOrMore }: Pick<Summary, "underTen" | "tenOrMore">) {
@@ -132,7 +142,7 @@ export function Voices({ contract, entry, children }: { contract: string; entry:
         (voices.value && total(voices.value) > 0 ? (
           <VoicesTable {...voices.value} />
         ) : (
-          <p>Nobody has spoken yet. This part is still being tried out on Stellar's test network, so silence here says nothing good or bad about the coin.</p>
+          <p>Nobody has spoken yet. This part is new and on Stellar’s test network, so silence says nothing good or bad about the coin.</p>
         ))}
       {children}
     </section>

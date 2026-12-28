@@ -1,15 +1,24 @@
 import { formatXlm, MIN_PAID } from "@who-got-out/core";
-import { useEffect } from "react";
-import { Link, useLocation } from "react-router";
-import { BUYBACK, DATA, testnetContract } from "../data.ts";
+import { type ReactNode, useEffect } from "react";
+import { useLocation } from "react-router";
+import { BUYBACK, DATA, REPEAT_ACCOUNTS, testnetContract } from "../data.ts";
 
-const SECTIONS = [
-  ["money", "The money figures"],
-  ["voices", "The voices"],
-  ["buyback", "“Would you buy it back?”"],
-  ["limits", "What voices can’t do"],
-  ["coins", "How we chose the coins"],
-] as const;
+/** A question with a one-line answer. The rest opens one at a time. */
+function Question({ id, asks, answer, children }: { id: string; asks: string; answer: string; children: ReactNode }) {
+  const open = useLocation().hash === `#${id}`;
+  return (
+    <section id={id} className="question">
+      <h2>{asks}</h2>
+      <p className="lead">{answer}</p>
+      <details name="how" open={open}>
+        <summary>The details</summary>
+        <div className="stack">
+          {children}
+        </div>
+      </details>
+    </section>
+  );
+}
 
 export function How() {
   const { hash } = useLocation();
@@ -17,20 +26,12 @@ export function How() {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
   }, [hash]);
   return (
-    <div className="how">
+    <>
       <title>How it works · Who Got Out</title>
-      <nav aria-label="On this page" className="how-nav">
-        <h1>How it works</h1>
-        {SECTIONS.map(([id, name]) => (
-          <Link key={id} to={`#${id}`}>
-            {name}
-          </Link>
-        ))}
-      </nav>
-      <div className="how-text">
-
-      <section className="stack" id="money">
-        <h2>The money figures</h2>
+      <h1 className="deal-question">
+        Public trades. Locked money. <span className="back">Nameless buyers.</span>
+      </h1>
+      <Question id="money" asks="How do you know who got out?" answer="Every trade on Stellar is public. We add them up, buyer by buyer.">
         <p>
           Every trade on Stellar's exchange is public. For each account that bought a coin with XLM, we add up what it paid and what it got back by selling. If an
           account sold more of the coin than it bought, only the share it had bought counts: the rest was given to it, or it issued the coin.
@@ -40,10 +41,9 @@ export function How() {
           Stellar's public data goes back about a year. The figures don't cover trades for anything other than XLM, private deals, or coins sent as gifts. A buyer who still holds the coin counts as not having got money
           back yet. We say an account got its money back once 99% or more of it came back. A seller can also buy their own coin, which makes the total paid look bigger than what other people lost. Some accounts that got their money back sold more of a coin than they had bought, so they may have been sellers too: 55 of 521 across the coins we counted.
         </p>
-      </section>
+      </Question>
 
-      <section className="stack" id="voices">
-        <h2>The voices</h2>
+      <Question id="voices" asks="How can a buyer speak without being named?" answer="A proof shows that one of them said it, and can’t show which.">
         <p>
           We publish a fingerprint of each coin's buyer list in <a href={testnetContract()}>a contract on Stellar</a>. The contract has no owner. Anyone can publish a
           list, and a list's id is calculated from its contents, so a wrong list can't pass for the right one.
@@ -56,10 +56,9 @@ export function How() {
           To speak, their browser makes a zero-knowledge proof: a proof that <em>someone in this group</em> says this, without revealing which one. The contract
           checks it, and lets each buyer speak once per list. A list covers a fixed period, so later buyers need a new one.
         </p>
-      </section>
+      </Question>
 
-      <section className="stack" id="buyback">
-        <h2>“Would you buy it back?”</h2>
+      <Question id="buyback" asks="What does “buy it back” promise?" answer="If they say yes, their money is locked before you spend yours. Freezing the coins can’t stop you being paid.">
         <p>
           You set the terms: which coin, how many, and what they'd pay. They go into <a href={testnetContract(BUYBACK)}>a second contract</a>, so the question, the
           time you asked and whether anyone answered are all public. Whoever says yes locks the XLM on exactly those terms. Your hour to buy starts when they answer, so
@@ -84,10 +83,9 @@ export function How() {
           <li>For the person answering: if the issuer freezes the coins or blocks the contract, they still pay, and may never get the coins, even if they're unfrozen later. A buyer working with the issuer could get paid and keep the coins that way. Someone could also ask about a worthless coin they issued themselves. Only say yes for a coin you know.</li>
           <li>It runs on Stellar's test network with test money, and hasn't been audited. With real money, a promise like this can be a regulated financial product.</li>
         </ul>
-      </section>
+      </Question>
 
-      <section className="stack" id="limits">
-        <h2>What voices can't do</h2>
+      <Question id="limits" asks="What can’t a voice do?" answer="Hide you in a small crowd, or stop a seller from posing as a buyer.">
         <ul className="stack list">
           <li>Joining is public. A coin's issuer can see who joined, just not who said what.</li>
           <li>If only a few have joined, a voice is easier to guess. If a whole group says the same thing, you know what each of them said. Joining and speaking minutes apart is a clue too. The proof shows how many had joined when it was made, so people who join later don’t hide you.</li>
@@ -102,18 +100,16 @@ export function How() {
           <li>Voices run on Stellar's test network, because the contract hasn't been audited. The money figures come from the real one.</li>
           <li>None of this says a coin is good or bad, and it isn't financial advice.</li>
         </ul>
-      </section>
+      </Question>
 
-      <section className="stack" id="coins">
-        <h2>How we chose the coins</h2>
+      <Question id="coins" asks="Which coins did you count?" answer={`${DATA.snapshots.length} where one account took in almost all the early money.`}>
         <p>
           In December 2026 we looked for coins first sold on or after 24 November that had taken in at least 20,000 XLM. We kept the ones where, by the time 20
-          accounts had bought, one seller had received at least 90% of the money and at most one buyer had resold. That left these {DATA.snapshots.length}. The candidates came from a one-off look at recent trades, so there are surely others we missed. The rule describes how a
+          accounts had bought, one seller had received at least 90% of the money and at most one buyer had resold. That left these {DATA.snapshots.length}. The candidates came from a one-off look at recent trades, so there are surely others we missed. {REPEAT_ACCOUNTS.toLocaleString("en")} of the accounts bought five or more of these coins, so some may be bots, or belong to sellers. The rule describes how a
           coin was sold. An honest project selling its own coin can fit it too.
         </p>
         <p>You can look up any other coin on Stellar. If it has up to 3,000 trades for XLM, your browser counts them on the spot.</p>
-      </section>
-      </div>
-    </div>
+      </Question>
+    </>
   );
 }

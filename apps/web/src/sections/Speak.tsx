@@ -123,17 +123,17 @@ export function Speak({ snapshot: s, onSpoken }: { snapshot: Snapshot; onSpoken:
     });
 
   return (
-    <section className="stack card coin-speak">
-      <h3>Did you buy {s.code}?</h3>
+    <section className="stack stack-l coin-speak">
+      <h2 className="deal-question">Did you buy {s.code}? Say what happened.</h2>
       {step.at === "start" && (
         <>
           <p>
             {stored?.joined
               ? "This browser remembers you for this coin. Carry on where you left off."
-              : "You can say what happened. Everyone will see it came from a real buyer, and the public ledger won’t show which one. How well that hides you depends on how many others join before you speak."}
+              : "Everyone sees that a real buyer said it, and the public ledger doesn’t show which. The more buyers join before you speak, the better that hides you."}
           </p>
           {!stored?.joined && (
-            <p className="small">You'll be asked to sign one transaction on Stellar's test network. It's free, and it can't touch your real XLM or coins.</p>
+            <p className="small">You sign one free transaction on Stellar’s test network. It can’t touch your real XLM or coins.</p>
           )}
           <button type="button" className="button primary" onClick={start} disabled={!!busy}>
             {busy ?? (stored?.joined ? "Continue" : "Connect my wallet")}
@@ -177,7 +177,7 @@ export function Speak({ snapshot: s, onSpoken }: { snapshot: Snapshot; onSpoken:
               {step.possible === 1 ? `You’re the only ${s.code} buyer who can be in that group. If you speak, everyone will know it was you.` : `Only ${step.possible} of ${s.code}’s buyers can ever be in that group. If you speak, people could guess it was you.`}
             </p>
           )}
-          <p>Joining is public: anyone can see that this account joined. What you say later won't name you, but a small group, or speaking soon after joining, can still give you away. It costs nothing, on Stellar's test network.</p>
+          <p>Anyone can see that this account joined. What you say later won’t name you, but a small group, or speaking soon after joining, can still give you away.</p>
           <button type="button" className="button primary" onClick={join(step.buyer, step.path)} disabled={!!busy}>
             {busy ?? "Join with my wallet"}
           </button>
@@ -242,7 +242,7 @@ function Restore({ onRestore, disabled }: { onRestore: (text: string) => void; d
       >
         <label htmlFor="speaking-key">Your speaking key</label>
         <p className="small">It starts with “under10:” or “10plus:”. Never enter your wallet's secret key or recovery phrase here, or on any website.</p>
-        <div className="composer wide">
+        <div className="deal-link">
           <input id="speaking-key" value={text} onChange={(e) => setText(e.target.value)} autoComplete="off" spellCheck={false} />
           <button type="submit" className="button" disabled={disabled}>
             Use it

@@ -1,6 +1,7 @@
-import { type Asset, assetKey, type CoinData, findSnapshot } from "@who-got-out/core";
+import { type Asset, assetKey, type CoinData } from "@who-got-out/core";
 import type { ReactNode } from "react";
-import { MoneyAndFacts, Problem, useCoinReport, Voices } from "./CoinReport.tsx";
+import { CoinCrowd, CoinFacts, Headline, Notices, Problem, useCoinReport, Voices } from "./CoinReport.tsx";
+import { RoundTrip } from "./RoundTrip.tsx";
 
 interface Props {
   asset: Asset;
@@ -19,34 +20,41 @@ interface Props {
 /** One coin, as shown in the extension's panel and popup, and in the panel on the website's front page. */
 export function CoinDetails({ asset, named, data, contract, site, heading: Heading = "h1", children }: Props) {
   const [report, retry] = useCoinReport(asset, data);
-  const snapshot = findSnapshot(asset, data);
+  const id = assetKey(asset).replace(":", "-");
+  const value = report.state === "ready" ? report.value : undefined;
   return (
-    <div className="stack stack-l">
+    <div className="stack stack-l coin-panel">
       <div className="stack">
         <Heading className="coin-name">{asset.code}</Heading>
+        {report.state === "loading" && <p>Counting {asset.code}’s trades…</p>}
+        {report.state === "failed" && <Problem message={report.message} retry={retry} />}
+        {value === null && <p>This coin doesn’t exist on Stellar. The page may have mistyped it, or it’s made up.</p>}
+        {value && <Headline report={value} />}
         {named && (
           <p className="notice">
-            This page only gives the name {asset.code}, and anyone can use a name. These figures are for the coin issued by <code>{asset.issuer}</code>.
+            The page only gives the name {asset.code}, and anyone can use a name. This is the coin from <code>{asset.issuer}</code>.
           </p>
         )}
+        {value && <Notices report={value} />}
       </div>
-      {report.state === "loading" && <p>Reading {asset.code}'s trades from Stellar's public data…</p>}
-      {report.state === "failed" && <Problem message={report.message} retry={retry} />}
-      {report.state === "ready" && !report.value && <p>This coin doesn't exist on Stellar. The page may have mistyped it, or it's made up.</p>}
-      {report.state === "ready" && report.value && (
+      {value && (
         <>
-          <MoneyAndFacts report={report.value} data={data} site={site}>
-            <a className="button primary" href={`${site}/ask?coin=${assetKey(asset).replace(":", "-")}`} target="_blank" rel="noreferrer">
-              Ask them to buy it back
-            </a>
-            {children}
-          </MoneyAndFacts>
-          {snapshot && <Voices contract={contract} entry={snapshot.entry} />}
-          <p>
-            <a href={`${site}/coin/${assetKey(asset).replace(":", "-")}`} target="_blank" rel="noreferrer">
-              {snapshot ? "Check these figures yourself, or speak as a buyer" : "Open the full page"}
-            </a>
-          </p>
+          <CoinCrowd report={value} data={data} />
+          <a className="button primary wide" href={`${site}/ask?coin=${id}`} target="_blank" rel="noreferrer">
+            Ask them to buy it back
+          </a>
+          <RoundTrip asset={asset} report={value} site={site} />
+          {children}
+          <details className="wide">
+            <summary>More about {asset.code}</summary>
+            <div className="stack stack-l">
+              <CoinFacts report={value} />
+              {value.snapshot && <Voices contract={contract} entry={value.snapshot.entry} />}
+              <a href={`${site}/coin/${id}`} target="_blank" rel="noreferrer">
+                {value.snapshot ? "Check it on-chain, or speak as a buyer" : "Open the full page"}
+              </a>
+            </div>
+          </details>
         </>
       )}
     </div>

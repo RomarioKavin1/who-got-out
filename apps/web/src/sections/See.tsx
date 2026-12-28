@@ -1,10 +1,10 @@
-import { type Asset, assetKey, badgeText, type Buyer, buildBuyerTree, fetchTrades, findSnapshot, formatXlm, fromHex, gotOut, quickReport, type Snapshot, snapshotReport, tally, toHex } from "@who-got-out/core";
-import { messageOf, People, useLoad } from "@who-got-out/ui";
+import { type Asset, assetKey, badgeText, type Buyer, findSnapshot, gotOut, quickReport, snapshotReport } from "@who-got-out/core";
+import { BuyerCrowd, useLoad } from "@who-got-out/ui";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import { loadChain } from "../chain.ts";
-import { CONTRACT, DATA, FIRST_COIN, testnetContract } from "../data.ts";
+import { DATA, FIRST_COIN } from "../data.ts";
 import { type Mention, mentioned } from "../mentions.ts";
+import { Recount } from "./Recount.tsx";
 
 /** Real coins the page shows by itself, until someone types their own. */
 const SHOWN = ["XMAS", "HOPE", "SANTA", "GREENLIGHT"].filter((code) => DATA.snapshots.some((s) => s.code === code));
@@ -43,40 +43,6 @@ function useShow(onCoin: (m: Mention) => void) {
   return { text, setText, running, stop: () => setRunning(false) };
 }
 
-/** Counts the coin again from raw trades, in this browser, and compares the result with the contract. */
-function Recount({ coin }: { coin: Snapshot }) {
-  const [said, setSaid] = useState<string>();
-  const [busy, setBusy] = useState(false);
-  const run = async () => {
-    setBusy(true);
-    try {
-      const { VoicesClient } = await loadChain();
-      const [{ trades }, list] = await Promise.all([
-        fetchTrades(coin, { range: coin.range, onPage: (n) => setSaid(`Counting… ${n.toLocaleString("en")} trades`) }),
-        new VoicesClient(CONTRACT).summary(fromHex(coin.entry)),
-      ]);
-      const { buyers } = tally(trades);
-      const same = list && toHex(buildBuyerTree(coin, coin.range, buyers).root) === list.buyerRoot;
-      setSaid(same ? `You counted ${trades.length.toLocaleString("en")} trades. The list on the contract matches.` : "Your count doesn’t match the list on the contract.");
-    } catch (e) {
-      setSaid(messageOf(e));
-    }
-    setBusy(false);
-  };
-  return (
-    <>
-      <button type="button" className="button" onClick={run} disabled={busy}>
-        Check it on-chain
-      </button>
-      {said && (
-        <p role="status" className="see-check">
-          {said} <a href={testnetContract()} target="_blank" rel="noreferrer">The contract</a>
-        </p>
-      )}
-    </>
-  );
-}
-
 /** A coin's buyers: from our saved list, or counted now if nobody has measured it. */
 async function look(asset: Asset): Promise<{ text: string; buyers?: Buyer[] }> {
   const known = findSnapshot(asset, DATA);
@@ -89,11 +55,9 @@ async function look(asset: Asset): Promise<{ text: string; buyers?: Buyer[] }> {
 /** Type a coin, and watch who got out. */
 export function See({ onCoin }: { onCoin: (coin: Asset) => void }) {
   const [about, setAbout] = useState<Mention | undefined>({ asset: FIRST_COIN, named: true });
-  const [you, setYou] = useState<Buyer>();
   const choose = (m: Mention | undefined) => {
     if (m && about && assetKey(m.asset) === assetKey(about.asset)) return;
     setAbout(m);
-    setYou(undefined);
     if (m) onCoin(m.asset);
   };
   const show = useShow(choose);
@@ -105,7 +69,6 @@ export function See({ onCoin }: { onCoin: (coin: Asset) => void }) {
   if (answer.state === "ready" && answer.value) last.current = { key, buyers: answer.value.buyers ?? [] };
   const { buyers } = last.current;
   const ready = answer.state === "ready" && last.current.key === key;
-  const none = buyers.filter((b) => !b.back).length;
   const out = buyers.filter(gotOut).length;
   const measured = about && findSnapshot(about.asset, DATA);
 
@@ -169,23 +132,13 @@ export function See({ onCoin }: { onCoin: (coin: Asset) => void }) {
       )}
 
       {about && buyers.length > 0 && (
-        <>
-          <div className="see-crowd">
-            <People buyers={buyers} picked={you?.account} onPick={setYou} label={`${buyers.length} people, one for each account that bought ${about.asset.code}. ${out} got their money back and stand apart.`} />
-          </div>
-          <div className="see-foot">
-            <p role="status">
-              {you
-                ? `Paid ${formatXlm(you.paid)} XLM. Got ${you.back ? `${formatXlm(you.back)} XLM` : "nothing"} back so far.`
-                : `${none ? `${none.toLocaleString("en")} haven’t sold yet. ` : ""}Tap anyone.`}
-            </p>
-            <Link to={`/coin/${about.asset.code}-${about.asset.issuer}`}>More about {about.asset.code}</Link>
-            {measured && <Recount key={measured.entry} coin={measured} />}
-            <a href="#ask" className="button primary">
-              Ask them to buy it back
-            </a>
-          </div>
-        </>
+        <BuyerCrowd buyers={buyers} asset={about.asset}>
+          <Link to={`/coin/${about.asset.code}-${about.asset.issuer}`}>More about {about.asset.code}</Link>
+          {measured && <Recount key={measured.entry} coin={measured} />}
+          <a href="#ask" className="button primary">
+            Ask them to buy it back
+          </a>
+        </BuyerCrowd>
       )}
     </section>
   );

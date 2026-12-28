@@ -90,6 +90,8 @@ export function People({ buyers, label, picked, onPick, suspects }: Props) {
       let nth = 0;
       const at: { x: number; y: number }[] = [];
       let chosen: (() => void) | undefined;
+      // Large enough to see, without covering the neighbours of a small crowd.
+      const big = Math.min(cell * 1.9, Math.max(cell, 40));
       spots.forEach((s, i) => {
         const a = from.length ? from[i % from.length]! : { x: s.x, y: height + cell };
         const t = ease((time - (s.x / width) * SPREAD) / ARRIVE);
@@ -114,8 +116,8 @@ export function People({ buyers, label, picked, onPick, suspects }: Props) {
         if (s.buyer.account === picked) {
           chosen = () => {
             c.fillStyle = style.getPropertyValue("--ground");
-            person(c, x, y, cell * 2.3);
-            draw(cell * 1.9);
+            person(c, x, y, big * 1.2);
+            draw(big);
           };
         } else draw(cell);
       });

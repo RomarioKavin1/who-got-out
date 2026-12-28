@@ -12,7 +12,7 @@ button {
   max-width: min(100%, 60ch);
   padding: 0 0.7em;
   border: 1.5px solid var(--ink);
-  border-radius: 0.95em;
+  border-radius: 0;
   background: var(--ground);
   color: var(--ink);
   font: var(--bold) 13px / 1.7 var(--font);
@@ -30,5 +30,5 @@ button:focus-visible {
 button.corner {
   font-size: 14px;
   padding: 0.4em 0.95em;
-  border-radius: 1.3em;
+  border-radius: 0;
 }

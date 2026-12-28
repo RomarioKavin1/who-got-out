@@ -27,7 +27,7 @@ export function moneyHeadline(r: CoinReport): string {
   if (r.money.state === "no-trades") return `Nobody has bought ${r.asset.code} with XLM in the past year.`;
   if (r.money.state === "too-many") return `${r.asset.code} has too many trades to add up here.`;
   const { buyers, out } = r.money.totals;
-  return `${count(buyers)} ${buyers === 1 ? "account" : "accounts"} bought. ${count(out)} got their money back so far.`;
+  return `${count(out)} of ${count(buyers)} got their money back so far.`;
 }
 
 export function moneyDetails(r: CoinReport): string[] {
@@ -81,8 +81,7 @@ export function facts(r: CoinReport): Fact[] {
 export function roundTripText(code: string, spent: string, left: string | null): string {
   if (left === null) return `There isn't enough ${code} for sale on Stellar's exchange to spend ${spent} XLM on it right now.`;
   if (Number(left) === 0) return `Spend ${spent} XLM on ${code} now, and you couldn't sell it all straight back.`;
-  const shown = roughly(left);
-  return `Sell the ${code} straight back, and of your ${spent} XLM you'd have ${shown === "0" ? "under 0.1 XLM" : `about ${shown}`} left.`;
+  return `${spent} XLM in, ${someXlm(left).replace(/ XLM$/, "")} out.`;
 }
 
 const roughly = (amount: string) => Number(amount).toLocaleString("en", { maximumFractionDigits: Number(amount) < 100 ? 1 : 0 });

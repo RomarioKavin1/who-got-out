@@ -65,7 +65,8 @@ test("opens details over the page, even under strict security rules, and closes 
   });
   await clickBadge(page);
   await expect(page.locator(PANEL)).toBeVisible();
-  await expect.poll(() => panelFrame(page)?.locator("h2").first().textContent()).toContain("accounts bought");
+  await expect.poll(() => panelFrame(page)?.locator("h2").first().textContent()).toContain("got their money back");
+  await panelFrame(page)!.getByText("More about GoogleSummit").click();
   await expect(panelFrame(page)!.getByText("What verified buyers say")).toBeVisible();
   await expect.poll(async () => (await page.locator(PANEL).boundingBox())!.height).toBeGreaterThan(300);
   // Not awaited: the panel is gone before the key comes up, and Playwright waits for a reply from it.
@@ -79,7 +80,7 @@ test("a page can't take over the details panel", async ({ show }) => {
     addEventListener("message", (e) => { document.title = "heard"; e.source.location = "https://evil.example/"; });
   </script>`);
   await clickBadge(page);
-  await expect.poll(() => panelFrame(page)?.locator("h2").first().textContent()).toContain("accounts bought");
+  await expect.poll(() => panelFrame(page)?.locator("h2").first().textContent()).toContain("got their money back");
   expect(await page.title()).not.toBe("heard");
   expect(await page.evaluate(() => window.length)).toBe(0); // the page can't even see the frame
 });
@@ -203,7 +204,7 @@ test("the popup lists the page's coins and can pause a website", async ({ contex
   await popup.getByLabel("Show badges on shop.example").check();
   await expect(page.locator(BADGE)).toHaveCount(1);
   await popup.getByRole("button", { name: /^GoogleSummit/ }).click();
-  await expect(popup.getByRole("heading", { level: 2 })).toContainText("accounts bought");
+  await expect(popup.getByRole("heading", { level: 2 }).first()).toContainText("got their money back");
 });
 
 test("keeps an eye on a coin, and says so when it gets harder to sell", async ({ context, show }) => {

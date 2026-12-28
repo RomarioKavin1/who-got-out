@@ -63,7 +63,7 @@ test("a buyer joins with a wallet, moves to another browser, and speaks", async 
   await expect(page.getByText("everyone will know it was you", { exact: false })).toBeVisible();
   await expect(page.getByRole("button", { name: "Speak", exact: true })).toBeDisabled();
   await page.getByText("Keep a copy of your speaking key").click();
-  const key = await page.locator("details code").innerText();
+  const key = await page.locator(".coin-speak details code").innerText();
 
   const other = await (await browser.newContext({ baseURL })).newPage(); // no wallet, nothing saved
   await swap(other);

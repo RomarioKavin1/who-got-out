@@ -194,7 +194,6 @@ input:is([type="radio"], [type="checkbox"]) {
   max-width: min(100%, 36rem);
   padding: 0.85rem 1.25rem;
   border-radius: var(--round);
-  border-end-start-radius: 0.35rem;
   background: var(--tint);
   font-size: var(--text-l);
   font-weight: 400;
@@ -206,16 +205,8 @@ input:is([type="radio"], [type="checkbox"]) {
 .bubble.yours {
   justify-self: end;
   border-radius: var(--round);
-  border-end-end-radius: 0.35rem;
   background: var(--yours);
   color: var(--ground);
-}
-/* What the extension or a contract knows. */
-.card {
-  min-width: 0;
-  padding: clamp(1.1rem, 0.9rem + 0.9vw, 1.75rem);
-  border: 1.5px solid var(--ink);
-  border-radius: var(--round);
 }
 
 .facts {
@@ -225,7 +216,7 @@ input:is([type="radio"], [type="checkbox"]) {
 /* Something to see before paying. */
 .notice {
   padding: 0.85rem 1.1rem;
-  border-radius: 1rem;
+  border-radius: 0;
   background: var(--tint);
   font-weight: var(--bold);
 }
@@ -236,49 +227,7 @@ input:is([type="radio"], [type="checkbox"]) {
 }
 
 /* What you'd have left if you bought and sold straight back. */
-.trip {
-  display: grid;
-  gap: calc(var(--space) * 1.5);
-  justify-items: start;
-  justify-self: stretch;
-  min-width: 0;
-}
-.trip-sizes {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space);
-}
-.trip-sizes span {
-  font-weight: var(--bold);
-  margin-inline-end: var(--space);
-}
-@media (max-width: 30rem) {
-  .trip-sizes span {
-    flex-basis: 100%;
-  }
-}
-.trip-sizes .button {
-  min-height: 2.75rem;
-  padding: 0.5rem 0.95rem;
-}
-.trip-sizes [aria-pressed="true"],
-.trip-sizes [aria-pressed="true"]:hover:not(:disabled) {
-  background: var(--ink);
-  color: var(--ground);
-}
-.trip-bar {
-  justify-self: stretch;
-  height: 2.25rem;
-  border-radius: 999px;
-  background: var(--tint);
-  overflow: hidden;
-}
-.trip-bar div {
-  height: 100%;
-  background: var(--yours);
-  transition: width 0.35s ease-out;
-}
+
 .reply {
   font-size: var(--text-m);
   white-space: pre-line;
@@ -297,43 +246,13 @@ input:is([type="radio"], [type="checkbox"]) {
 .ask-line .button {
   flex: none;
 }
-.trip .lead {
-  min-height: 2.8em;
-}
 @media (prefers-reduced-motion: reduce) {
   .trip-bar div {
     transition: none;
   }
 }
-
-.crowd {
-  display: grid;
-  gap: calc(var(--space) * 2);
-  justify-self: stretch;
-  align-content: start;
-  min-width: 0;
-}
-.crowd canvas {
-  display: block;
-  width: 100%;
-  max-height: var(--crowd-height, 20rem);
-  cursor: pointer;
-  touch-action: manipulation;
-}
 .back {
   color: var(--yours);
-}
-.crowd-notes {
-  display: grid;
-  gap: calc(var(--space) * 1.5);
-}
-.crowd-readout {
-  display: grid;
-  gap: var(--space);
-  justify-items: start;
-}
-.crowd-readout [role="status"] {
-  min-height: 3.1em;
 }
 
 .voices {
@@ -388,10 +307,6 @@ input:is([type="radio"], [type="checkbox"]) {
   line-height: 1.1;
   letter-spacing: -0.035em;
 }
-.panel :is(.stack, .crowd-notes) > * {
-  grid-column: auto;
-  grid-row: auto;
-}
 .panel-bar {
   display: flex;
   justify-content: space-between;
@@ -400,4 +315,132 @@ input:is([type="radio"], [type="checkbox"]) {
 }
 .panel .button {
   padding: 0.65rem 1.1rem;
+}
+
+/* Everyone who bought, and whoever you picked. */
+.see-crowd {
+  flex: 1;
+  position: relative;
+  min-height: clamp(17rem, 44svh, 34rem);
+}
+.people {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.see-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+.see-foot > p:first-child {
+  flex: 1 1 20rem;
+  font-size: var(--text-l);
+}
+.see-foot .see-check {
+  order: 1;
+  flex-basis: 100%;
+  max-width: none;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.see-who {
+  flex: 1 1 20rem;
+  display: grid;
+  gap: 0.25rem;
+  justify-items: start;
+}
+.see-who > p:first-child {
+  font-size: var(--text-l);
+}
+.see-who .link {
+  min-height: 1.75rem;
+}
+
+/* What you'd have left if you bought and sold straight back. The bar is to scale. */
+.trip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1rem, 0.7rem + 1.2vw, 1.75rem);
+  justify-items: start;
+  justify-self: stretch;
+}
+.trip-line {
+  max-width: none;
+  font-size: clamp(2.1rem, 1.1rem + 4.2vw, 4.75rem);
+  font-weight: var(--bold);
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.trip-bar {
+  justify-self: stretch;
+  height: 3.25rem;
+  border: 2px solid currentColor;
+}
+.trip-bar div {
+  height: 100%;
+  background: currentColor;
+  transition: width 0.6s cubic-bezier(0.65, 0, 0.2, 1);
+}
+.trip-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .trip-bar div {
+    transition: none;
+  }
+}
+
+.panel .see-crowd {
+  flex: none;
+  justify-self: stretch;
+  height: 12rem;
+  min-height: 0;
+}
+.panel .see-foot {
+  justify-self: stretch;
+}
+.panel .coin-headline {
+  font-size: 1.75rem;
+}
+.panel .coin-name {
+  font-size: var(--text-l);
+  letter-spacing: -0.02em;
+}
+.panel .trip h2 {
+  font-size: var(--text-m);
+}
+.panel .trip-line {
+  font-size: 1.5rem;
+  letter-spacing: -0.03em;
+}
+.panel .trip-bar {
+  height: 1.5rem;
+}
+.panel .trip-bar div {
+  background: var(--yours);
+}
+.panel .trip-sizes .button {
+  padding: 0.5rem 0.8rem;
+}
+.panel [aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--ground);
 }

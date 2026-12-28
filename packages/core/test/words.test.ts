@@ -54,9 +54,9 @@ describe("facts", () => {
 it("describes selling straight back", () => {
   expect(roundTripText("X", "500", null)).toContain("isn't enough X for sale");
   expect(roundTripText("X", "500", "0")).toContain("couldn't sell it all");
-  expect(roundTripText("X", "500", "0.01")).toContain("under 0.1 XLM");
-  expect(roundTripText("X", "500", "1.14")).toContain("about 1.1 left");
-  expect(roundTripText("X", "500", "412.7")).toContain("about 413 left");
+  expect(roundTripText("X", "500", "0.01")).toBe("500 XLM in, under 0.1 out.");
+  expect(roundTripText("X", "500", "1.14")).toBe("500 XLM in, about 1.1 out.");
+  expect(roundTripText("X", "500", "412.7")).toBe("500 XLM in, about 413 out.");
 });
 
 it("describes what an account could get out", () => {

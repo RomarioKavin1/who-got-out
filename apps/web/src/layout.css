@@ -35,7 +35,7 @@ main.page,
   align-items: center;
   min-height: 2.75rem;
   padding: 0.6rem 0.75rem;
-  border-radius: 999px;
+  border-radius: 0;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -64,65 +64,17 @@ main.page {
   grid-column: 1 / -1;
   margin-bottom: 1.25rem;
 }
-.section {
-  margin-top: calc(var(--section) - var(--gap));
-}
-
-/* Words beside the thing they're about. */
-.split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: calc(var(--gap) * 1.4) clamp(3rem, 7vw, 8rem);
-}
-.headline {
-  font-size: var(--text-xxl);
-  line-height: 1.02;
-  letter-spacing: -0.045em;
-}
-.title {
-  font-size: var(--text-xl);
-  line-height: 1.08;
-  letter-spacing: -0.035em;
-}
-.headline span {
-  display: block;
-}
-.words .lead {
-  max-width: 34em;
-}
-.reading {
-  max-width: 44rem;
-}
 [id] {
   scroll-margin-top: var(--gap);
 }
 [tabindex="-1"]:focus {
   outline: none;
 }
-
-.chat {
-  display: grid;
-  gap: 0.75rem;
-  align-content: start;
-  justify-items: start;
-  min-width: 0;
-}
-.chat > :is(.card, form, section) {
-  justify-self: stretch;
-}
-.bubble-loud {
-  font-size: clamp(1.6rem, 1.2rem + 1.7vw, 2.75rem);
-  font-weight: var(--bold);
-  line-height: 1.12;
-  letter-spacing: -0.035em;
-  padding: 1.1rem 1.6rem 1.2rem;
-  text-wrap: balance;
-}
 /* The badge the extension puts beside a coin. */
 .badge {
   display: inline;
   border: 1.5px solid var(--ink);
-  border-radius: 0.8em;
+  border-radius: 0;
   background: var(--ground);
   color: inherit;
   font: var(--bold) 0.9375rem / 1.75 var(--font);
@@ -137,196 +89,10 @@ main.page {
   background: var(--ink);
   color: var(--ground);
 }
-.answer {
-  display: grid;
-  gap: 1.1rem;
-  --crowd-height: clamp(10rem, 21vh, 14rem);
-}
-.crowd-wait {
-  height: var(--crowd-height);
-}
-.answer-foot {
-  display: grid;
-  gap: 0.75rem 1.5rem;
-  justify-items: start;
-}
-.answer-foot p {
-  min-height: 3.1em;
-}
-.composer {
-  display: flex;
-  justify-self: stretch;
-  gap: 0.5rem;
-}
-.composer .button {
-  flex: none;
-}
-.chat > .small {
-  padding-inline: 1.25rem;
-}
 
-/* Asking someone to buy it back. */
-.ask-form {
-  display: grid;
-  gap: 1.5rem;
-  align-content: start;
-}
-.ask-form > .bubble {
-  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
-  font-weight: var(--bold);
-  line-height: 1.15;
-  letter-spacing: -0.03em;
-  padding: 1.1rem 1.5rem 1.2rem;
-  text-wrap: balance;
-}
-.ask-form > .button {
-  justify-self: stretch;
-  padding-block: 1.05rem;
-}
-.ask-terms {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-}
-.ask-terms > div {
-  display: grid;
-  gap: 0.5rem;
-  align-content: end;
-}
-.amount {
-  display: flex;
-  align-items: baseline;
-  gap: 0.4rem;
-  padding: 0.5rem 1.1rem 0.55rem;
-  border: 1.5px solid var(--edge);
-  border-radius: 1.25rem;
-}
-.amount:hover {
-  border-color: var(--ink);
-}
-.amount:focus-within {
-  outline: 3px solid var(--yours);
-  outline-offset: 2px;
-}
-.ask-terms .amount input {
-  border: 0;
-  outline: 0;
-  border-radius: 0;
-  padding: 0;
-  font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
-  font-weight: var(--bold);
-  letter-spacing: -0.035em;
-  line-height: 1.2;
-}
-.money {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.75rem 1rem;
-}
-.money-bar,
-.money input {
-  grid-column: 1 / -1;
-}
-.money-bar {
-  height: 2.75rem;
-  border-radius: 999px;
-  background: var(--tint);
-  overflow: hidden;
-}
-.money-bar div {
-  height: 100%;
-  background: var(--yours);
-}
-.money-asked .money-bar div {
-  background: none;
-  border: 2.5px dashed var(--yours);
-  border-radius: 999px;
-}
-.money-part strong {
-  color: var(--yours);
-}
-.money-rest {
-  text-align: end;
-}
-.money input {
-  --thumb: 2.75rem;
-  appearance: none;
-  width: 100%;
-  height: var(--thumb);
-  margin: 0;
-  border-radius: 999px;
-  cursor: grab;
-  /* Filled up to the middle of the handle. */
-  background: linear-gradient(var(--yours) 0 0) 0 / calc(var(--thumb) / 2 + var(--share) * (100% - var(--thumb))) 100% no-repeat var(--tint);
-}
-.money input:active {
-  cursor: grabbing;
-}
-.money input::-webkit-slider-thumb {
-  appearance: none;
-  width: var(--thumb);
-  height: var(--thumb);
-  border-radius: 50%;
-  border: 5px solid var(--yours);
-  background: var(--ground);
-}
-.money input::-moz-range-thumb {
-  box-sizing: border-box;
-  width: var(--thumb);
-  height: var(--thumb);
-  border-radius: 50%;
-  border: 5px solid var(--yours);
-  background: var(--ground);
-}
-
-.steps {
-  display: grid;
-  align-content: start;
-  counter-reset: step;
-}
-.steps li {
-  counter-increment: step;
-  position: relative;
-  max-width: none;
-  padding: 1.1rem 0 1.1rem 3rem;
-  border-bottom: 1px solid var(--rule);
-  font-size: var(--text-l);
-  line-height: 1.4;
-  letter-spacing: -0.01em;
-}
-.steps li:last-child {
-  border: 0;
-}
-.steps li::before {
-  content: counter(step);
-  position: absolute;
-  inset-inline-start: 0.25rem;
-  font-weight: var(--bold);
-  color: var(--yours);
-}
-
-/* One deal, as the conversation it is. */
-.deal-chat > .deal-about {
+/* One deal{
   justify-self: end;
   text-align: end;
-}
-.typing {
-  display: flex;
-  gap: 0.35rem;
-  padding: 1.15rem 1.25rem;
-}
-.typing i {
-  width: 0.6rem;
-  height: 0.6rem;
-  border-radius: 50%;
-  background: var(--dot);
-  animation: typing 1.4s infinite ease-in-out;
-}
-.typing i:nth-of-type(2) {
-  animation-delay: 0.18s;
-}
-.typing i:nth-of-type(3) {
-  animation-delay: 0.36s;
 }
 @keyframes typing {
   0%,
@@ -337,27 +103,6 @@ main.page {
   30% {
     opacity: 0.35;
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  .typing i {
-    animation: none;
-  }
-}
-.deal-money {
-  display: grid;
-  gap: 1rem;
-  margin-block: 0.5rem;
-}
-.deal-money .lead {
-  font-size: var(--text-xl);
-  font-weight: var(--bold);
-  line-height: 1.1;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-}
-.log {
-  display: grid;
-  gap: 0.75rem;
 }
 
 .agree {
@@ -372,102 +117,35 @@ main.page {
   gap: 0.6rem;
   justify-items: start;
 }
-/* What you could say, as the bubble it would be. */
+/* What you could say. */
+.choices {
+  display: grid;
+  gap: 0.5rem;
+}
 .choices label {
   display: flex;
   gap: 0.75rem;
   align-items: center;
-  padding: 0.8rem 1.25rem;
-  border-radius: var(--round);
+  padding: 0.9rem 1.25rem;
   background: var(--tint);
-  font-weight: 400;
+  font-weight: var(--bold);
   cursor: pointer;
 }
 .choices label:has(:checked) {
   background: var(--yours);
   color: var(--ground);
-  accent-color: var(--ground);
+  accent-color: var(--ink);
 }
 .choices label:hover:not(:has(:checked)) {
   background: var(--rule);
 }
-.cheats {
-  display: grid;
-}
-.cheats li {
-  max-width: none;
-  padding-block: 1.5rem;
-  border-bottom: 1px solid var(--rule);
-}
-.cheats li:first-child {
-  padding-top: 0;
-}
-.cheats li:last-child {
-  border: 0;
+@media (min-width: 60rem) {
+  .band > fieldset .choices {
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+  }
 }
 
-/* The coins we counted. */
-.coins-intro {
-  display: grid;
-  gap: 1rem 4rem;
-}
-.coins-search {
-  margin-block: 1rem;
-}
-.table-scroll {
-  overflow-x: auto;
-}
-.coins {
-  width: 100%;
-  border-collapse: collapse;
-}
-.coins th {
-  text-align: start;
-}
-.coins thead th {
-  white-space: normal;
-  vertical-align: bottom;
-  font-size: var(--text-s);
-  font-weight: 400;
-}
-.coins tbody :is(th, td) {
-  font-size: var(--text-l);
-}
-.coins tbody th {
-  font-weight: var(--bold);
-  letter-spacing: -0.02em;
-}
-.coins :is(th, td) {
-  padding: 0.85rem 0 0.85rem 1.25rem;
-  border-bottom: 1px solid var(--rule);
-  white-space: nowrap;
-}
-.coins :is(th, td):first-child {
-  padding-inline-start: 0;
-}
-.coins :is(td, thead th:not(:first-child)) {
-  text-align: end;
-}
-.coins td {
-  font-variant-numeric: tabular-nums;
-}
-.coins a {
-  text-decoration: none;
-}
-.coins a:hover {
-  text-decoration: underline;
-}
-.coins tbody tr:hover {
-  background: var(--tint);
-}
-@media (max-width: 34rem) {
-  .coins .paid {
-    display: none;
-  }
-  .coins tbody :is(th, td) {
-    font-size: var(--text-m);
-  }
-}
 
 /* One coin. */
 .coin-headline {
@@ -479,32 +157,6 @@ main.page {
   font-size: var(--text-l);
   line-height: 1.25;
   letter-spacing: -0.02em;
-}
-main > .crowd {
-  --crowd-height: clamp(20rem, 60vh, 36rem);
-}
-
-.how {
-  display: grid;
-  gap: var(--gap);
-}
-.how-nav {
-  display: grid;
-  gap: 0.6rem;
-  justify-items: start;
-  align-content: start;
-}
-.how-nav h1 {
-  margin-bottom: 0.75rem;
-}
-.how-text {
-  display: grid;
-  gap: calc(var(--gap) * 2);
-  max-width: 44rem;
-}
-.how-text h2 {
-  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
-  letter-spacing: -0.03em;
 }
 .list li {
   position: relative;
@@ -521,12 +173,6 @@ main > .crowd {
 }
 
 @media (max-width: 40rem) {
-  .money p {
-    font-size: var(--text-s);
-  }
-  .ask-terms label {
-    font-size: var(--text-s);
-  }
   .bar nav {
     font-size: var(--text-s);
     justify-content: space-between;
@@ -540,84 +186,14 @@ main > .crowd {
 }
 
 @media (min-width: 60rem) {
-  .split {
+  .foot{
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .hero {
-    column-gap: clamp(3rem, 5vw, 6rem);
-  }
-  .section .words {
-    align-content: center;
-  }
-  .hero .words {
-    align-self: start;
-    position: sticky;
-    top: var(--gap);
-  }
-  .ask-side {
-    order: 1;
-  }
-  .foot,
-  .coins-intro {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .answer-foot {
-    grid-template-columns: 1fr auto;
-    align-items: center;
   }
   .coins-search {
     max-width: 44rem;
   }
-  .deal-chat {
-    grid-row: 1;
-  }
-  .deal-money {
-    grid-row: 2;
-  }
-  .deal-you,
-  .deal-them {
-    grid-row: 3;
-  }
-  main.page:has(.deal-you) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  main.page:has(.deal-you) > :not(.deal-you, .deal-them) {
-    grid-column: 1 / -1;
-  }
-  .deal-money {
-    grid-template-columns: 1fr 1fr;
-    column-gap: clamp(3rem, 7vw, 8rem);
-    align-items: center;
-  }
-  main.page:has(> .coin-money) {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: 1.5rem;
-    align-items: start;
-  }
   main > .trip {
     grid-column: 1 / span 7;
-  }
-  main > :is(.coin-head, .coin-headline) {
-    grid-column: 1 / -1;
-  }
-  main > .crowd {
-    grid-column: 1 / span 7;
-    grid-row: 3 / span 2;
-  }
-  main > .coin-money {
-    grid-column: 9 / -1;
-    grid-row: 3;
-  }
-  main > .coin-facts {
-    grid-column: 9 / -1;
-    grid-row: 4 / span 2;
-  }
-  main > .coin-ask {
-    grid-column: 1 / span 7;
-    justify-self: start;
-  }
-  main > :is(.coin-voices, .coin-check) {
-    grid-column: 1 / span 6;
   }
   main > .coin-speak {
     grid-column: 8 / -1;
@@ -626,18 +202,6 @@ main > .crowd {
   main > .coin-voices,
   main > .coin-speak {
     margin-top: calc(var(--gap) * 1.5);
-  }
-  main.page:has(> .coin-money) > .reading {
-    grid-column: 1 / span 8;
-  }
-  .how {
-    grid-template-columns: 1fr 2fr;
-    column-gap: clamp(3rem, 7vw, 8rem);
-  }
-  .how-nav {
-    position: sticky;
-    top: 2rem;
-    align-self: start;
   }
 }
 
@@ -785,39 +349,10 @@ main.page:has(> .band:last-child) {
   line-height: 1.04;
   letter-spacing: -0.04em;
 }
-.see-crowd {
-  flex: 1;
-  position: relative;
-  min-height: clamp(17rem, 44svh, 34rem);
-}
 .speak-crowd {
   position: relative;
   height: clamp(16rem, 38svh, 24rem);
 }
-.people {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-.see-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1.25rem;
-}
-.see-foot > p:first-child {
-  flex: 1 1 20rem;
-  font-size: var(--text-l);
-}
-.see-foot .see-check {
-  order: 1;
-  flex-basis: 100%;
-  max-width: none;
-}
-
 .deal-question {
   font-size: clamp(2.1rem, 1.1rem + 4.2vw, 4.75rem);
   line-height: 1.06;
@@ -898,17 +433,6 @@ main.page:has(> .band:last-child) {
   color: var(--ink);
   border-radius: 0;
 }
-.link {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
-}
-
 /* You, the contract and them, and what each is holding. */
 .stage {
   --who: clamp(3.25rem, 2rem + 5vw, 7rem);
@@ -1151,7 +675,8 @@ main.page:has(> .band:last-child) {
   .see .see-typing input {
     padding-inline-end: 0;
   }
-  .see-box .button {
+  .see .see-box .button,
+  .coins-search .see-box .button {
     flex: 1 1 100%;
   }
   .see-hint {
@@ -1187,4 +712,144 @@ main.page:has(> .band:last-child) {
 }
 .see-again {
   align-self: start;
+}
+
+/* A coin's own page. */
+.coin-top {
+  display: grid;
+  gap: 0.35rem;
+}
+.coin-headline {
+  font-size: clamp(2.1rem, 1.1rem + 3.6vw, 4.25rem);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+}
+.coin-top h1 {
+  font-size: var(--text-xl);
+}
+.see > .notice {
+  justify-self: start;
+}
+:is(.band-yours, .band-ink) :is(input:not(.blank, [type="range"]), .reply) {
+  color: var(--ink);
+}
+.band-ink .reply {
+  background: var(--yours);
+  color: var(--ground);
+}
+.band-ink [aria-pressed="true"],
+.band-ink [aria-pressed="true"]:hover:not(:disabled) {
+  background: var(--ground);
+  color: var(--ink);
+}
+.band-ink .button:hover:not(:disabled) {
+  background: var(--yours);
+  color: var(--ground);
+}
+.speak {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3rem clamp(3rem, 7vw, 8rem);
+}
+.agree {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Every coin we counted. */
+.coins-search {
+  margin-block: 0.5rem;
+}
+.see-box .button {
+  flex: none;
+}
+.coins-search .see-box input {
+  border: 0;
+  outline: 0;
+  font-size: var(--text-l);
+}
+.wall {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 2.5rem;
+  margin-block: 1rem;
+}
+.wall li {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.wall a {
+  font-size: clamp(1.75rem, 1.1rem + 2.6vw, 3.5rem);
+  font-weight: var(--bold);
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  text-decoration: none;
+}
+.wall a:hover {
+  color: var(--yours);
+}
+.wall span {
+  white-space: nowrap;
+}
+.wall .back {
+  font-weight: var(--bold);
+}
+
+/* Being a buyer. */
+.try-crowd {
+  position: relative;
+  height: clamp(9rem, 26svh, 14rem);
+}
+.cheats {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem 3rem;
+}
+.cheats li {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+  max-width: none;
+}
+.cheats p {
+  min-height: 3.1em;
+}
+
+/* Five questions. */
+.question {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: var(--gap);
+  border-top: 3px solid var(--ink);
+}
+.question h2 {
+  font-size: var(--text-xl);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+.question details .stack {
+  padding-block: 0.75rem 1rem;
+}
+@media (min-width: 60rem) {
+  .speak {
+    grid-template-columns: 3fr 2fr;
+  }
+  .cheats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.see-foot > p:first-child {
+  max-width: none;
+}
+.bar nav {
+  margin-inline-end: 0;
+}
+@media (max-width: 40rem) {
+  .band {
+    min-height: 0;
+  }
+}
+.wall .back {
+  margin-inline-start: 0.15rem;
 }
