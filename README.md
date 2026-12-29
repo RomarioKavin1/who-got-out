@@ -4,6 +4,10 @@
 
 Anyone can issue a coin on Stellar and call it anything. We measured 48 recent ones where, early on, a single account took in at least 90% of the money. **5,680 different accounts paid 15.8 million XLM for them, and got 1.2% of it back so far.** Most of those buyers haven't sold, which counts as nothing back. If you had bought one of these coins on 27 December 2026 and sold it straight back, the middle one would have returned about 25 XLM of every 100. We picked coins where few early buyers had resold, so this isn't what happens to every coin.
 
+**Live: <https://who-got-out.vercel.app>**. The buyback and the anonymous voices run there on testnet, with no wallet, key or sign-up.
+
+![The front page of Who Got Out](docs/front-page.png)
+
 **1. See who got out.** Paste the message, or let the browser extension read the page. It finds the coin and puts the answer beside it: `XMAS: 7 of 441 buyers got their money back so far`. Open it to see every buyer as a person, with the few who got their money back walking out, and what you'd have left if you bought right now and sold straight back.
 
 **2. Ask them to buy it back.** Whoever told you to buy locks their own XLM in a Soroban contract, on your terms, or they don't. If they do, you can sell them the coin at that price until the time is up. The issuer can't stop the payment by freezing the coin you handed over.
@@ -15,6 +19,8 @@ Anyone can issue a coin on Stellar and call it anything. We measured 48 recent o
 **Who could use it:** a wallet or explorer can show the same line where people add a coin, and read what buyers said with [one free call](contracts/voices/README.md).
 
 ## How to run
+
+To look without installing anything, open <https://who-got-out.vercel.app>. To run it yourself:
 
 You need [Node](https://nodejs.org) 22.12 or newer and an internet connection. (Below 22.22, npm warns about one package. It still builds and runs.) No account, wallet or key.
 
